@@ -1,12 +1,12 @@
 [project]
-name = "strix-agent"
+name = "humus-agent"
 version = "1.7.0"
-description = "Open-source AI Hackers for your apps"
+description = "AI Hackers for your targets"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 authors = [
-  { name = "Strix", email = "hi@usestrix.com" },
+  { name = "Humus", email = "" },
 ]
 keywords = [
   "cybersecurity",
@@ -55,7 +55,7 @@ dependencies = [
 ]
 
 [project.scripts]
-strix = "strix.interface.main:main"
+humus = "strix.interface.main:main"
 
 [dependency-groups]
 dev = [
