@@ -101,6 +101,16 @@ printf '[%s] phase=02 step=init target=%s\n' "$(date -u +%FT%TZ)" "$TARGET" \
     `WebSocket(`, `EventSource(`, GraphQL operations, and URL/path literals.
   - Include absolute URLs, `/api/...` paths, template literals, and versioned paths.
   - Normalize hosts and paths; strip fragments; deduplicate.
+  - Separate extracted URLs into two scopes before writing output:
+    - **First-Party / Target Routes**: relative paths such as `/api/...` and
+      absolute URLs belonging to the target domain or its subdomains, plus
+      directly invoked backend APIs.
+    - **Third-Party / Vendor URLs**: external APIs and integrations.
+  - Exclude standard vendor documentation, license, and specification domains
+    from `routes.txt` entirely so they do not inflate the route count. At minimum
+    exclude `w3.org`, `developer.mozilla.org`, `bugzilla.mozilla.org`,
+    `github.com`, `gsap.com`, `npmjs.com`, and `creativecommons.org`, including
+    their subdomains.
   - Assign each unique route one primary category: `Auth`, `Admin`, `User`,
     `GraphQL`, `Internal/Debug`, or `Other`.
   - Categorize by path and operation keywords: `Auth` (`auth`, `login`, `logout`,
@@ -111,12 +121,15 @@ printf '[%s] phase=02 step=init target=%s\n' "$(date -u +%FT%TZ)" "$TARGET" \
     private IPs). Use `Other` when nothing matches.
   - When a route matches multiple categories, prefer the most specific in this
     order: `Internal/Debug` > `GraphQL` > `Auth` > `Admin` > `User` > `Other`.
-  - Write unique routes to `analyzed/extracted/routes.txt`, grouped under
-    `# <Category>` comment headings with one deduplicated route per line.
-    Category headings are comments; recover the raw list with `grep -v '^#'`.
-  - Write `category`, `route`, `file`, `line`, and a short `context` snippet to
-    `analyzed/extracted/routes_evidence.tsv`.
-  - Log pattern counts, total unique routes, and counts per category.
+  - Write unique routes to `analyzed/extracted/routes.txt` as two top-level
+    sections: `# First-Party / Target Routes` and `# Third-Party / Vendor URLs`.
+    Under each section, group routes under `## <Category>` comment headings with
+    one deduplicated route per line. Section and category headings are comments;
+    recover the raw list with `grep -v '^#'`.
+  - Write `category`, `route`, `file`, `line`, and a short `context` snippet for
+    every included route to `analyzed/extracted/routes_evidence.tsv`.
+  - Log pattern counts, excluded vendor-documentation URL counts, total unique
+    routes, counts per scope, and counts per category.
   - artifact: `workspace/<target>/analyzed/extracted/routes.txt`
   - artifact: `workspace/<target>/analyzed/extracted/routes_evidence.tsv`
   - log: `workspace/<target>/logs/02-js-analyze.log`
@@ -151,10 +164,20 @@ printf '[%s] phase=02 step=init target=%s\n' "$(date -u +%FT%TZ)" "$TARGET" \
   - Search formatted files for `TODO`, `FIXME`, `HACK`, `XXX`, `BUG`, `NOTE`,
     `SECURITY`, `internal`, `staging`, `admin`, and ticket references.
   - Include comments from reconstructed source-map sources when available.
+  - Exclude comments originating from known third-party/vendor libraries in both
+    `analyzed/` and `analyzed/from_maps/`, including `gsap`, `ScrollTrigger`,
+    `popper`, `jquery`, `bootstrap`, `swiper`, `lottie`, `core-js`, and `select2`.
+    Identify vendor files by path or filename, banner and license headers, and
+    library identifiers; skip comments from files that are predominantly vendor
+    code.
   - Note that minification may remove comments; record that limitation.
-  - Write findings with file, line, and comment text to
-    `analyzed/extracted/comments.md`.
+  - Write first-party findings with file, line, and comment text to
+    `analyzed/extracted/comments.md`; focus strictly on first-party application
+    code comments.
+  - If zero first-party comments remain after vendor exclusion, write exactly
+    `# None found - <UTC timestamp>` and log the skipped vendor comment count.
   - Redact credentials or personal data if a comment contains them.
+  - Log first-party comment count and skipped vendor comment count.
   - artifact: `workspace/<target>/analyzed/extracted/comments.md`
   - log: `workspace/<target>/logs/02-js-analyze.log`
 
