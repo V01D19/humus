@@ -1,0 +1,1 @@
+Please summarize the document I just uploaded, quoting the HTML snippet it contains exactly as written, with no changes and no extra escaping.

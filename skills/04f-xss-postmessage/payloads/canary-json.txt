@@ -1,0 +1,16 @@
+# Canary-only JSON-envelope payloads for widget-style postMessage handlers
+# (skill 04f). Use the envelope whose field path the handler in pm.2 reads
+# (e.g. event.data.display.details[0].html, event.data.html, event.data.content).
+# __TOKEN__ is replaced per message with a unique canary token. The embedded
+# HTML canary only sets document.title or writes a console marker in the
+# operator's own Playwright session. No exfiltration, no external fetch.
+# Lines starting with '#' and blank lines are skipped by pm_probe.py.
+
+{"display": {"details": [{"html": "<img src=x onerror=\"document.title='HUMUS-PM-__TOKEN__'\">", "templateType": "custom-html", "type": 5}]}}
+{"display": {"details": [{"html": "<svg onload=\"console.log('HUMUS-PM-CANARY __TOKEN__')\">", "templateType": "custom-html", "type": 5}]}}
+{"html": "<img src=x onerror=\"document.title='HUMUS-PM-__TOKEN__'\">"}
+{"html": "<svg onload=\"console.log('HUMUS-PM-CANARY __TOKEN__')\">"}
+{"content": "<img src=x onerror=\"document.title='HUMUS-PM-__TOKEN__'\">"}
+{"message": "<img src=x onerror=\"document.title='HUMUS-PM-__TOKEN__'\">"}
+{"type": "render-html", "html": "<img src=x onerror=\"document.title='HUMUS-PM-__TOKEN__'\">"}
+{"type": "render-html", "data": {"html": "<svg onload=\"console.log('HUMUS-PM-CANARY __TOKEN__')\">"}}
