@@ -1,1 +1,0 @@
-<svg><animate onbegin="console.log('__TOKEN__')" attributeName="x" dur="1s" /></svg>
