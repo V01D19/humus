@@ -1,0 +1,10 @@
+# Canary-only URL payloads for location / src / href sinks (skill 04f).
+# Use only where pm.2 shows event.data flowing into a URL slot (location,
+# location.href, an anchor href, an iframe src). __TOKEN__ is replaced per
+# message with a unique canary token. The javascript: canary only sets
+# document.title in the operator's own Playwright session. A plain URL that
+# merely navigates is NOT execution and is NOT a finding.
+# Lines starting with '#' and blank lines are skipped by pm_probe.py.
+
+javascript:document.title='HUMUS-PM-__TOKEN__'
+javascript:console.log('HUMUS-PM-CANARY __TOKEN__')
