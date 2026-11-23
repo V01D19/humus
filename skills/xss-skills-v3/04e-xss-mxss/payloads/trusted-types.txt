@@ -1,0 +1,20 @@
+# Trusted Types pass-through probes — string comparison only
+#
+# Format: one probe per line, `<probe-id>\t<input>`. Lines starting with `#`
+# are comments. The prober feeds each input to the matching policy callback
+# (defaultPolicy, or a policy exposed on window) and compares output to input.
+# A callback that returns its input unchanged is pass-through.
+#
+# These inputs are NEVER assigned to a sink. Calling createHTML /
+# createScriptURL / createScript does not execute anything; execution would
+# only happen if the result were assigned to innerHTML, a script src, or
+# eval, which this skill forbids. The canary inside the input only matters if
+# a pass-through result were ever assigned — which it is not, here.
+#
+# Probes:
+# - tt-html: createHTML input carrying a canary-bearing tag.
+# - tt-script-url: createScriptURL input with a javascript: URL carrying the canary.
+# - tt-script: createScript input carrying the canary as code text.
+tt-html	<b>humus-tt-probe</b><img src=x onerror=document.title='__CANARY__'>
+tt-script-url	javascript:document.title='__CANARY__'
+tt-script	document.title='__CANARY__'
