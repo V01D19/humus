@@ -7,7 +7,6 @@ knowledge.
 ## Quick start
 
 ```bash
-cd hunting
 
 # 1. Validate the registry contract
 python scripts/skill_registry.py check
@@ -71,7 +70,7 @@ with Engine() as engine:
 python -m pytest scripts -v
 ```
 
-52 tests cover the registry, runtime gates, learning engine, structured writeup
+56 tests cover the registry, runtime gates, learning engine, structured writeup
 pipeline, configurable offline/live sources and idempotent regeneration.
 
 ## Environment
