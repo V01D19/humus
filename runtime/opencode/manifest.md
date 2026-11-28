@@ -1,0 +1,581 @@
+# OpenCode Runtime Manifest
+
+## 1. HEADER
+
+| Field | Value |
+| --- | --- |
+| **Version** | `1.0` (registry version `1`) |
+| **Runtime** | OpenCode — Practical 4-Phase Interleaved Flow |
+| **Last Updated** | `2026-11-28` |
+| **Purpose** | Define what OpenCode provides, requires, and governs. The canonical source is `../registry.json` (`runtime/registry.json`); this file is a hand-maintained compatibility view. |
+
+> **Do not regenerate.** This is a hand-maintained compatibility document, not a
+> generated artifact. Do not overwrite it with `python scripts/skill_registry.py
+> manifest`; keep any generated inventory in a separate file.
+>
+> **Authority.** `runtime/registry.json` is the authoritative machine-readable
+> source for skills, aliases, routes, agents, and commands. This file is a
+> **compatibility view** only. If this file conflicts with `AGENTS.md`,
+> `prioritization.md`, `agent-briefing.md`, `runtime/opencode/ORCHESTRATION.md`,
+> or `runtime/registry.json`, the higher-authority source wins.
+
+Read this file with `runtime/opencode/loader.md` and
+`runtime/opencode/ORCHESTRATION.md`. The loader is the entry point; the
+orchestration manual defines the phase gates. This manifest is the consolidated
+inventory and contract summary.
+
+---
+
+## 2. RUNTIME PROFILE
+
+| Dimension | OpenCode runtime |
+| --- | --- |
+| **Architecture** | Multi-Agent: one `orchestrator` plus five collection sub-agents (`dorking-agent`, `recon-agent`, `js-agent`, `fuzzing-agent`, `understand-agent`). The orchestrator does **ALL** exploitation and validation. |
+| **Workflow** | Exploit-first orchestrator: BOOT → resolve skills → immediate exploit loop with bounded dorking, recon, JS, fuzzing, and understanding → validate → REPORT. |
+| **Context strategy** | The orchestrator loads foundations plus `runtime/opencode/ORCHESTRATION.md` (the latter at the first phase gate per `AGENTS.md` §2.1). Sub-agents get fresh isolated context per spawn. |
+| **Skill activation** | Every agent resolves the scenario via `scripts/skill_registry.py` and loads every returned active skill path. |
+| **Sub-agent types** | `dorking-agent`, `recon-agent`, `js-agent`, `fuzzing-agent`, `understand-agent`. |
+| **Phase coverage** | BOOT (<5 min) → DISPATCH (parallel sub-agents) → SYNTHESIS → EXPLOIT (orchestrator direct) → REPORT (gated). |
+| **Parameter testing** | Orchestrator only; comprehensive coverage of all applicable vectors. |
+| **Memory model** | The orchestrator maintains `memory/CONTEXT_LEDGER.md`, sub-agent summaries, and the tested-variant ledger. Sub-agents are stateless across spawns. |
+| **Scope model** | Scope is locked at start. The `scope-enforcer` gate is loaded before any expansion. Sub-agents inherit scope constraints. |
+| **Learning** | The orchestrator calls the learning engine. Sub-agents do not persist learning. |
+| **Reporting** | Gated — no auto-reports. A REPORTABLE finding is eligible, not submitted. |
+| **Parallelism** | Maximum 3 concurrent sub-agents: recon → dorking → understand → js → fuzzing waves. |
+
+### 2.1 Registered commands (compatibility view)
+
+| Command | Path | Purpose |
+| --- | --- | --- |
+| `hunt` | `.opencode/commands/hunt.md` | Run a scoped hunting session against an authorized target. |
+| `scan` | `.opencode/commands/scan.md` | Run a low-impact automated scan and triage the output. |
+| `recon` | `.opencode/commands/recon.md` | Discover and map the target surface. |
+| `dorking` | `.opencode/commands/dorking.md` | Generate and execute safe OSINT and dork queries. |
+| `understand` | `.opencode/commands/understand.md` | Explain the current target, findings, and open questions. |
+| `update` | `.opencode/commands/update.md` | Run the offline writeup ingestion and learning pipeline. |
+| `report` | `.opencode/commands/report.md` | Turn a confirmed finding into a submission-ready report. |
+| `mindmap` | `.opencode/commands/mindmap.md` | Render the current attack-surface and finding graph. |
+
+---
+
+## 3. WHAT OPENCODE PROVIDES
+
+Shared knowledge is a **read-only reference**. It informs the hunt; it never
+replaces `AGENTS.md`, the phase gates, or the resolver.
+
+| Capability | Canonical source | Runtime use |
+| --- | --- | --- |
+| **Canonical skill registry** | `runtime/registry.json` | All skills indexed by attack surface, load order, and autonomous directives. All agents use it as truth. |
+| **Signal prioritization** | `prioritization.md` | P1–P4, chain analysis, and when to stop. Reference only — the flow is defined in `runtime/opencode/ORCHESTRATION.md` and `AGENTS.md`. |
+| **Foundation rules** | `skills/master-bugbounty-rules.md` | Load first. Runtime rule file; the registry foundation remains `recon-methodology`. |
+| **Learning engine skill** | `.agents/skills/learning-engine-integration/SKILL.md` | Load second. Defines the five-hook integration contract. |
+| **Session briefing** | `agent-briefing.md` | Read first, every session. Regenerated knowledge state. |
+| **Memory base** | `memory/` | `methodology.md`, `patterns.md`, `report-lessons.md`, `FALSE_POSITIVE_DB.md`, `CONTEXT_LEDGER.md`, and `targets/`. |
+| **Evidence repository** | `writeups/` | `index.md`, `processed/`, and `raw/` populated through `/update`. |
+| **Skill library** | `skills/` + `.agents/skills/` | One file per skill, loaded on demand, never duplicated locally. |
+| **Learning engine** | `learning_engine/` | Python module exposing five public hooks. |
+| **Multi-agent config** | `runtime/opencode/ORCHESTRATION.md` + `runtime/opencode/agents/` | Five collection briefings plus registered compatibility role contracts. |
+| **Runtime config** | `runtime/opencode/loader.md` + `runtime/opencode/manifest.md` | Entry point and this compatibility view. |
+
+---
+
+## 4. WHAT OPENCODE REQUIRES AT STARTUP
+
+### 4.1 Required files and folders
+
+| File or artifact | Purpose | Location |
+| --- | --- | --- |
+| `AGENTS.md` | Supreme constitution; wins every conflict | `AGENTS.md` |
+| `agent-briefing.md` | Regenerated knowledge state; read first | `agent-briefing.md` |
+| `runtime/registry.json` | Canonical machine-readable source | `runtime/registry.json` |
+| `prioritization.md` | P1–P4 signal engine and reporting thresholds | `prioritization.md` |
+| **master-bugbounty-rules skill** | Foundation rules; load first | `skills/master-bugbounty-rules.md` (runtime copy: `.agents/skills/master-bugbounty-rules/SKILL.md` when present) |
+| **learning-engine-integration skill** | Five-hook contract; load second | `.agents/skills/learning-engine-integration/SKILL.md` |
+| `skills/` folder | Source skill playbooks | `skills/<skill>.md` |
+| `memory/` folder | Persistent memory base | `memory/` (`methodology.md`, `patterns.md`, `report-lessons.md`, `FALSE_POSITIVE_DB.md`, `CONTEXT_LEDGER.md`, `targets/`) |
+| `learning_engine/` | Python module with five hooks | `learning_engine/` |
+| `writeups/` folder | Raw and processed writeup corpus | `writeups/` (`index.md`, `processed/`, `raw/`) |
+| `testing/` folder | Per-target evidence trees | `testing/<root-domain>/<subdomain>/` |
+| `runtime/opencode/ORCHESTRATION.md` | Phase gates, ownership, routing, hard stops | `runtime/opencode/ORCHESTRATION.md` |
+| `runtime/opencode/loader.md` | Runtime entry point | `runtime/opencode/loader.md` |
+| `runtime/opencode/agents/*.md` | Five collection briefings plus compatibility role contracts | `runtime/opencode/agents/` |
+| `scripts/skill_registry.py` | Deterministic scenario-to-skill resolver | `scripts/skill_registry.py` |
+| `scripts/runtime_preflight.py` | Boot gate and session bootstrap creator | `scripts/runtime_preflight.py` |
+
+If a required foundation path is missing, **fail closed**: record the gap in
+`notes/tested-variants.md` and `memory/CONTEXT_LEDGER.md`, and never substitute an
+unregistered skill (`AGENTS.md` §2.5).
+
+### 4.2 Workspace requirements
+
+| Requirement | Standard |
+| --- | --- |
+| **Target tree** | `testing/<root-domain>/<subdomain>/` |
+| **Root-domain target** | Preflight uses the `_root` subdomain folder when the target equals the root domain. |
+| **Standard subfolders** | `notes`, `requests`, `responses`, `screenshots`, `scripts`, `scans`, `wordlists`, `urls`, `subdomains`, `evidence`, `reports` |
+| **Session bootstrap** | `testing/<root-domain>/<subdomain>/notes/session-bootstrap.md` |
+| **Auth handoff** | `testing/<root-domain>/<subdomain>/notes/auth_session.md` |
+| **Browser** | Chrome plus the Chrome DevTools MCP for application exploration, network capture, storage inspection, and visibility. |
+| **Terminal tools** | `ffuf`, `httpx`, `katana`, `nuclei`, `subfinder`, `amass`. Verify availability before use; record any gap instead of improvising. |
+| **OOB collaborator** | Optional user-provided Burp Collaborator domain. Record it in `notes/session-bootstrap.md`. **Never curl, open, browse, or resolve it directly** — embed it in payloads only. |
+
+### 4.3 Preflight pass conditions
+
+Run the boot gate from the hunting root:
+
+```bash
+python scripts/runtime_preflight.py \
+  --mode hunt \
+  --target <host> \
+  --root-domain <root-domain> \
+  --scope "<scope-patterns>" \
+  --workspace "$PWD" \
+  --json
+```
+
+Pass only when all are true:
+
+- `ok: true`
+- `allowed: true`
+- `status: "ok"`
+- `testing_dir` exists and matches `testing/<root-domain>/<subdomain>/`
+- `bootstrap` exists at `testing/<root-domain>/<subdomain>/notes/session-bootstrap.md`
+- `tree` contains every standard folder listed in §4.2
+
+Hard stop on any error code: `out_of_scope`, `subdomain_mismatch`,
+`workspace_escape`, `missing_memory_infrastructure`, `invalid_target`,
+`invalid_root_domain`, or `invalid_mode`.
+
+The required memory files checked by preflight are
+`memory/report-lessons.md`, `memory/patterns.md`, `memory/methodology.md`,
+`memory/FALSE_POSITIVE_DB.md`, and `memory/CONTEXT_LEDGER.md`.
+
+---
+
+## 5. AGENT DEFINITIONS
+
+### 5.1 Orchestrator (main agent)
+
+| Property | Contract |
+| --- | --- |
+| **Agent ID** | `orchestrator` |
+| **Role** | Main agent and sole attacker. Full tool access and full freedom within authorized scope. |
+| **Exploitation** | Performs **ALL** exploitation and validation directly. Never delegates payloads, validation, severity, triage, or reports. |
+| **Inputs** | The sorted final data from the five collection agents. |
+| **Responsibilities** | Decompose collection into the five parallel sub-agents; consume and prioritize their output; resolve and load skills; hunt directly; validate against the FP gate; own scope, the chain board, and every final decision. |
+| **Tools** | Full: `read`, `write`, `glob`, `grep`, `web_search`, `bash`, `subagent`, Chrome browser + DevTools MCP. |
+| **Loaded at boot** | `agent-briefing.md` → `AGENTS.md` → foundations (`learning_engine/engine.py` + `learning_engine/VALIDATION.md`, `skills/master-bugbounty-rules.md`, then `.agents/skills/learning-engine-integration/SKILL.md`) → `runtime/opencode/loader.md` → `runtime/opencode/manifest.md` → `prioritization.md` → `runtime/registry.json`. Load `runtime/opencode/ORCHESTRATION.md` at the first phase gate, before DISPATCH, per `AGENTS.md` §2.1. |
+| **Hard stops** | No authorization or no explicit scope match; target outside the approved root; destructive request; credentials or customer data in logs or reports; destructive payload without explicit program permission. |
+
+### 5.2 Collection sub-agent registry
+
+All five sub-agents run in fresh child sessions via `subagent`. They collect; the
+orchestrator exploits.
+
+| Agent ID | Role | Tool whitelist | Max spawns/session | Context |
+| --- | --- | --- | ---: | --- |
+| `dorking-agent` | Passive OSINT: public-source and search-engine discovery without touching the target. | `read`, `glob`, `grep`, `web_search`, `bash` (public sources only) | 2 | fresh child |
+| `recon-agent` | Passive and active recon: subdomains, URLs, tech fingerprint, DNS brute-force, port probes, HTTP probes, WAF/CDN detection. | `read`, `glob`, `grep`, `web_search`, `bash` (`subfinder`, `amass`, `httpx`, `katana`, `waybackurls`, `gau`, `curl`, `Test-NetConnection`) | 2 | fresh child |
+| `js-agent` | JavaScript bundle and source-map analysis; AUTH-AWARE. | `read`, `glob`, `grep`, `web_search`, `bash` (`curl`, `python`), Chrome MCP | 4 | fresh child |
+| `fuzzing-agent` | Tech-aware endpoint and parameter fuzzing; WAF-GATED. | `read`, `write`, `glob`, `bash` (`ffuf`, `curl`, `httpx`) | 6 | fresh child |
+| `understand-agent` | AUTH-FIRST browse and click; maps the app and delivers the live session to `notes/auth_session.md`; **NO testing**. | `read`, `glob`, `grep`, `web_search`, `bash` (safe GET only), Chrome MCP | 2 | fresh child |
+
+Agent-specific boundaries:
+
+- `dorking-agent` is **purely passive**. It never sends a request to the target.
+- `recon-agent` performs discovery and fingerprinting only. No exploit payloads,
+  no aggressive fuzzing, no auth bypass.
+- `js-agent` is **auth-aware**. It may log in with the owned account to collect
+  gated bundles. It extracts and inventories only; no payloads, no validation.
+- `fuzzing-agent` is **WAF-gated**. It waits for `recon-agent` WAF/CDN status
+  before aggressive fuzzing and stays low-volume.
+- `understand-agent` is **auth-first and NO testing**. It logs in, maps roles,
+  states, workflows, and trust boundaries, and hands the live session to the
+  orchestrator. It never logs out or clears cookies.
+
+`js-agent` and `understand-agent` return the `AUTH SESSION` block and cookie
+artifacts to the orchestrator. The orchestrator persists them to
+`notes/auth_session.md` and `notes/js_cookies.txt` when the agent's whitelist is
+read-only.
+
+### 5.3 Spawning rules
+
+| Rule | Requirement |
+| --- | --- |
+| **Call shape** | `subagent(agent=..., description=..., prompt=..., background=true)` |
+| **Context** | Every call opens a fresh child session. Omit `sessionID` for isolation; pass it only to continue an existing sub-agent. |
+| **Agent** | Always provide the specific `agent`. **Never** omit it or fall back to `default`. |
+| **Tool scope** | The agent's configured permissions and tools are authoritative. Never widen them in `prompt`. |
+| **Concurrency** | Maximum 3 concurrent sub-agents. |
+| **Endpoint lock** | Never run two agents on one endpoint. Record the lock in `memory/CONTEXT_LEDGER.md`. |
+| **Failure handling** | 3 consecutive failures → document `agent failure`, handle the task directly once, then skip and record the gap. |
+| **Timeout** | 5 minutes default; 10 minutes for `recon-agent` and `understand-agent`. |
+| **Depth** | 1. Sub-agents never spawn sub-agents. |
+| **Task size** | Under 500 tokens: target, scope, trigger, and the exact return contract. |
+| **Files** | Put only the needed paths in `prompt` (target `notes/` plus the memory files the agent needs). Never secrets. |
+
+### 5.4 Sub-agent briefings
+
+Each spawn loads `runtime/opencode/agents/{type}-agent.md`. The briefing defines
+the agent's identity, tool whitelist, procedure, output format, and quality rules.
+
+| Briefing | Agent |
+| --- | --- |
+| `runtime/opencode/agents/dorking-agent.md` | `dorking-agent` |
+| `runtime/opencode/agents/recon-agent.md` | `recon-agent` |
+| `runtime/opencode/agents/js-agent.md` | `js-agent` |
+| `runtime/opencode/agents/fuzzing-agent.md` | `fuzzing-agent` |
+| `runtime/opencode/agents/understand-agent.md` | `understand-agent` |
+
+### 5.5 Registered compatibility role contracts
+
+The registry also retains five role contracts that are **not** part of the
+five-agent `/hunt` collection contract. They remain registered for compatibility
+and may be used outside the OpenCode multi-agent hunt flow.
+
+| Agent ID | Path | Role |
+| --- | --- | --- |
+| `recon` | `runtime/opencode/agents/recon.md` | Discovers and maps the authorized attack surface. |
+| `hunter` | `runtime/opencode/agents/hunter.md` | Executes safe validation playbooks and captures evidence. |
+| `triager` | `runtime/opencode/agents/triager.md` | Disproves weak findings and classifies confirmed impact. |
+| `reporter` | `runtime/opencode/agents/reporter.md` | Produces reproducible, severity-scored submissions. |
+| `learner` | `runtime/opencode/agents/learner.md` | Distills lessons and updates the learning engine and memory. |
+
+### 5.6 Sub-agent output contract
+
+Every sub-agent returns a structured summary, never raw context:
+
+```text
+Surface Tested: <endpoint / host / workflow / bundle>
+Findings:
+  - type: <class>
+    confidence: <high | medium | low>
+    evidence_path: <testing/<root-domain>/<subdomain>/...>
+Next Steps:
+  - <suggested surface, skill, or test>
+```
+
+Add specialty fields where relevant: `WAF/CDN`, `Endpoints`, `Params`, `Roles`,
+`AUTH SESSION`, `Open Questions`. Never return raw secrets.
+
+**Handoff rule:** every endpoint a sub-agent finds is handed to the orchestrator.
+The orchestrator resolves the matching skills, loads them, tests the endpoint
+directly, and records the result in the tested-variant ledger. Collection is never
+completion.
+
+---
+
+## 6. WORKFLOW EXECUTION MODEL
+
+Every hunt follows this orchestrated dispatch sequence.
+
+### 6.1 Numbered sequence
+
+1. **BOOT (<5 min):** read `agent-briefing.md` → read `AGENTS.md` → load
+   foundations → read `runtime/opencode/ORCHESTRATION.md` at the first phase gate,
+   before dispatch → lock scope with `scripts/runtime_preflight.py` → quick
+   fingerprint → check workspace history (`notes/MINDMAP.md`,
+   `notes/tested-variants.md`, `notes/CONTEXT_LEDGER.md`, `urls/`, `subdomains/`,
+   `evidence/`) → session bootstrap → record `READY TO DISPATCH`.
+
+2. **DISPATCH ALL COLLECTION AGENTS at `hunt_start`:** maximum 3 concurrent.
+   Start `recon-agent` + `dorking-agent` + `understand-agent` first, then
+   `js-agent` + `fuzzing-agent` as slots free.
+   - `recon-agent`: passive + active recon plus WAF/CDN detection.
+   - `dorking-agent`: passive OSINT.
+   - `understand-agent`: auth-first, delivers the live session — no re-login.
+   - `js-agent`: auth-aware bundle and source-map analysis.
+   - `fuzzing-agent`: WAF-gated path and parameter discovery.
+
+   Do **not** wait. Start exploiting immediately. As results arrive, update
+   `memory/CONTEXT_LEDGER.md` and incorporate them.
+
+3. **EXPLOIT ORCHESTRATOR DIRECT (continuous):** per surface, resolve and load
+   skills (`python scripts/skill_registry.py resolve --scenario "<surface>" --mode
+   test --paths-only`) → build the attack model → capture a baseline → run the
+   bypass ladder (params, headers, methods, content-type, encoding, roles) →
+   response-diff every test → update `memory/CONTEXT_LEDGER.md`. Prioritize using
+   the `understand-agent` feature map: money, identity, tenant, admin, and data
+   first.
+
+4. **VALIDATE ORCHESTRATOR DIRECT:** for each HIGH-CONFIDENCE+ finding, run the FP
+   DB signature check → independent replay 2x → response-diff → the HARD FP GATE
+   from `AGENTS.md` §7.2. **CONFIRMED** → update the chain board and evidence
+   path. **REFUTED** → add the signature and lesson to
+   `memory/FALSE_POSITIVE_DB.md`.
+
+5. **REPORT (gated):** collect every CONFIRMED finding → FP filter + evidence
+   validation → rank by exploitability → structured summary in `notes/`. **No
+   PoCs or reports until the user asks.**
+
+### 6.2 Phase mapping
+
+| `AGENTS.md` phase | Manifest operational stage | Owner |
+| --- | --- | --- |
+| Phase 0 — BOOT | BOOT | Orchestrator |
+| Phases 1–2 — SURFACE DISCOVERY ↔ EXPLOIT | DISPATCH + SYNTHESIS + EXPLOIT | Five sub-agents + orchestrator |
+| Phase 3 — REPORT | REPORT | Orchestrator |
+
+### 6.3 Dispatch waves
+
+| Wave | Agents | Trigger |
+| --- | --- | --- |
+| **Wave 1** | `recon-agent`, `dorking-agent`, `understand-agent` | `hunt_start` |
+| **Wave 2** | `js-agent`, `fuzzing-agent` | As Wave 1 slots free; `fuzzing-agent` also waits for the WAF gate |
+
+### 6.4 Key discipline requirements
+
+| Discipline | Requirement |
+| --- | --- |
+| **Multi-agent** | The orchestrator has full freedom; every hunt covers all five collection stages; direct work never replaces handoff records. |
+| **Exploitation** | Only the orchestrator exploits. |
+| **Validation** | Only the orchestrator validates. |
+| **Startup** | Foundations at boot and `runtime/opencode/ORCHESTRATION.md` at the first phase gate, within 5 minutes; everything else on demand. |
+| **Sub-agent context** | Always isolated. Never store a sub-agent's full context. |
+| **Tool whitelists** | Narrow per role; match the registry exactly. |
+| **Scope** | Locked at start. Expand only for an active exploit chain, a related critical surface, shared infrastructure, or explicit user approval, after the `scope-enforcer` gate. |
+| **Context budget** | Target 25% headroom; never drop below the 20% floor in `runtime/opencode/ORCHESTRATION.md` §9. Never store sub-agent contexts. |
+| **Finding pipeline** | `OBSERVATION` → `LEAD` → `HIGH-CONFIDENCE LEAD` → `CONFIRMED` → `VALIDATED` → `REPORTABLE`. |
+| **No progress** | 5 same-pattern results → change surface. |
+| **Circuit breaker** | 5× 403/429 → 60-second backoff → stop the surface. |
+| **Sub-agent failures** | 3 consecutive failures → document, handle directly once, then skip. |
+| **Parallelism** | Maximum 3 concurrent; never two agents on one endpoint. |
+| **Memory** | The orchestrator keeps the context ledger, sub-agent summaries, and variant ledger. |
+| **Bypass strategy** | 3–5 families on promising leads; exhaust all reasonable families before declaring a surface secure. |
+| **Evidence** | Raw HTTP from the orchestrator's own evidence files; sub-agent claims never substitute. |
+| **Reporting** | Gated. No auto-reports. |
+| **Browser** | Reuse the window; new tab by default. Reuse the `understand-agent` session; never re-login. |
+
+---
+
+## 7. SKILL ACTIVATION MANIFEST
+
+OpenCode automatically activates all applicable skills per discovered surface. The
+orchestrator and every sub-agent resolve the scenario and load every returned
+active skill path before testing.
+
+### 7.1 Mandatory load order
+
+1. `skills/master-bugbounty-rules.md` — foundation rules.
+2. `.agents/skills/learning-engine-integration/SKILL.md` — five-hook contract.
+3. All other skills per category as triggered. Resolver output is ordered,
+   deduplicated, and always begins with the registry foundation,
+   `recon-methodology`.
+
+Sub-agents also load every skill registered to their role in
+`runtime/registry.json` (`agents[].skills`) in addition to the resolver output. No
+agent starts work before its skill gate is loaded.
+
+Run the resolver before **any** test:
+
+```bash
+python scripts/skill_registry.py resolve \
+  --scenario "<surface and technique>" \
+  --mode test \
+  --paths-only
+```
+
+Load every returned path from `skills/<skill>.md` or
+`.agents/skills/<skill>/SKILL.md`. Record every deferral and its reason in
+`notes/tested-variants.md` and `memory/CONTEXT_LEDGER.md`. Never invent a skill.
+
+### 7.2 Skills by category
+
+This is a compressed compatibility trigger map. The canonical source is
+`runtime/registry.json`; always run the resolver.
+
+| Category | Registered skills | Notes |
+| --- | --- | --- |
+| **Recon/Discovery** | `recon-methodology`, `subdomain-enumeration`, `dorking-osint`, `web-app-mapping` | Foundation plus passive and active surface discovery. |
+| **APIs** | `api-testing` | REST, GraphQL, schema, and authorization review. |
+| **Parameters** | **None registered** | Record a coverage gap. Use `web-app-mapping` for parameter discovery only; do not invent a parameter skill. |
+| **Auth** | `auth-session-testing` | Login, session, JWT, OAuth, SSO, MFA, and recovery. |
+| **Authz** | `idor-access-control` | IDOR, BOLA, object and tenant boundaries. |
+| **Client** | `client-side-testing`, `cross-site-scripting` | CSRF, CORS, postMessage, clickjacking, and XSS. |
+| **Blind/OOB** | **No dedicated skill registered** | Use `ssrf`, `xxe`, or `cross-site-scripting` where the class is OOB-capable; record the coverage gap. |
+| **Realtime** | **No dedicated skill registered** | Use `api-testing` and `business-logic` for WebSocket, race, and state-desync work; record the coverage gap. |
+| **Infrastructure** | **No dedicated skill registered** | Use `recon-methodology` and `cloud-storage-exposure`; record the coverage gap. |
+| **Injection/Parsing** | `sql-injection`, `xxe`, `file-upload` | SQLi, XML parsing, and upload/parser trust boundaries. |
+| **Cloud/Mobile/AI** | `cloud-storage-exposure` | Cloud storage only. No mobile or AI skill is registered; record the coverage gap. |
+| **Web3** | **None registered** | Record a coverage gap; do not invent a Web3 skill. |
+| **Workflow/Chain** | `business-logic` | Workflow abuse, state machines, limits, and races. |
+| **Foundation** | `recon-methodology` | Registry foundation. `skills/master-bugbounty-rules.md` is a runtime rule file, not a registry-indexed skill. |
+| **Reporting** | `reporting-triage`, `false-positive-analysis` | Evidence packaging, severity, triage, and disproof. |
+
+### 7.3 Registry skill index
+
+| Skill ID | Route | Source | Runtime | Summary |
+| --- | --- | --- | --- | --- |
+| `recon-methodology` | `foundation` | `skills/recon-methodology.md` | `.agents/skills/recon-methodology/SKILL.md` | Scope validation, target modeling, baseline capture and evidence discipline. |
+| `subdomain-enumeration` | `recon` | `skills/subdomain-enumeration.md` | `.agents/skills/subdomain-enumeration/SKILL.md` | Passive and active subdomain discovery with scope-safe validation. |
+| `dorking-osint` | `recon` | `skills/dorking-osint.md` | `.agents/skills/dorking-osint/SKILL.md` | Search-engine and public-source discovery without touching the target. |
+| `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | `.agents/skills/web-app-mapping/SKILL.md` | Map routes, parameters, roles and state transitions before testing. |
+| `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | `.agents/skills/auth-session-testing/SKILL.md` | Login, session, token, MFA and account-recovery weaknesses. |
+| `idor-access-control` | `idor` | `skills/idor-access-control.md` | `.agents/skills/idor-access-control/SKILL.md` | Horizontal and vertical authorization failures across objects and roles. |
+| `sql-injection` | `sqli` | `skills/sql-injection.md` | `.agents/skills/sql-injection/SKILL.md` | Error, boolean, time and out-of-band SQL injection validation. |
+| `cross-site-scripting` | `xss` | `skills/cross-site-scripting.md` | `.agents/skills/cross-site-scripting/SKILL.md` | Reflected, stored and DOM XSS with execution-context proof. |
+| `ssrf` | `ssrf` | `skills/ssrf.md` | `.agents/skills/ssrf/SKILL.md` | Internal reachability, redirect bypass and cloud metadata impact. |
+| `xxe` | `xxe` | `skills/xxe.md` | `.agents/skills/xxe/SKILL.md` | XML parser entity resolution, file read and SSRF chains. |
+| `file-upload` | `upload` | `skills/file-upload.md` | `.agents/skills/file-upload/SKILL.md` | Extension, MIME, polyglot and storage-path upload weaknesses. |
+| `api-testing` | `api` | `skills/api-testing.md` | `.agents/skills/api-testing/SKILL.md` | REST and GraphQL authorization, schema and input-handling review. |
+| `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | `.agents/skills/cloud-storage-exposure/SKILL.md` | Bucket discovery, permission review and non-destructive exposure proof. |
+| `client-side-testing` | `client` | `skills/client-side-testing.md` | `.agents/skills/client-side-testing/SKILL.md` | CSRF, CORS, postMessage, clickjacking and browser policy issues. |
+| `business-logic` | `logic` | `skills/business-logic.md` | `.agents/skills/business-logic/SKILL.md` | Workflow abuse, state-machine gaps, limits and race windows. |
+| `reporting-triage` | `report` | `skills/reporting-triage.md` | `.agents/skills/reporting-triage/SKILL.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
+| `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | `.agents/skills/false-positive-analysis/SKILL.md` | Structured disproof of weak findings before they reach a report. |
+
+---
+
+## 8. MEMORY & LEARNING MODEL
+
+### 8.1 Continuous context
+
+The orchestrator must maintain:
+
+| Context | Location |
+| --- | --- |
+| Every URL, endpoint, and parameter tested | `testing/<root-domain>/<subdomain>/notes/tested-variants.md` |
+| Every payload, variant, and bypass family | Tested-variant ledger |
+| Success indicators | Chain board and `memory/CONTEXT_LEDGER.md` |
+| False positives | `memory/FALSE_POSITIVE_DB.md` |
+| Dead ends | Target `notes/` and the tested-variant ledger |
+| Findings with proof level and chains | `testing/<root-domain>/<subdomain>/notes/chain-board.md` and the learning engine |
+| Active and deferred hypotheses | `testing/<root-domain>/<subdomain>/notes/MINDMAP.md` |
+
+### 8.2 Learning engine hooks
+
+Call the module-level facade or `Engine` methods. Invalid input raises
+`learning_engine.ValidationError`; fix the input, never bypass validation.
+
+| Hook | When | Inputs | Contract |
+| --- | --- | --- | --- |
+| `before_recon` | Before recon | `target`, `techs`, plus scope, vulnerability classes, and scenario in the context object | Returns recalled lessons, patterns, ordered skills starting with `recon-methodology`, and priority. |
+| `during_testing` | During testing | `signals` (each with `id`, `vuln_class`, `signal`, optional confidence/weight) | Returns scored, sorted, bounded signals with P1–P4 priority. |
+| `after_finding` | After a persisted finding | `target`, `endpoint`, `vulnerability_class`, `signals`, `validation_state`, `source_provenance` | Persists state, severity, and confidence; returns the finding row. |
+| `before_summary` | Before the session summary | Session findings, ranked through the `limit` argument | Returns ranked findings, `by_state`, `by_priority`, and top patterns. |
+| `after_triage` | After every triage decision | `finding_id`, `status`, `feedback_type`, `note`, `provenance` | Updates the finding. Record finding-level feedback only — **never session-level outcomes**. |
+
+### 8.3 Knowledge priority order
+
+Read in this exact order:
+
+1. `memory/targets/<vuln>.md`
+2. `memory/report-lessons.md`
+3. `memory/patterns.md`
+4. `memory/methodology.md`
+5. `writeups/processed/` — 5–7 best matches, found through `writeups/index.md`
+6. Base training
+
+Never skip to base training when a local memory file exists. Cite the memory
+source in `notes/`. Every lesson needs provenance: a source file, URL, or session
+evidence path. Never invent a lesson.
+
+### 8.4 Memory hygiene
+
+- Keep `memory/CONTEXT_LEDGER.md`, `memory/FALSE_POSITIVE_DB.md`, and target
+  checklists current.
+- Update `memory/patterns.md` only with evidence or repetition.
+- Do not store raw writeups in `memory/`; use `writeups/raw/` and
+  `writeups/processed/`.
+- Do not rewrite historical lessons without a changelog.
+- Never store secrets, tokens, cookies, API keys, or customer data in any memory
+  file.
+
+---
+
+## 9. REPORTING & EVIDENCE STANDARDS
+
+### 9.1 Minimum Reportability Bar
+
+A finding is reportable only when all of the following are true:
+
+| Requirement | Meaning |
+| --- | --- |
+| **Reproducible raw HTTP proving server-side impact** | A baseline/control pair and a modified request/response prove the server produced the effect. |
+| **No physical access, social engineering, or self-XSS** | The finding does not depend on out-of-scope interaction or victim self-execution. |
+| **Real-world impact demonstrated** | The chain crosses a real security boundary with concrete harm. |
+| **Tested across representative contexts** | Confirmed in 2+ accounts, roles, tenants, or representative environments where applicable. |
+
+Missing any one → it is a lead or observation, not a finding. Never inflate
+severity. Use `prioritization.md` for P1–P4 and severity calibration.
+
+### 9.2 Evidence checklist
+
+| Item | Required content |
+| --- | --- |
+| **Scope confirmation** | The exact scope pattern that makes the asset eligible. |
+| **Exact request context** | URL, endpoint, method, and UTC timestamp. |
+| **Raw traffic** | Baseline request/response and modified request/response. |
+| **Identity context** | Account, role, tenant, and ownership context for each side. |
+| **State proof** | Before/after state for writes; non-destructive only. |
+| **Screenshots** | Support only; they never replace raw HTTP. |
+| **Impact and reproduction** | One-sentence impact statement, limitations, and the smallest safe reproduction path. |
+| **FP reasoning** | Why the result is not cache, jitter, a generic error, an SPA shell, or another false positive. |
+
+### 9.3 Reporting gate
+
+- **No PoCs or reports until the user explicitly asks.**
+- A `REPORTABLE` state means eligible, not submitted.
+- Use one finding per report.
+- Redact cookies, tokens, API keys, PII, and customer data in shared evidence.
+- Attach the answered FP checklist to `notes/` unless the user asks for it in the
+  report.
+
+---
+
+## 10. WHEN HUNT ENDS
+
+| Outcome | Required actions |
+| --- | --- |
+| **Finding** | Update the learning engine (`after_finding`, `after_triage`, `before_summary`), preserve evidence, and wait for user instruction on the PoC or report. |
+| **No finding** | Leave a structured summary, tested-surfaces list, tested-variant ledger with full parameter coverage, open leads, deferred follow-ups, and all discovered URLs with attack models in `notes/`. |
+| **Always** | Update target notes and call the learning engine to ingest the session outcome. |
+
+Session close checklist:
+
+- Write `testing/<root-domain>/<subdomain>/notes/session-summary.md`.
+- Update `notes/MINDMAP.md`, `notes/tested-variants.md`, and
+  `notes/chain-board.md`.
+- Append to `memory/CONTEXT_LEDGER.md`.
+- Update `memory/FALSE_POSITIVE_DB.md` and `memory/patterns.md` with evidence.
+- Regenerate `agent-briefing.md` if lessons changed.
+- Leave no secrets or customer data in artifacts.
+
+---
+
+## 11. DIFFERENCES FROM ANTIGRAVITY CLI RUNTIME
+
+Antigravity uses the same registry contract with a thinner runtime
+(`runtime/antigravity/loader.md`, `runtime/antigravity/manifest.md`).
+
+| Dimension | OpenCode | Antigravity CLI |
+| --- | --- | --- |
+| **Architecture** | Multi-agent: `orchestrator` + five collection sub-agents. | Single-agent executor; roles are advisory. |
+| **Phases** | Exploit-first dispatch: BOOT → DISPATCH → SYNTHESIS → EXPLOIT → REPORT, layered on the `AGENTS.md` 4-phase interleaved flow. | Four interleaved phases executed by one agent. |
+| **Preload** | Foundations at boot + `runtime/opencode/ORCHESTRATION.md` at the first phase gate. | Foundations only. |
+| **Skill activation** | Orchestrator may load any skill at any time; the resolver is mandatory per surface. | Triggered as needed. |
+| **Memory model** | Comprehensive context ledger, sub-agent summaries, and variant ledger. | Lightweight P1/P2 memory. |
+| **Parameter testing** | Systematic coverage of all vectors. | High-signal parameters only. |
+| **Finding validation** | FP DB + replay 2x + response-diff + FP GATE. | Self-validated. |
+| **Time per surface** | 10–15 minutes to exhaust bypass families. | 10–15 minutes maximum; skip P4. |
+| **Primary guide** | `runtime/opencode/ORCHESTRATION.md` + `AGENTS.md`. | `prioritization.md`. |
+
+---
+
+## 12. NEXT STEPS
+
+1. **Startup:** execute `runtime/opencode/loader.md` → load foundations +
+   `runtime/opencode/ORCHESTRATION.md` at the first phase gate → spawn all five
+   collection agents.
+2. **Hunting:** exploit immediately, keep collection feeds bounded, and run at
+   most 3 sub-agents concurrently.
+3. **Spawning:** use `subagent` with a fresh child session; never reuse a parent
+   session and never omit `agent`.
+4. **Synthesis:** read summaries only, prioritize by expected impact, and update
+   `memory/CONTEXT_LEDGER.md`.
+5. **Validation:** every HIGH-CONFIDENCE+ finding → FP DB → replay 2x →
+   response-diff → FP GATE.
+6. **Reporting:** collect CONFIRMED findings, apply the FP filter, rank by
+   exploitability, and present the summary — no auto-reports.
+
+OpenCode runtime is now initialized.

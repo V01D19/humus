@@ -1,0 +1,27 @@
+{
+  "author": "Sample Author",
+  "body": "# Summary\n\nSupport agents viewed ticket bodies in an HTML preview. A benign canary\nexecuted in the agent context and survived sanitization.\n\n# Validation\n\nThe payload was stored, persisted across sessions and executed in a real\nbrowser. CSP was absent on the preview route.\n\n# Impact\n\nAn unauthenticated user could execute script in an agent's session.\n\nLesson: Prove stored XSS in the victim's actual view, not the submitter's.\n\nLesson: Check CSP on the exact route that renders the stored content.",
+  "bypass": "Use a benign canary that survives sanitization and check the exact preview route for missing CSP.",
+  "chain_opportunity": "Agent session compromise, then privileged support or admin actions against other tenants.",
+  "date": "2026-01-04",
+  "entry_point": "Support ticket body rendered in the agent HTML preview",
+  "fp_trap": "Execution only in the submitter's own browser, a sanitized DOM, or a CSP block is not a reportable stored XSS.",
+  "id": "support-preview-xss",
+  "precondition": "Attacker can submit a ticket; a support agent opens the preview in the application origin.",
+  "processed": "true",
+  "proof_method": "Store the payload, reopen the ticket in a separate agent session, and confirm execution in the victim view with a screenshot and raw HTML.",
+  "published": "2026-01-04",
+  "raw_file": "support-preview-xss.md",
+  "raw_path": "/home/v01d/bug-bounty-agent/hunting/writeups/raw/support-preview-xss.md",
+  "slug": "support-preview-xss",
+  "source": "https://example.org/writeups/support-preview-xss",
+  "tags": [
+    "xss",
+    "stored",
+    "support",
+    "csp"
+  ],
+  "title": "Stored XSS in the support ticket preview",
+  "trust_boundary": "Untrusted user content crossing into a privileged agent browser session.",
+  "vuln_class": "xss"
+}

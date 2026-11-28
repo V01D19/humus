@@ -1,0 +1,96 @@
+# Antigravity Runtime Manifest
+
+> Generated from `runtime/registry.json` by `skill_registry.py`. Do not edit
+> by hand; run `python scripts/skill_registry.py manifest` instead.
+
+Registry version: `1`  
+Foundation: `recon-methodology`
+
+## Skills
+
+| id | route | path | summary |
+| --- | --- | --- | --- |
+| `recon-methodology` | `foundation` | `skills/recon-methodology.md` | Scope validation, target modeling, baseline capture and evidence discipline. |
+| `subdomain-enumeration` | `recon` | `skills/subdomain-enumeration.md` | Passive and active subdomain discovery with scope-safe validation. |
+| `dorking-osint` | `recon` | `skills/dorking-osint.md` | Search-engine and public-source discovery without touching the target. |
+| `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | Map routes, parameters, roles and state transitions before testing. |
+| `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | Login, session, token, MFA and account-recovery weaknesses. |
+| `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal and vertical authorization failures across objects and roles. |
+| `sql-injection` | `sqli` | `skills/sql-injection.md` | Error, boolean, time and out-of-band SQL injection validation. |
+| `cross-site-scripting` | `xss` | `skills/cross-site-scripting.md` | Reflected, stored and DOM XSS with execution-context proof. |
+| `ssrf` | `ssrf` | `skills/ssrf.md` | Internal reachability, redirect bypass and cloud metadata impact. |
+| `xxe` | `xxe` | `skills/xxe.md` | XML parser entity resolution, file read and SSRF chains. |
+| `file-upload` | `upload` | `skills/file-upload.md` | Extension, MIME, polyglot and storage-path upload weaknesses. |
+| `api-testing` | `api` | `skills/api-testing.md` | REST and GraphQL authorization, schema and input-handling review. |
+| `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | Bucket discovery, permission review and non-destructive exposure proof. |
+| `client-side-testing` | `client` | `skills/client-side-testing.md` | CSRF, CORS, postMessage, clickjacking and browser policy issues. |
+| `business-logic` | `logic` | `skills/business-logic.md` | Workflow abuse, state-machine gaps, limits and race windows. |
+| `reporting-triage` | `report` | `skills/reporting-triage.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
+| `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | Structured disproof of weak findings before they reach a report. |
+
+## Aliases
+
+- `cors` -> `client-side-testing`
+- `cross site scripting` -> `cross-site-scripting`
+- `csrf` -> `client-side-testing`
+- `dorking-and-osint-discovery` -> `dorking-osint`
+- `evidence-validation-and-severity-calibration` -> `reporting-triage`
+- `false-positive-filter` -> `false-positive-analysis`
+- `graphql` -> `api-testing`
+- `idor` -> `idor-access-control`
+- `jwt` -> `auth-session-testing`
+- `offensive-osint` -> `dorking-osint`
+- `osint-methodology` -> `dorking-osint`
+- `race` -> `business-logic`
+- `recon` -> `recon-methodology`
+- `s3` -> `cloud-storage-exposure`
+- `sql injection` -> `sql-injection`
+- `sqli` -> `sql-injection`
+- `ssrf` -> `ssrf`
+- `triage` -> `reporting-triage`
+- `xss` -> `cross-site-scripting`
+- `xxe` -> `xxe`
+
+## Routes
+
+- `api`: `api-testing`, `auth-session-testing`, `idor-access-control`
+- `auth`: `auth-session-testing`, `idor-access-control`, `false-positive-analysis`
+- `client`: `client-side-testing`, `cross-site-scripting`
+- `cloud`: `cloud-storage-exposure`, `recon-methodology`
+- `idor`: `idor-access-control`, `api-testing`, `false-positive-analysis`
+- `logic`: `business-logic`, `api-testing`
+- `recon`: `subdomain-enumeration`, `dorking-osint`, `web-app-mapping`
+- `report`: `reporting-triage`, `false-positive-analysis`
+- `sqli`: `sql-injection`, `web-app-mapping`, `false-positive-analysis`
+- `ssrf`: `ssrf`, `api-testing`, `false-positive-analysis`
+- `triage`: `reporting-triage`, `false-positive-analysis`
+- `upload`: `file-upload`, `web-app-mapping`, `false-positive-analysis`
+- `xss`: `cross-site-scripting`, `client-side-testing`, `false-positive-analysis`
+- `xxe`: `xxe`, `api-testing`, `false-positive-analysis`
+
+## Agents
+
+| id | path | role |
+| --- | --- | --- |
+| `orchestrator` | `runtime/opencode/agents/orchestrator.md` | Owns scope, routes work, enforces gates and closes the session. |
+| `recon` | `runtime/opencode/agents/recon.md` | Discovers and maps the authorized attack surface. |
+| `hunter` | `runtime/opencode/agents/hunter.md` | Executes safe validation playbooks and captures evidence. |
+| `triager` | `runtime/opencode/agents/triager.md` | Disproves weak findings and classifies confirmed impact. |
+| `reporter` | `runtime/opencode/agents/reporter.md` | Produces reproducible, severity-scored submissions. |
+| `learner` | `runtime/opencode/agents/learner.md` | Distills lessons and updates the learning engine and memory. |
+| `recon-agent` | `runtime/opencode/agents/recon-agent.md` | Maps the authorized surface and fingerprints tech/WAF/CDN without testing exploitability. |
+| `dorking-agent` | `runtime/opencode/agents/dorking-agent.md` | Collects public-source and search-engine intelligence without touching the target. |
+| `js-agent` | `runtime/opencode/agents/js-agent.md` | Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware. |
+| `fuzzing-agent` | `runtime/opencode/agents/fuzzing-agent.md` | Discovers tech-aware paths and parameters behind the WAF gate. |
+| `understand-agent` | `runtime/opencode/agents/understand-agent.md` | Maps the authenticated application, roles, workflows, and live session without testing. |
+
+## Commands
+
+- `hunt` -> `.opencode/commands/hunt.md` — Run a scoped hunting session against an authorized target.
+- `scan` -> `.opencode/commands/scan.md` — Run a low-impact automated scan and triage the output.
+- `recon` -> `.opencode/commands/recon.md` — Discover and map the target surface.
+- `dorking` -> `.opencode/commands/dorking.md` — Generate and execute safe OSINT/dork queries.
+- `understand` -> `.opencode/commands/understand.md` — Explain the current target, findings and open questions.
+- `update` -> `.opencode/commands/update.md` — Run the offline writeup ingestion and learning pipeline.
+- `report` -> `.opencode/commands/report.md` — Turn a confirmed finding into a submission-ready report.
+- `mindmap` -> `.opencode/commands/mindmap.md` — Render the current attack-surface and finding graph.

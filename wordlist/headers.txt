@@ -1,0 +1,10 @@
+Strict-Transport-Security
+Content-Security-Policy
+X-Frame-Options
+X-Content-Type-Options
+Referrer-Policy
+Permissions-Policy
+Cross-Origin-Opener-Policy
+Cross-Origin-Resource-Policy
+Access-Control-Allow-Origin
+Access-Control-Allow-Credentials

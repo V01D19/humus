@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db-wal
+login.md
+testing/**/evidence/
+**/auth_session.md
+**/js_cookies.txt
+/report.md

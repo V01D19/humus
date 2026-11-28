@@ -1,0 +1,9 @@
+xss-canary-7f3a
+"><xss-canary-7f3a>
+'><xss-canary-7f3a>
+</script><xss-canary-7f3a>
+javascript:xss-canary-7f3a
+"><img src=x onerror=alert('xss-canary-7f3a')>
+"><svg onload=alert('xss-canary-7f3a')>
+{{7*7}}
+${7*7}

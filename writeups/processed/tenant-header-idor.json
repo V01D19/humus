@@ -1,0 +1,27 @@
+{
+  "author": "Sample Author",
+  "body": "# Summary\n\nThe billing API trusted a client-supplied `X-Tenant-Id` header. Replacing it\nwith another tenant's id returned that tenant's invoices.\n\n# Discovery\n\nThe route `/api/v1/invoices` accepted the header and the response contained\nobjects owned by a different organization.\n\n# Validation\n\nTwo controlled accounts in separate tenants were used. Only one invoice field\nwas read to prove the boundary.\n\nLesson: Test every tenant/owner field the client controls, not just object ids.\n\nLesson: Confirm cross-tenant impact with two accounts before reporting IDOR.",
+  "bypass": "Replace X-Tenant-Id with the victim tenant id while keeping the session token from tenant A.",
+  "chain_opportunity": "Enumerate tenant ids, then pivot to export, download, and report endpoints for mass cross-tenant data access.",
+  "date": "2026-01-02",
+  "entry_point": "/api/v1/invoices with client-supplied X-Tenant-Id header",
+  "fp_trap": "Same-tenant object ids, cached responses, or a server that ignores the header can look like IDOR without crossing a tenant.",
+  "id": "tenant-header-idor",
+  "precondition": "Authenticated account in tenant A; tenant B owns invoices and both tenants are controlled by the tester.",
+  "processed": "true",
+  "proof_method": "Baseline request with tenant A header vs modified request with tenant B header; read one invoice field to prove the boundary.",
+  "published": "2026-01-02",
+  "raw_file": "tenant-header-idor.md",
+  "raw_path": "/home/v01d/bug-bounty-agent/hunting/writeups/raw/tenant-header-idor.md",
+  "slug": "tenant-header-idor",
+  "source": "https://example.org/writeups/tenant-header-idor",
+  "tags": [
+    "idor",
+    "tenant",
+    "api",
+    "authorization"
+  ],
+  "title": "Cross-tenant invoice access via trusted tenant header",
+  "trust_boundary": "Tenant isolation; the server trusts a client-controlled tenant identifier.",
+  "vuln_class": "idor"
+}

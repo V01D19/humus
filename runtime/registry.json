@@ -1,0 +1,406 @@
+{
+  "version": 1,
+  "foundation": "recon-methodology",
+  "skills": [
+    {
+      "id": "recon-methodology",
+      "name": "Recon Methodology",
+      "path": "skills/recon-methodology.md",
+      "runtime_path": ".agents/skills/recon-methodology/SKILL.md",
+      "aliases": ["recon", "methodology", "foundation", "scope"],
+      "triggers": ["recon", "methodology", "scope", "mapping", "osint", "baseline"],
+      "route": "foundation",
+      "summary": "Scope validation, target modeling, baseline capture and evidence discipline."
+    },
+    {
+      "id": "subdomain-enumeration",
+      "name": "Subdomain Enumeration",
+      "path": "skills/subdomain-enumeration.md",
+      "runtime_path": ".agents/skills/subdomain-enumeration/SKILL.md",
+      "aliases": ["subdomains", "subdomain", "enum", "enumeration"],
+      "triggers": ["subdomain", "subdomains", "enumeration", "dns", "certificate transparency"],
+      "route": "recon",
+      "summary": "Passive and active subdomain discovery with scope-safe validation."
+    },
+    {
+      "id": "dorking-osint",
+      "name": "Dorking and OSINT",
+      "path": "skills/dorking-osint.md",
+      "runtime_path": ".agents/skills/dorking-osint/SKILL.md",
+      "aliases": ["dorking", "osint", "google-dork", "dorks"],
+      "triggers": ["dork", "dorking", "osint", "search engine", "github", "leak"],
+      "route": "recon",
+      "summary": "Search-engine and public-source discovery without touching the target."
+    },
+    {
+      "id": "web-app-mapping",
+      "name": "Web Application Mapping",
+      "path": "skills/web-app-mapping.md",
+      "runtime_path": ".agents/skills/web-app-mapping/SKILL.md",
+      "aliases": ["mapping", "crawl", "content-discovery", "surface"],
+      "triggers": ["crawl", "mapping", "content discovery", "endpoint", "parameter", "route"],
+      "route": "recon",
+      "summary": "Map routes, parameters, roles and state transitions before testing."
+    },
+    {
+      "id": "auth-session-testing",
+      "name": "Authentication and Session Testing",
+      "path": "skills/auth-session-testing.md",
+      "runtime_path": ".agents/skills/auth-session-testing/SKILL.md",
+      "aliases": ["auth", "session", "jwt", "oauth", "sso"],
+      "triggers": ["auth", "authentication", "session", "jwt", "oauth", "sso", "login", "mfa"],
+      "route": "auth",
+      "summary": "Login, session, token, MFA and account-recovery weaknesses."
+    },
+    {
+      "id": "idor-access-control",
+      "name": "IDOR and Access Control",
+      "path": "skills/idor-access-control.md",
+      "runtime_path": ".agents/skills/idor-access-control/SKILL.md",
+      "aliases": ["idor", "bola", "access-control", "authorization"],
+      "triggers": ["idor", "bola", "access control", "authorization", "object reference", "tenant"],
+      "route": "idor",
+      "summary": "Horizontal and vertical authorization failures across objects and roles."
+    },
+    {
+      "id": "sql-injection",
+      "name": "SQL Injection",
+      "path": "skills/sql-injection.md",
+      "runtime_path": ".agents/skills/sql-injection/SKILL.md",
+      "aliases": ["sqli", "sql", "sql-injection"],
+      "triggers": ["sql", "sqli", "sql injection", "database", "blind", "union"],
+      "route": "sqli",
+      "summary": "Error, boolean, time and out-of-band SQL injection validation."
+    },
+    {
+      "id": "cross-site-scripting",
+      "name": "Cross-Site Scripting",
+      "path": "skills/cross-site-scripting.md",
+      "runtime_path": ".agents/skills/cross-site-scripting/SKILL.md",
+      "aliases": ["xss", "cross-site-scripting", "dom-xss"],
+      "triggers": ["xss", "cross site scripting", "script injection", "dom", "reflected", "stored"],
+      "route": "xss",
+      "summary": "Reflected, stored and DOM XSS with execution-context proof."
+    },
+    {
+      "id": "ssrf",
+      "name": "Server-Side Request Forgery",
+      "path": "skills/ssrf.md",
+      "runtime_path": ".agents/skills/ssrf/SKILL.md",
+      "aliases": ["ssrf", "server-side-request-forgery"],
+      "triggers": ["ssrf", "server side request forgery", "callback", "metadata", "url fetch"],
+      "route": "ssrf",
+      "summary": "Internal reachability, redirect bypass and cloud metadata impact."
+    },
+    {
+      "id": "xxe",
+      "name": "XML External Entity",
+      "path": "skills/xxe.md",
+      "runtime_path": ".agents/skills/xxe/SKILL.md",
+      "aliases": ["xxe", "xml-external-entity"],
+      "triggers": ["xxe", "xml external entity", "xml", "svg", "doctype"],
+      "route": "xxe",
+      "summary": "XML parser entity resolution, file read and SSRF chains."
+    },
+    {
+      "id": "file-upload",
+      "name": "File Upload",
+      "path": "skills/file-upload.md",
+      "runtime_path": ".agents/skills/file-upload/SKILL.md",
+      "aliases": ["upload", "file-upload", "unrestricted-upload"],
+      "triggers": ["upload", "file upload", "multipart", "content type", "extension"],
+      "route": "upload",
+      "summary": "Extension, MIME, polyglot and storage-path upload weaknesses."
+    },
+    {
+      "id": "api-testing",
+      "name": "API and GraphQL Testing",
+      "path": "skills/api-testing.md",
+      "runtime_path": ".agents/skills/api-testing/SKILL.md",
+      "aliases": ["api", "graphql", "rest", "openapi"],
+      "triggers": ["api", "graphql", "rest", "openapi", "swagger", "mutation", "introspection"],
+      "route": "api",
+      "summary": "REST and GraphQL authorization, schema and input-handling review."
+    },
+    {
+      "id": "cloud-storage-exposure",
+      "name": "Cloud Storage Exposure",
+      "path": "skills/cloud-storage-exposure.md",
+      "runtime_path": ".agents/skills/cloud-storage-exposure/SKILL.md",
+      "aliases": ["s3", "bucket", "cloud", "storage"],
+      "triggers": ["s3", "bucket", "cloud storage", "azure blob", "gcs", "public object"],
+      "route": "cloud",
+      "summary": "Bucket discovery, permission review and non-destructive exposure proof."
+    },
+    {
+      "id": "client-side-testing",
+      "name": "Client-Side Testing",
+      "path": "skills/client-side-testing.md",
+      "runtime_path": ".agents/skills/client-side-testing/SKILL.md",
+      "aliases": ["csrf", "cors", "postmessage", "clickjacking", "client-side"],
+      "triggers": ["csrf", "cors", "postmessage", "clickjacking", "client side", "csp"],
+      "route": "client",
+      "summary": "CSRF, CORS, postMessage, clickjacking and browser policy issues."
+    },
+    {
+      "id": "business-logic",
+      "name": "Business Logic and Race Conditions",
+      "path": "skills/business-logic.md",
+      "runtime_path": ".agents/skills/business-logic/SKILL.md",
+      "aliases": ["logic", "business-logic", "race-condition", "race"],
+      "triggers": ["business logic", "logic flaw", "race condition", "workflow", "coupon", "payment"],
+      "route": "logic",
+      "summary": "Workflow abuse, state-machine gaps, limits and race windows."
+    },
+    {
+      "id": "reporting-triage",
+      "name": "Reporting and Triage",
+      "path": "skills/reporting-triage.md",
+      "runtime_path": ".agents/skills/reporting-triage/SKILL.md",
+      "aliases": ["report", "reporting", "triage", "severity"],
+      "triggers": ["report", "reporting", "triage", "severity", "cvss", "submission"],
+      "route": "report",
+      "summary": "Evidence packaging, severity, reproduction steps and disclosure hygiene."
+    },
+    {
+      "id": "false-positive-analysis",
+      "name": "False Positive Analysis",
+      "path": "skills/false-positive-analysis.md",
+      "runtime_path": ".agents/skills/false-positive-analysis/SKILL.md",
+      "aliases": ["false-positive", "fp", "validation"],
+      "triggers": ["false positive", "validate", "reproduce", "impact", "sanity check"],
+      "route": "triage",
+      "summary": "Structured disproof of weak findings before they reach a report."
+    }
+  ],
+  "aliases": {
+    "sql injection": "sql-injection",
+    "sqli": "sql-injection",
+    "xss": "cross-site-scripting",
+    "cross site scripting": "cross-site-scripting",
+    "idor": "idor-access-control",
+    "ssrf": "ssrf",
+    "xxe": "xxe",
+    "csrf": "client-side-testing",
+    "cors": "client-side-testing",
+    "jwt": "auth-session-testing",
+    "graphql": "api-testing",
+    "s3": "cloud-storage-exposure",
+    "recon": "recon-methodology",
+    "triage": "reporting-triage",
+    "race": "business-logic",
+    "false-positive-filter": "false-positive-analysis",
+    "evidence-validation-and-severity-calibration": "reporting-triage",
+    "dorking-and-osint-discovery": "dorking-osint",
+    "offensive-osint": "dorking-osint",
+    "osint-methodology": "dorking-osint"
+  },
+  "routes": {
+    "recon": {
+      "description": "Target discovery and surface mapping.",
+      "skills": ["subdomain-enumeration", "dorking-osint", "web-app-mapping"]
+    },
+    "sqli": {
+      "description": "SQL injection validation.",
+      "skills": ["sql-injection", "web-app-mapping", "false-positive-analysis"]
+    },
+    "xss": {
+      "description": "Cross-site scripting validation.",
+      "skills": ["cross-site-scripting", "client-side-testing", "false-positive-analysis"]
+    },
+    "ssrf": {
+      "description": "Server-side request forgery validation.",
+      "skills": ["ssrf", "api-testing", "false-positive-analysis"]
+    },
+    "xxe": {
+      "description": "XML external entity validation.",
+      "skills": ["xxe", "api-testing", "false-positive-analysis"]
+    },
+    "idor": {
+      "description": "Authorization and object reference testing.",
+      "skills": ["idor-access-control", "api-testing", "false-positive-analysis"]
+    },
+    "auth": {
+      "description": "Authentication and session testing.",
+      "skills": ["auth-session-testing", "idor-access-control", "false-positive-analysis"]
+    },
+    "api": {
+      "description": "API and GraphQL testing.",
+      "skills": ["api-testing", "auth-session-testing", "idor-access-control"]
+    },
+    "upload": {
+      "description": "File upload testing.",
+      "skills": ["file-upload", "web-app-mapping", "false-positive-analysis"]
+    },
+    "cloud": {
+      "description": "Cloud storage exposure testing.",
+      "skills": ["cloud-storage-exposure", "recon-methodology"]
+    },
+    "client": {
+      "description": "Browser-side policy testing.",
+      "skills": ["client-side-testing", "cross-site-scripting"]
+    },
+    "logic": {
+      "description": "Business logic and race-condition testing.",
+      "skills": ["business-logic", "api-testing"]
+    },
+    "report": {
+      "description": "Triage and reporting.",
+      "skills": ["reporting-triage", "false-positive-analysis"]
+    },
+    "triage": {
+      "description": "Finding validation.",
+      "skills": ["reporting-triage", "false-positive-analysis"]
+    }
+  },
+  "trigger_map": {
+    "sql injection": ["sql-injection"],
+    "sqli": ["sql-injection"],
+    "blind sql": ["sql-injection"],
+    "union select": ["sql-injection"],
+    "cross site scripting": ["cross-site-scripting"],
+    "xss": ["cross-site-scripting"],
+    "dom xss": ["cross-site-scripting"],
+    "server side request forgery": ["ssrf"],
+    "ssrf": ["ssrf"],
+    "xml external entity": ["xxe"],
+    "xxe": ["xxe"],
+    "insecure direct object reference": ["idor-access-control"],
+    "idor": ["idor-access-control"],
+    "broken object level authorization": ["idor-access-control"],
+    "bola": ["idor-access-control"],
+    "file upload": ["file-upload"],
+    "unrestricted upload": ["file-upload"],
+    "subdomain": ["subdomain-enumeration"],
+    "subdomain takeover": ["subdomain-enumeration"],
+    "google dork": ["dorking-osint"],
+    "dorking": ["dorking-osint"],
+    "jwt": ["auth-session-testing"],
+    "oauth": ["auth-session-testing"],
+    "graphql": ["api-testing"],
+    "s3 bucket": ["cloud-storage-exposure"],
+    "public bucket": ["cloud-storage-exposure"],
+    "business logic": ["business-logic"],
+    "race condition": ["business-logic"],
+    "csrf": ["client-side-testing"],
+    "cors": ["client-side-testing"],
+    "postmessage": ["client-side-testing"],
+    "false positive": ["false-positive-analysis"],
+    "severity": ["reporting-triage"]
+  },
+  "agents": [
+    {
+      "id": "orchestrator",
+      "name": "Orchestrator",
+      "path": "runtime/opencode/agents/orchestrator.md",
+      "role": "Owns scope, routes work, enforces gates and closes the session."
+    },
+    {
+      "id": "recon",
+      "name": "Recon",
+      "path": "runtime/opencode/agents/recon.md",
+      "role": "Discovers and maps the authorized attack surface."
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "path": "runtime/opencode/agents/hunter.md",
+      "role": "Executes safe validation playbooks and captures evidence."
+    },
+    {
+      "id": "triager",
+      "name": "Triager",
+      "path": "runtime/opencode/agents/triager.md",
+      "role": "Disproves weak findings and classifies confirmed impact."
+    },
+    {
+      "id": "reporter",
+      "name": "Reporter",
+      "path": "runtime/opencode/agents/reporter.md",
+      "role": "Produces reproducible, severity-scored submissions."
+    },
+    {
+      "id": "learner",
+      "name": "Learner",
+      "path": "runtime/opencode/agents/learner.md",
+      "role": "Distills lessons and updates the learning engine and memory."
+    },
+    {
+      "id": "recon-agent",
+      "name": "Recon Agent",
+      "path": "runtime/opencode/agents/recon-agent.md",
+      "role": "Maps the authorized surface and fingerprints tech/WAF/CDN without testing exploitability.",
+      "skills": ["recon-methodology", "subdomain-enumeration", "web-app-mapping"]
+    },
+    {
+      "id": "dorking-agent",
+      "name": "Dorking Agent",
+      "path": "runtime/opencode/agents/dorking-agent.md",
+      "role": "Collects public-source and search-engine intelligence without touching the target.",
+      "skills": ["recon-methodology", "dorking-osint"]
+    },
+    {
+      "id": "js-agent",
+      "name": "JS Agent",
+      "path": "runtime/opencode/agents/js-agent.md",
+      "role": "Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware.",
+      "skills": ["recon-methodology", "web-app-mapping", "auth-session-testing"]
+    },
+    {
+      "id": "fuzzing-agent",
+      "name": "Fuzzing Agent",
+      "path": "runtime/opencode/agents/fuzzing-agent.md",
+      "role": "Discovers tech-aware paths and parameters behind the WAF gate.",
+      "skills": ["recon-methodology", "web-app-mapping"]
+    },
+    {
+      "id": "understand-agent",
+      "name": "Understand Agent",
+      "path": "runtime/opencode/agents/understand-agent.md",
+      "role": "Maps the authenticated application, roles, workflows, and live session without testing.",
+      "skills": ["recon-methodology", "web-app-mapping", "auth-session-testing"]
+    }
+  ],
+  "commands": [
+    {
+      "name": "hunt",
+      "path": ".opencode/commands/hunt.md",
+      "description": "Run a scoped hunting session against an authorized target."
+    },
+    {
+      "name": "scan",
+      "path": ".opencode/commands/scan.md",
+      "description": "Run a low-impact automated scan and triage the output."
+    },
+    {
+      "name": "recon",
+      "path": ".opencode/commands/recon.md",
+      "description": "Discover and map the target surface."
+    },
+    {
+      "name": "dorking",
+      "path": ".opencode/commands/dorking.md",
+      "description": "Generate and execute safe OSINT/dork queries."
+    },
+    {
+      "name": "understand",
+      "path": ".opencode/commands/understand.md",
+      "description": "Explain the current target, findings and open questions."
+    },
+    {
+      "name": "update",
+      "path": ".opencode/commands/update.md",
+      "description": "Run the offline writeup ingestion and learning pipeline."
+    },
+    {
+      "name": "report",
+      "path": ".opencode/commands/report.md",
+      "description": "Turn a confirmed finding into a submission-ready report."
+    },
+    {
+      "name": "mindmap",
+      "path": ".opencode/commands/mindmap.md",
+      "description": "Render the current attack-surface and finding graph."
+    }
+  ]
+}

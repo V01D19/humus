@@ -1,0 +1,6 @@
+https://example.org/
+//example.org/
+/\example.org/
+https://example.org/%2f..
+https://example.org@target.example/
+https://target.example.example.org/

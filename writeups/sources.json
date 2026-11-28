@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "mode": "offline",
+  "sources": [
+    {
+      "id": "sample-corpus",
+      "type": "local",
+      "path": "writeups/feeds",
+      "enabled": true
+    },
+    {
+      "id": "public-writeups-todo",
+      "type": "url",
+      "url": "https://example.org/TODO-replace-with-a-real-public-writeup",
+      "title": "TODO public write-up",
+      "vuln_class": "unknown",
+      "tags": "remote-fetch,todo",
+      "enabled": false,
+      "todo": "Replace this disabled placeholder with real public write-up URLs and set enabled=true. Live mode (--live) is the only path that uses the network."
+    }
+  ]
+}

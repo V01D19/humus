@@ -1,0 +1,5 @@
+{__typename}
+query { __schema { types { name } } }
+query { viewer { id email } }
+query { node(id: "1") { id } }
+mutation { updateUser(input: {role: "admin"}) { id } }

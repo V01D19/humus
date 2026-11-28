@@ -1,0 +1,154 @@
+"""Contract tests for the deterministic skill registry."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import skill_registry as sr
+
+HUNTING = Path(__file__).resolve().parents[1]
+SCRIPT = HUNTING / "scripts" / "skill_registry.py"
+
+
+def _run(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args],
+        cwd=HUNTING,
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_check_passes_on_real_registry() -> None:
+    result = _run("check")
+    assert result.returncode == 0, result.stderr
+    assert "OK: registry contract valid" in result.stdout
+
+
+def test_generate_scaffold_and_conflict(tmp_path: Path) -> None:
+    registry = {
+        "version": 1,
+        "foundation": "recon-methodology",
+        "skills": [
+            {
+                "id": "recon-methodology",
+                "name": "Recon Methodology",
+                "path": "skills/recon-methodology.md",
+                "runtime_path": ".agents/skills/recon-methodology/SKILL.md",
+                "aliases": ["recon"],
+                "triggers": ["recon"],
+                "route": "foundation",
+                "summary": "foundation",
+            }
+        ],
+        "aliases": {},
+        "routes": {},
+        "trigger_map": {},
+        "agents": [],
+        "commands": [],
+    }
+    (tmp_path / "runtime").mkdir()
+    (tmp_path / "runtime" / "registry.json").write_text(json.dumps(registry))
+    (tmp_path / "runtime" / "opencode").mkdir()
+    (tmp_path / "skills").mkdir()
+    (tmp_path / ".agents" / "skills").mkdir(parents=True)
+
+    first = subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(tmp_path), "generate", "my-new-skill"],
+        capture_output=True,
+        text=True,
+    )
+    assert first.returncode == 0, first.stderr
+    skill_file = tmp_path / "skills" / "my-new-skill.md"
+    runtime_file = tmp_path / ".agents" / "skills" / "my-new-skill" / "SKILL.md"
+    assert skill_file.is_file()
+    assert runtime_file.is_file()
+    assert "my-new-skill" in skill_file.read_text()
+
+    updated = json.loads((tmp_path / "runtime" / "registry.json").read_text())
+    assert "my-new-skill" in sr.skill_ids(updated)
+    assert (tmp_path / "runtime" / "opencode" / "manifest.md").is_file()
+
+    second = subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(tmp_path), "generate", "my-new-skill"],
+        capture_output=True,
+        text=True,
+    )
+    assert second.returncode == 2
+    assert "conflict" in second.stderr.lower()
+    # The original scaffold is never overwritten.
+    assert "my-new-skill" in skill_file.read_text()
+
+
+def test_registry_paths_all_resolve() -> None:
+    registry = sr.load_registry()
+    for skill in registry["skills"]:
+        assert (HUNTING / skill["path"]).is_file(), skill["path"]
+        assert (HUNTING / skill["runtime_path"]).is_file(), skill["runtime_path"]
+    for agent in registry["agents"]:
+        assert (HUNTING / agent["path"]).is_file(), agent["path"]
+    for command in registry["commands"]:
+        assert (HUNTING / command["path"]).is_file(), command["path"]
+
+
+def test_resolve_foundation_always_first_and_paths_exist() -> None:
+    registry = sr.load_registry()
+    foundation = registry["foundation"]
+    scenarios = [
+        "blind sql injection in the login form",
+        "stored xss in the support console",
+        "idor on invoice objects",
+        "totally unknown scenario zzz",
+        "",
+    ]
+    for scenario in scenarios:
+        result = sr.resolve_scenario(scenario)
+        assert result["skills"][0] == foundation
+        assert result["foundation"] == foundation
+        assert len(result["skills"]) == len(set(result["skills"]))
+        for relative in result["paths"]:
+            assert (HUNTING / relative).is_file(), relative
+
+
+def test_resolve_paths_only_outputs_existing_files() -> None:
+    result = _run(
+        "resolve",
+        "--scenario",
+        "blind sql injection in the login form",
+        "--mode",
+        "test",
+        "--paths-only",
+    )
+    assert result.returncode == 0, result.stderr
+    paths = [line for line in result.stdout.splitlines() if line.strip()]
+    assert paths
+    assert paths[0] == "skills/recon-methodology.md"
+    for relative in paths:
+        assert (HUNTING / relative).is_file(), relative
+
+
+def test_resolve_known_scenario_includes_expected_skills() -> None:
+    result = sr.resolve_scenario("blind sql injection in the login form")
+    assert result["skills"][0] == "recon-methodology"
+    assert "sql-injection" in result["skills"]
+    assert "web-app-mapping" in result["skills"]
+    assert "false-positive-analysis" in result["skills"]
+
+
+def test_resolve_scenario_keywords_map_to_trigger_map() -> None:
+    registry = sr.load_registry()
+    for phrase, targets in registry["trigger_map"].items():
+        result = sr.resolve_scenario(phrase)
+        assert targets[0] in result["skills"], (phrase, targets, result["skills"])
+
+
+def test_resolve_unknown_scenario_degrades_gracefully() -> None:
+    result = sr.resolve_scenario("qwertyuiop unrelated gibberish 12345")
+    assert result["skills"] == [sr.load_registry()["foundation"]]
+    assert any("foundation" in note.lower() for note in result["notes"])

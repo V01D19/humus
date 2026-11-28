@@ -1,0 +1,109 @@
+{
+  "entries": [
+    {
+      "author": "Sample Author",
+      "bypass": "Use a redirect chain, alternate IP encodings, or a URL parser differential to reach the metadata endpoint.",
+      "chain_opportunity": "Reach cloud metadata, obtain temporary credentials, then access storage or control-plane APIs.",
+      "date": "2026-01-03",
+      "entry_point": "Image importer URL field that the backend fetches",
+      "fp_trap": "A callback from the tester's browser, CDN cache, or image proxy is not server-side SSRF.",
+      "id": "image-importer-ssrf",
+      "precondition": "Authenticated user can submit an image URL; the server performs the fetch.",
+      "processed": "true",
+      "proof_method": "Unique callback token plus source IP and user-agent attribution; stop at metadata reachability without reading credentials.",
+      "published": "2026-01-03",
+      "raw_file": "image-importer-ssrf.md",
+      "slug": "image-importer-ssrf",
+      "source": "https://example.org/writeups/image-importer-ssrf",
+      "tags": [
+        "ssrf",
+        "cloud",
+        "metadata",
+        "redirect"
+      ],
+      "title": "SSRF to cloud metadata through the image importer",
+      "trust_boundary": "Backend network boundary between the application and internal or cloud metadata services.",
+      "vuln_class": "ssrf"
+    },
+    {
+      "author": "Sample Author",
+      "bypass": "Use the attacker's reset token with the victim's email or user id in the confirmation request.",
+      "chain_opportunity": "Account takeover, then session and data access across the victim account.",
+      "date": "2026-01-05",
+      "entry_point": "/account/reset/confirm token parameter",
+      "fp_trap": "Tokens that are single-use, expired, or bound server-side are not vulnerable; same-account reuse is intended.",
+      "id": "password-reset-token-reuse",
+      "precondition": "Attacker can request a reset for their own account and obtain a valid token.",
+      "processed": "true",
+      "proof_method": "Two controlled accounts; confirm the token is not bound to the requesting account and take over only the test victim.",
+      "published": "2026-01-05",
+      "raw_file": "password-reset-token-reuse.md",
+      "slug": "password-reset-token-reuse",
+      "source": "https://example.org/writeups/password-reset-token-reuse",
+      "tags": [
+        "auth",
+        "password-reset",
+        "account-takeover",
+        "token"
+      ],
+      "title": "Password reset token reuse across accounts",
+      "trust_boundary": "Authentication boundary between two user accounts.",
+      "vuln_class": "auth"
+    },
+    {
+      "author": "Sample Author",
+      "bypass": "Use a benign canary that survives sanitization and check the exact preview route for missing CSP.",
+      "chain_opportunity": "Agent session compromise, then privileged support or admin actions against other tenants.",
+      "date": "2026-01-04",
+      "entry_point": "Support ticket body rendered in the agent HTML preview",
+      "fp_trap": "Execution only in the submitter's own browser, a sanitized DOM, or a CSP block is not a reportable stored XSS.",
+      "id": "support-preview-xss",
+      "precondition": "Attacker can submit a ticket; a support agent opens the preview in the application origin.",
+      "processed": "true",
+      "proof_method": "Store the payload, reopen the ticket in a separate agent session, and confirm execution in the victim view with a screenshot and raw HTML.",
+      "published": "2026-01-04",
+      "raw_file": "support-preview-xss.md",
+      "slug": "support-preview-xss",
+      "source": "https://example.org/writeups/support-preview-xss",
+      "tags": [
+        "xss",
+        "stored",
+        "support",
+        "csp"
+      ],
+      "title": "Stored XSS in the support ticket preview",
+      "trust_boundary": "Untrusted user content crossing into a privileged agent browser session.",
+      "vuln_class": "xss"
+    },
+    {
+      "author": "Sample Author",
+      "bypass": "Replace X-Tenant-Id with the victim tenant id while keeping the session token from tenant A.",
+      "chain_opportunity": "Enumerate tenant ids, then pivot to export, download, and report endpoints for mass cross-tenant data access.",
+      "date": "2026-01-02",
+      "entry_point": "/api/v1/invoices with client-supplied X-Tenant-Id header",
+      "fp_trap": "Same-tenant object ids, cached responses, or a server that ignores the header can look like IDOR without crossing a tenant.",
+      "id": "tenant-header-idor",
+      "precondition": "Authenticated account in tenant A; tenant B owns invoices and both tenants are controlled by the tester.",
+      "processed": "true",
+      "proof_method": "Baseline request with tenant A header vs modified request with tenant B header; read one invoice field to prove the boundary.",
+      "published": "2026-01-02",
+      "raw_file": "tenant-header-idor.md",
+      "slug": "tenant-header-idor",
+      "source": "https://example.org/writeups/tenant-header-idor",
+      "tags": [
+        "idor",
+        "tenant",
+        "api",
+        "authorization"
+      ],
+      "title": "Cross-tenant invoice access via trusted tenant header",
+      "trust_boundary": "Tenant isolation; the server trusts a client-controlled tenant identifier.",
+      "vuln_class": "idor"
+    }
+  ],
+  "ok": true,
+  "processed": 4,
+  "rejected": 0,
+  "rejects": [],
+  "warnings": []
+}

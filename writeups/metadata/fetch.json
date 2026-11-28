@@ -1,0 +1,22 @@
+{
+  "conflict_files": [],
+  "conflicts": 0,
+  "copied": 0,
+  "dest": "/home/v01d/bug-bounty-agent/hunting/writeups/raw",
+  "errors": [],
+  "files": [],
+  "mode": "offline",
+  "offline": true,
+  "ok": true,
+  "skipped": 4,
+  "skipped_sources": [],
+  "source": "sources.json",
+  "sources": [
+    {
+      "files": 4,
+      "id": "sample-corpus",
+      "path": "writeups/feeds",
+      "type": "local"
+    }
+  ]
+}
