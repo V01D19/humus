@@ -219,7 +219,7 @@ A separate, **lab-only** path for full Hack The Box / TryHackMe machines and Jeo
 
 ```text
 /ctf 10.10.10.245
-/ctf cap.htb:8080
+/ctf lab.htb:8080
 /ctf <category> <local-challenge-file>
 ```
 
