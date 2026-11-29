@@ -169,6 +169,27 @@ def test_resolver_sql_injection_and_sqli_consistent() -> None:
     assert "sql-injection" in phrase
 
 
+def test_resolve_ctf_and_privesc_scenarios() -> None:
+    foundation = sr.load_registry()["foundation"]
+    htb = sr.resolve_scenario("htb machine")
+    assert htb["skills"][0] == foundation
+    assert "ctf-methodology" in htb["skills"]
+    assert "privilege-escalation" in htb["skills"]
+
+    lpe = sr.resolve_scenario("linux privilege escalation")
+    assert lpe["skills"][0] == foundation
+    assert "privilege-escalation" in lpe["skills"]
+
+
+def test_ctf_skill_source_runtime_parity() -> None:
+    registry = sr.load_registry()
+    for sid in ("ctf-methodology", "privilege-escalation"):
+        entry = sr.skill_index(registry)[sid]
+        source = (HUNTING / entry["path"]).read_bytes()
+        runtime = (HUNTING / entry["runtime_path"]).read_bytes()
+        assert source == runtime, sid
+
+
 def test_generate_then_check_passes(tmp_path: Path) -> None:
     target = tmp_path / "hunting"
     shutil.copytree(

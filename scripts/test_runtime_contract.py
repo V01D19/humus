@@ -350,3 +350,65 @@ def test_preflight_workspace_only_creates_no_tree(tmp_path: Path) -> None:
     assert result["ok"] is True, result["errors"]
     assert result["testing_dir"] == ""
     assert not (workspace / "testing").exists()
+
+
+def test_preflight_ctf_accepts_host_port_and_bare_ip(tmp_path: Path) -> None:
+    workspace = make_workspace(tmp_path)
+
+    host_port = rp.preflight(
+        "ctf",
+        "10.10.10.245:80",
+        root_domain="10.10.10.245",
+        scope=["10.10.10.245"],
+        workspace=workspace,
+    )
+    assert host_port["ok"] is True, host_port["errors"]
+    assert host_port["port"] == 80
+    assert host_port["target"] == "10.10.10.245"
+    assert Path(host_port["testing_dir"]) == (
+        workspace / "testing" / "10.10.10.245" / "_root"
+    )
+
+    bare_ip = rp.preflight(
+        "ctf",
+        "10.10.10.245",
+        scope=["10.10.10.245"],
+        workspace=workspace,
+    )
+    assert bare_ip["ok"] is True, bare_ip["errors"]
+    assert bare_ip["port"] is None
+    assert bare_ip["root_domain"] == "10.10.10.245"
+
+    hostname_port = rp.preflight(
+        "ctf",
+        "cap.htb:8080",
+        root_domain="cap.htb",
+        scope=["cap.htb"],
+        workspace=workspace,
+    )
+    assert hostname_port["ok"] is True, hostname_port["errors"]
+    assert hostname_port["port"] == 8080
+    assert hostname_port["target"] == "cap.htb"
+
+
+def test_preflight_hunt_still_rejects_host_port(tmp_path: Path) -> None:
+    workspace = make_workspace(tmp_path)
+    result = rp.preflight(
+        "hunt",
+        "app.example.com:8443",
+        root_domain="example.com",
+        scope=["example.com"],
+        workspace=workspace,
+    )
+    assert result["ok"] is False
+    assert codes(result) == {"invalid_target"}
+
+
+def test_ctf_skill_source_runtime_parity() -> None:
+    registry = sr.load_registry()
+    for sid in ("ctf-methodology", "privilege-escalation"):
+        skill = next(item for item in registry["skills"] if item["id"] == sid)
+        source = (HUNTING / skill["path"]).read_bytes()
+        runtime = (HUNTING / skill["runtime_path"]).read_bytes()
+        assert source == runtime, sid
+

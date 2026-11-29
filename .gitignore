@@ -10,3 +10,8 @@ testing/**/evidence/
 **/auth_session.md
 **/js_cookies.txt
 /report.md
+
+# Ignore all live targets/machines under testing/, keep template and README
+testing/*
+!testing/README.md
+!testing/_template/

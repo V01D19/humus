@@ -55,6 +55,7 @@ inventory and contract summary.
 | `update` | `.opencode/commands/update.md` | Run the offline writeup ingestion and learning pipeline. |
 | `report` | `.opencode/commands/report.md` | Turn a confirmed finding into a submission-ready report. |
 | `mindmap` | `.opencode/commands/mindmap.md` | Render the current attack-surface and finding graph. |
+| `ctf` | `.opencode/commands/ctf.md` | Solve an authorized CTF challenge or HTB/THM machine (foothold + privilege escalation). |
 
 ---
 
@@ -229,6 +230,12 @@ procedure, output format, and quality rules. The longer prose briefing remains a
 | `.opencode/agents/js-agent.md` | `js-agent` |
 | `.opencode/agents/fuzzing-agent.md` | `fuzzing-agent` |
 | `.opencode/agents/understand-agent.md` | `understand-agent` |
+| `.opencode/agents/ctf-agent.md` | `ctf-agent` |
+
+`ctf-agent` is the read-only artifact/file/PCAP analyzer for `/ctf`. It is
+**not** part of the five-agent `/hunt` collection contract and is never spawned
+by `/hunt`; `/ctf` may spawn it alongside `ctf-methodology` and
+`privilege-escalation`.
 
 ### 5.5 Registered compatibility role contracts
 
@@ -402,6 +409,7 @@ This is a compressed compatibility trigger map. The canonical source is
 | **Cloud/Mobile/AI** | `cloud-storage-exposure` | Cloud storage only. No mobile or AI skill is registered; record the coverage gap. |
 | **Web3** | **None registered** | Record a coverage gap; do not invent a Web3 skill. |
 | **Workflow/Chain** | `business-logic` | Workflow abuse, state machines, limits, and races. |
+| **CTF/Lab** | `ctf-methodology`, `privilege-escalation` | Authorized full-machine and Jeopardy CTF workflow plus local privilege escalation. |
 | **Foundation** | `recon-methodology` | Registry foundation. `skills/master-bugbounty-rules.md` is a runtime rule file, not a registry-indexed skill. |
 | **Reporting** | `reporting-triage`, `false-positive-analysis` | Evidence packaging, severity, triage, and disproof. |
 
@@ -426,6 +434,8 @@ This is a compressed compatibility trigger map. The canonical source is
 | `business-logic` | `logic` | `skills/business-logic.md` | `.agents/skills/business-logic/SKILL.md` | Workflow abuse, state-machine gaps, limits and race windows. |
 | `reporting-triage` | `report` | `skills/reporting-triage.md` | `.agents/skills/reporting-triage/SKILL.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
 | `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | `.agents/skills/false-positive-analysis/SKILL.md` | Structured disproof of weak findings before they reach a report. |
+| `ctf-methodology` | `ctf` | `skills/ctf-methodology.md` | `.agents/skills/ctf-methodology/SKILL.md` | Full-machine and Jeopardy CTF workflow: enumeration, foothold, privilege-escalation handoff and proof. |
+| `privilege-escalation` | `privesc` | `skills/privilege-escalation.md` | `.agents/skills/privilege-escalation/SKILL.md` | Structured Linux and Windows privilege-escalation checklist and safe escalation ladder. |
 
 ### 7.4 Out-of-band foundation skills
 

@@ -16,6 +16,7 @@ Exit codes: 0 = ok, 2 = blocked, 3 = usage error.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import re
 import sys
@@ -35,6 +36,7 @@ VALID_MODES = {
     "report",
     "update",
     "mindmap",
+    "ctf",
 }
 
 TREE_DIRS = [
@@ -64,6 +66,34 @@ DOMAIN_RE = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
     re.IGNORECASE,
 )
+
+
+def _is_ip_address(value: str) -> bool:
+    """Return True when ``value`` is a bare IPv4/IPv6 literal."""
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _split_host_port(value: str) -> tuple[str, int | None, bool]:
+    """Split an optional ``:port`` suffix for CTF-mode targets.
+
+    Returns ``(host, port, valid)``.  A value without a colon is returned
+    unchanged with ``port=None``.  A malformed or out-of-range port marks the
+    result invalid so the caller can fail closed with ``invalid_target``.
+    """
+    if ":" not in value:
+        return value, None, True
+    host, _, port_text = value.rpartition(":")
+    if not host or not port_text.isdigit():
+        return value, None, False
+    port = int(port_text)
+    if not 1 <= port <= 65535:
+        return value, None, False
+    return host, port, True
+
 
 # Common multi-label public suffixes (and private suffixes) so ``_derive_root``
 # does not mistake the suffix for the registrable domain.  This is intentionally a
@@ -319,15 +349,23 @@ def preflight(
         )
 
     patterns = _normalize_scope(scope, root_value)
+    target_host = target_value
+    target_port: int | None = None
+    target_split_ok = True
+    if mode_value == "ctf" and target_value:
+        # CTF labs are reached by bare IP or ``host:port``. Split the optional
+        # port here and validate only the host with DOMAIN_RE. Bug-bounty modes
+        # keep the strict, port-free domain check below.
+        target_host, target_port, target_split_ok = _split_host_port(target_value)
     if not workspace_only:
         # Workspace escapes are checked before domain validation so path-like
         # targets are reported with the precise gate that rejected them.
         unsafe = (
-            not target_value
-            or "/" in target_value
-            or "\\" in target_value
-            or ".." in target_value
-            or target_value.startswith(".")
+            not target_host
+            or "/" in target_host
+            or "\\" in target_host
+            or ".." in target_host
+            or target_host.startswith(".")
         )
         target_valid = False
         if unsafe:
@@ -337,7 +375,7 @@ def preflight(
                     f"target {target!r} would escape the testing workspace",
                 )
             )
-        elif not DOMAIN_RE.match(target_value):
+        elif not target_split_ok or not DOMAIN_RE.match(target_host):
             # Structural target errors short-circuit the remaining target gates
             # so one bad hostname does not cascade into
             # subdomain_mismatch/out_of_scope.
@@ -350,7 +388,10 @@ def preflight(
         root_valid = False
         if not root_value:
             if target_valid:
-                root_value = _derive_root(target_value)
+                if mode_value == "ctf" and _is_ip_address(target_host):
+                    root_value = target_host
+                else:
+                    root_value = _derive_root(target_host)
                 if DOMAIN_RE.match(root_value):
                     root_valid = True
                 else:
@@ -380,13 +421,13 @@ def preflight(
         patterns = _normalize_scope(scope, root_value)
         if target_valid and root_valid:
             if not (
-                target_value == root_value
-                or target_value.endswith("." + root_value)
+                target_host == root_value
+                or target_host.endswith("." + root_value)
             ):
                 errors.append(
                     _error(
                         "subdomain_mismatch",
-                        f"target {target_value!r} is not {root_value!r} or a subdomain of it",
+                        f"target {target_host!r} is not {root_value!r} or a subdomain of it",
                     )
                 )
             if not patterns:
@@ -396,11 +437,11 @@ def preflight(
                         "an explicit --scope is required; it is never inferred",
                     )
                 )
-            elif not _in_scope(target_value, patterns):
+            elif not _in_scope(target_host, patterns):
                 errors.append(
                     _error(
                         "out_of_scope",
-                        f"target {target_value!r} does not match scope {patterns}",
+                        f"target {target_host!r} does not match scope {patterns}",
                     )
                 )
 
@@ -428,6 +469,7 @@ def preflight(
             "target": "",
             "root_domain": "",
             "scope": patterns,
+            "port": None,
             "workspace": str(workspace_path),
             "testing_dir": "",
             "testing_root": str(testing_root),
@@ -452,7 +494,7 @@ def preflight(
         result["error_codes"] = []
         return result
 
-    subdomain = "_root" if target_value == root_value else target_value
+    subdomain = "_root" if target_host == root_value else target_host
     testing_dir = (
         workspace_path / "testing" / (root_value or "_invalid") / (subdomain or "_root")
     ).resolve()
@@ -472,16 +514,17 @@ def preflight(
         "allowed": False,
         "status": "blocked",
         "mode": mode_value,
-        "target": target_value,
+        "target": target_host,
         "root_domain": root_value,
         "scope": patterns,
+        "port": target_port,
         "workspace": str(workspace_path),
         "testing_dir": str(testing_dir),
         "testing_root": str(testing_root),
         "bootstrap": str(bootstrap_path),
         "bootstrap_path": str(bootstrap_path),
-        "session_id": session_id or f"{mode_value}:{target_value}",
-        "session": session_id or f"{mode_value}:{target_value}",
+        "session_id": session_id or f"{mode_value}:{target_host}",
+        "session": session_id or f"{mode_value}:{target_host}",
         "ensure_session": bool(ensure_session),
         "created": created,
         "errors": errors,
@@ -506,12 +549,12 @@ def preflight(
         logs_dir.mkdir(parents=True, exist_ok=True)
         created.append(str(logs_dir.relative_to(workspace_path)))
 
-    skills = _resolve_skills(workspace_path, scenario or f"{mode_value} {target_value}")
+    skills = _resolve_skills(workspace_path, scenario or f"{mode_value} {target_host}")
     if not bootstrap_path.exists():
         bootstrap_path.parent.mkdir(parents=True, exist_ok=True)
         bootstrap_path.write_text(
             _bootstrap_text(
-                mode_value, target_value, root_value, patterns, result["session_id"], skills
+                mode_value, target_host, root_value, patterns, result["session_id"], skills
             ),
             encoding="utf-8",
         )

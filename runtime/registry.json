@@ -171,6 +171,26 @@
       "triggers": ["false positive", "validate", "reproduce", "impact", "sanity check"],
       "route": "triage",
       "summary": "Structured disproof of weak findings before they reach a report."
+    },
+    {
+      "id": "ctf-methodology",
+      "name": "CTF Methodology",
+      "path": "skills/ctf-methodology.md",
+      "runtime_path": ".agents/skills/ctf-methodology/SKILL.md",
+      "aliases": ["ctf", "capture-the-flag", "htb", "hackthebox", "machine", "lab"],
+      "triggers": ["ctf", "capture the flag", "ctf challenge", "flag", "htb", "hackthebox", "thm", "machine", "pcap", "foothold", "pwn", "reversing", "forensics", "crypto challenge"],
+      "route": "ctf",
+      "summary": "Full-machine and Jeopardy CTF workflow: enumeration, foothold, privilege-escalation handoff and proof."
+    },
+    {
+      "id": "privilege-escalation",
+      "name": "Privilege Escalation",
+      "path": "skills/privilege-escalation.md",
+      "runtime_path": ".agents/skills/privilege-escalation/SKILL.md",
+      "aliases": ["privesc", "priv-esc", "privilege-escalation", "root", "lpe"],
+      "triggers": ["privesc", "privilege escalation", "root", "user.txt", "root.txt", "suid", "capabilities", "getcap", "sudo", "linpeas", "winpeas", "gtfobins"],
+      "route": "privesc",
+      "summary": "Structured Linux and Windows privilege-escalation checklist and safe escalation ladder."
     }
   ],
   "aliases": {
@@ -193,7 +213,11 @@
     "evidence-validation-and-severity-calibration": "reporting-triage",
     "dorking-and-osint-discovery": "dorking-osint",
     "offensive-osint": "dorking-osint",
-    "osint-methodology": "dorking-osint"
+    "osint-methodology": "dorking-osint",
+    "ctf": "ctf-methodology",
+    "htb": "ctf-methodology",
+    "privesc": "privilege-escalation",
+    "privilege escalation": "privilege-escalation"
   },
   "routes": {
     "recon": {
@@ -251,6 +275,14 @@
     "triage": {
       "description": "Finding validation.",
       "skills": ["reporting-triage", "false-positive-analysis"]
+    },
+    "ctf": {
+      "description": "Full CTF machine and challenge workflow.",
+      "skills": ["ctf-methodology", "privilege-escalation"]
+    },
+    "privesc": {
+      "description": "Linux and Windows privilege escalation.",
+      "skills": ["privilege-escalation"]
     }
   },
   "trigger_map": {
@@ -286,7 +318,12 @@
     "cors": ["client-side-testing"],
     "postmessage": ["client-side-testing"],
     "false positive": ["false-positive-analysis"],
-    "severity": ["reporting-triage"]
+    "severity": ["reporting-triage"],
+    "ctf": ["ctf-methodology"],
+    "htb": ["ctf-methodology"],
+    "capture the flag": ["ctf-methodology"],
+    "privilege escalation": ["privilege-escalation"],
+    "privesc": ["privilege-escalation"]
   },
   "agents": [
     {
@@ -359,6 +396,13 @@
       "path": ".opencode/agents/understand-agent.md",
       "role": "Maps the authenticated application, roles, workflows, and live session without testing.",
       "skills": ["recon-methodology", "web-app-mapping", "auth-session-testing"]
+    },
+    {
+      "id": "ctf-agent",
+      "name": "CTF Agent",
+      "path": ".opencode/agents/ctf-agent.md",
+      "role": "Read-only artifact, file and PCAP analyzer that returns structured findings to the orchestrator.",
+      "skills": ["ctf-methodology", "privilege-escalation"]
     }
   ],
   "commands": [
@@ -401,6 +445,11 @@
       "name": "mindmap",
       "path": ".opencode/commands/mindmap.md",
       "description": "Render the current attack-surface and finding graph."
+    },
+    {
+      "name": "ctf",
+      "path": ".opencode/commands/ctf.md",
+      "description": "Solve an authorized CTF challenge or HTB/THM machine (foothold + privilege escalation)."
     }
   ]
 }

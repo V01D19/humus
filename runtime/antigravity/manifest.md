@@ -26,20 +26,26 @@ Foundation: `recon-methodology`
 | `business-logic` | `logic` | `skills/business-logic.md` | Workflow abuse, state-machine gaps, limits and race windows. |
 | `reporting-triage` | `report` | `skills/reporting-triage.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
 | `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | Structured disproof of weak findings before they reach a report. |
+| `ctf-methodology` | `ctf` | `skills/ctf-methodology.md` | Full-machine and Jeopardy CTF workflow: enumeration, foothold, privilege-escalation handoff and proof. |
+| `privilege-escalation` | `privesc` | `skills/privilege-escalation.md` | Structured Linux and Windows privilege-escalation checklist and safe escalation ladder. |
 
 ## Aliases
 
 - `cors` -> `client-side-testing`
 - `cross site scripting` -> `cross-site-scripting`
 - `csrf` -> `client-side-testing`
+- `ctf` -> `ctf-methodology`
 - `dorking-and-osint-discovery` -> `dorking-osint`
 - `evidence-validation-and-severity-calibration` -> `reporting-triage`
 - `false-positive-filter` -> `false-positive-analysis`
 - `graphql` -> `api-testing`
+- `htb` -> `ctf-methodology`
 - `idor` -> `idor-access-control`
 - `jwt` -> `auth-session-testing`
 - `offensive-osint` -> `dorking-osint`
 - `osint-methodology` -> `dorking-osint`
+- `privesc` -> `privilege-escalation`
+- `privilege escalation` -> `privilege-escalation`
 - `race` -> `business-logic`
 - `recon` -> `recon-methodology`
 - `s3` -> `cloud-storage-exposure`
@@ -56,8 +62,10 @@ Foundation: `recon-methodology`
 - `auth`: `auth-session-testing`, `idor-access-control`, `false-positive-analysis`
 - `client`: `client-side-testing`, `cross-site-scripting`
 - `cloud`: `cloud-storage-exposure`, `recon-methodology`
+- `ctf`: `ctf-methodology`, `privilege-escalation`
 - `idor`: `idor-access-control`, `api-testing`, `false-positive-analysis`
 - `logic`: `business-logic`, `api-testing`
+- `privesc`: `privilege-escalation`
 - `recon`: `subdomain-enumeration`, `dorking-osint`, `web-app-mapping`
 - `report`: `reporting-triage`, `false-positive-analysis`
 - `sqli`: `sql-injection`, `web-app-mapping`, `false-positive-analysis`
@@ -82,6 +90,7 @@ Foundation: `recon-methodology`
 | `js-agent` | `.opencode/agents/js-agent.md` | Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware. |
 | `fuzzing-agent` | `.opencode/agents/fuzzing-agent.md` | Discovers tech-aware paths and parameters behind the WAF gate. |
 | `understand-agent` | `.opencode/agents/understand-agent.md` | Maps the authenticated application, roles, workflows, and live session without testing. |
+| `ctf-agent` | `.opencode/agents/ctf-agent.md` | Read-only artifact, file and PCAP analyzer that returns structured findings to the orchestrator. |
 
 ## Commands
 
@@ -93,3 +102,4 @@ Foundation: `recon-methodology`
 - `update` -> `.opencode/commands/update.md` — Run the offline writeup ingestion and learning pipeline.
 - `report` -> `.opencode/commands/report.md` — Turn a confirmed finding into a submission-ready report.
 - `mindmap` -> `.opencode/commands/mindmap.md` — Render the current attack-surface and finding graph.
+- `ctf` -> `.opencode/commands/ctf.md` — Solve an authorized CTF challenge or HTB/THM machine (foothold + privilege escalation).
