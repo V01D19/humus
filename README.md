@@ -6,9 +6,9 @@
 
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Runtime](https://img.shields.io/badge/runtime-OpenCode-111111)](https://opencode.ai)
-[![Tests](https://img.shields.io/badge/tests-74%20passing-2ea043)](scripts/)
-[![Skills](https://img.shields.io/badge/skills-17-6f42c1)](runtime/registry.json)
-[![Sub-Agents](https://img.shields.io/badge/sub--agents-5-0a7ea4)](.opencode/agents)
+[![Tests](https://img.shields.io/badge/tests-79%20passing-2ea043)](scripts/)
+[![Skills](https://img.shields.io/badge/skills-19-6f42c1)](runtime/registry.json)
+[![Sub-Agents](https://img.shields.io/badge/sub--agents-6-0a7ea4)](.opencode/agents)
 [![Offline-First](https://img.shields.io/badge/offline--first-yes-8250df)](scripts/update.sh)
 
 </div>
@@ -20,6 +20,7 @@
 - [What It Is — and Is Not](#what-it-is--and-is-not)
 - [Architecture](#architecture)
 - [Key Capabilities](#key-capabilities)
+- [CTF and Lab Workflow](#ctf-and-lab-workflow)
 - [Quick Start](#quick-start)
 - [Slash Commands & CLI Reference](#slash-commands--cli-reference)
 - [Repository Layout](#repository-layout)
@@ -31,7 +32,9 @@
 
 ## What It Is — and Is Not
 
-Hunting Runtime is a **governed, multi-agent hunting environment** for authorized bug-bounty programs. One orchestrator owns every exploitation and validation decision, five read-only collection sub-agents feed it bounded intelligence, and each discovered surface is resolved to an ordered skill playbook before a single payload is sent. Scope is not a prompt instruction — it is a preflight gate that fails closed, a per-target workspace with a fixed evidence tree, and a registry contract that CI re-validates on every push.
+Hunting Runtime is a **governed, multi-agent hunting environment** for authorized bug-bounty programs. One orchestrator owns every exploitation and validation decision, five read-only collection sub-agents feed it bounded intelligence, an optional read-only CTF artifact agent supports `/ctf`, and each discovered surface is resolved to an ordered skill playbook before a single payload is sent. Scope is not a prompt instruction — it is a preflight gate that fails closed, a per-target workspace with a fixed evidence tree, and a registry contract that CI re-validates on every push.
+
+It also ships a **separate, lab-only CTF mode** for Hack The Box / TryHackMe machines and Jeopardy challenges. `--mode ctf` accepts bare IPs and `host:port` targets, and `/ctf` drives enumeration, foothold, and privilege escalation. This mode never relaxes the bug-bounty scope gate: `hunt`, `recon`, `scan`, and `report` keep the strict port-free domain check.
 
 | It is | It is not |
 | --- | --- |
@@ -57,7 +60,7 @@ flowchart TB
 
     subgraph CONTRACT["2 - Contract (machine-enforced)"]
         direction LR
-        B1["runtime/registry.json<br/>17 skills - 11 agents - 8 commands"]
+        B1["runtime/registry.json<br/>19 skills - 12 agents - 9 commands"]
         B2["runtime_preflight.py<br/>scope gate + 11-folder workspace"]
         B3["skill_registry.py<br/>deterministic skill router"]
     end
@@ -73,9 +76,12 @@ flowchart TB
             R4["fuzzing-agent"]
             R5["understand-agent"]
         end
-        CMD["/hunt - /scan - /recon - /dorking<br/>/understand - /update - /report - /mindmap"]
+        CMD["/hunt - /scan - /recon - /dorking<br/>/understand - /update - /report - /mindmap - /ctf"]
+        CTF["ctf-agent<br/>read-only artifact/PCAP analyzer"]
         ORC -->|"spawns, max 3 concurrent"| COLLECT
+        ORC -->|"/ctf only"| CTF
         COLLECT -.->|"endpoints, params, evidence paths"| ORC
+        CTF -.->|"indicators, creds, endpoints"| ORC
         ORC --- CMD
     end
 
@@ -116,6 +122,20 @@ python3 scripts/runtime_preflight.py \
   --json
 ```
 
+For an isolated CTF lab, the same gate accepts a bare IP or `host:port`:
+
+```bash
+python3 scripts/runtime_preflight.py \
+  --mode ctf \
+  --target 10.10.10.245:80 \
+  --root-domain 10.10.10.245 \
+  --scope 10.10.10.245 \
+  --workspace . \
+  --json
+```
+
+`--mode ctf` splits the optional port, validates the host with the same domain rules, and returns the parsed `port` in JSON. Bug-bounty modes still reject `host:port` as `invalid_target`, so the CTF parser never weakens `hunt`, `recon`, `scan`, or `report`. For a local file-based challenge (PCAP, binary, archive, source), use `--workspace-only`; it validates the workspace and creates no target tree.
+
 On success it creates `testing/<root-domain>/<subdomain>/` with 11 standard folders — `notes`, `requests`, `responses`, `screenshots`, `scripts`, `scans`, `wordlists`, `urls`, `subdomains`, `evidence`, `reports` — plus a `notes/session-bootstrap.md`. Failures return a stable error code (`out_of_scope`, `subdomain_mismatch`, `missing_scope`, `workspace_escape`, `missing_memory_infrastructure`, `invalid_target`, `invalid_root_domain`, `invalid_mode`) and exit non-zero. Re-runs are idempotent.
 
 ### Deterministic skill router — `scripts/skill_registry.py`
@@ -130,12 +150,13 @@ python3 scripts/skill_registry.py resolve "blind sql injection in login" --paths
 # ...
 ```
 
-All 17 registered playbooks exist in two places — `skills/<id>.md` (source) and `.agents/skills/<id>/SKILL.md` (runtime copy) — and `check` fails if either path is missing, an alias points at an unknown skill, or a route references an unregistered id.
+All 19 registered playbooks exist in two places — `skills/<id>.md` (source) and `.agents/skills/<id>/SKILL.md` (runtime copy) — and `check` fails if either path is missing, an alias points at an unknown skill, or a route references an unregistered id.
 
 ### Multi-agent orchestration
 
 - **One orchestrator** performs every exploit, validation, and severity call. Sub-agents never send exploit payloads.
-- **Five read-only sub-agents** in `.opencode/agents/` — `recon-agent`, `dorking-agent`, `js-agent`, `fuzzing-agent`, `understand-agent` — each with `mode: subagent` and `edit` / `subagent` permissions denied in frontmatter.
+- **Five read-only collection sub-agents** in `.opencode/agents/` — `recon-agent`, `dorking-agent`, `js-agent`, `fuzzing-agent`, `understand-agent` — each with `mode: subagent` and `edit` / `subagent` permissions denied in frontmatter.
+- **One optional CTF analyzer** — `ctf-agent` — is read-only (`edit` and `subagent` denied) and inspects downloaded artifacts, binaries, metadata, `strings`, and PCAPs. It is not part of the five-agent `/hunt` collection contract; `/ctf` may spawn it to return indicators while the orchestrator performs all exploitation.
 - **Bounded fan-out:** at most 3 concurrent agents, one agent per endpoint, and `fuzzing-agent` is WAF-gated on `recon-agent` output.
 - **Collection is never completion.** Every endpoint a sub-agent returns is re-resolved, re-tested, and recorded by the orchestrator in `notes/tested-variants.md`.
 
@@ -190,6 +211,56 @@ bash scripts/update.sh fetch --live # only after configuring real sources
 
 ---
 
+## CTF and Lab Workflow
+
+A separate, **lab-only** path for full Hack The Box / TryHackMe machines and Jeopardy-style challenges. It is opt-in through `--mode ctf` and `/ctf`; it does not change the bug-bounty gate.
+
+### `/ctf` — foothold plus privilege escalation
+
+```text
+/ctf 10.10.10.245
+/ctf cap.htb:8080
+/ctf <category> <local-challenge-file>
+```
+
+The command:
+
+1. Skips the Gmail login flow and the Bugcrowd reporting rules.
+2. Runs `runtime_preflight.py --mode ctf` for a lab IP/host, or `--workspace-only` for a local file challenge.
+3. Resolves `ctf-methodology` with `skill_registry.py resolve --scenario "ctf <category/machine>"`, then resolves `privilege-escalation` as soon as a foothold is gained.
+4. Uses the `htb-methodology` MCP server alongside `ctf-methodology` and `privilege-escalation`.
+5. Allows active exploitation, FTP/SSH login, PCAP inspection with `tshark`, shell execution, and PrivEsc enumeration (`getcap`, `sudo -l`, SUID, LinPEAS/WinPEAS) strictly within the authorized lab target.
+6. Returns the foothold path, `user.txt` proof, PrivEsc vector, `root.txt` proof, and a reproducible writeup in `notes/`.
+
+### CTF skills
+
+| Skill | Route | Use |
+| --- | --- | --- |
+| `ctf-methodology` | `ctf` | Network/service enumeration, web and artifact analysis (PCAP, backups, source), credential reuse, foothold and TTY stabilization, then the privilege-escalation handoff. |
+| `privilege-escalation` | `privesc` | Structured Linux and Windows checklist: `sudo -l`, `getcap -r /`, SUID/SGID, GTFOBins, cron/systemd timers, writable scripts and PATH hijacking, internal ports, credentials, LinPEAS/WinPEAS, and `whoami /priv` on Windows. |
+
+Both resolve foundation-first:
+
+```bash
+python3 scripts/skill_registry.py resolve --scenario "htb machine" --paths-only
+# skills/recon-methodology.md
+# skills/ctf-methodology.md
+# skills/privilege-escalation.md
+
+python3 scripts/skill_registry.py resolve --scenario "linux privilege escalation" --paths-only
+# skills/recon-methodology.md
+# skills/privilege-escalation.md
+```
+
+### `ctf-agent` — read-only artifact analyzer
+
+`.opencode/agents/ctf-agent.md` inspects downloaded files, binaries, metadata, `strings`, cleartext credentials, endpoints, and PCAPs. It has `edit` and `subagent` denied, never sends exploit payloads, and returns structured indicators to the orchestrator. It is deliberately not part of the five-agent `/hunt` collection table.
+
+> [!NOTE]
+> CTF authorization is limited to the isolated lab IP/host the user provides. Active exploitation, service login, PCAP analysis, password cracking, reverse shells, and fuzzing are allowed there — not on the public internet, adjacent hosts, platform management planes, or another player's instance.
+
+---
+
 ## Quick Start
 
 ### Prerequisites
@@ -212,7 +283,7 @@ python3 -m pytest scripts -q
 python3 learning_engine/scripts/audit_learning_engine.py --seed
 ```
 
-Expected results: the registry check prints `OK: registry contract valid (17 skills, 11 agents, 8 commands)`, the suite reports `74 passed`, and the audit exits 0 with SQLite integrity `ok`.
+Expected results: the registry check prints `OK: registry contract valid (19 skills, 12 agents, 9 commands)`, the suite reports `79 passed`, and the audit exits 0 with SQLite integrity `ok`.
 
 ### Start a scoped session
 
@@ -236,7 +307,7 @@ Expected results: the registry check prints `OK: registry contract valid (17 ski
    /hunt app.example.com
    ```
 
-The command resolves skills, captures a baseline, and starts the exploit loop. `--mode` accepts `hunt`, `scan`, `recon`, `dorking`, `understand`, `report`, `update`, and `mindmap`; offline modes use `--workspace-only` and create no target tree.
+The command resolves skills, captures a baseline, and starts the exploit loop. `--mode` accepts `hunt`, `scan`, `recon`, `dorking`, `understand`, `report`, `update`, `mindmap`, and `ctf`; offline modes and local CTF challenges use `--workspace-only` and create no target tree. In `ctf` mode, targets may be bare IPs or `host:port`.
 
 ---
 
@@ -252,6 +323,7 @@ The command resolves skills, captures a baseline, and starts the exploit loop. `
 | `/update` | `update` | Offline `fetch → process → index → learn` pipeline; makes no target requests |
 | `/report` | `report` | Turn a confirmed finding into a submission-ready report after the FP gate passes |
 | `/mindmap` | `mindmap` | Render the attack-surface and finding graph as Mermaid plus a text summary |
+| `/ctf` | `ctf` | Solve an authorized HTB/THM machine or Jeopardy challenge: enumeration, foothold, `user.txt`, privilege escalation, `root.txt`, and a reproducible writeup |
 
 ### CLI cheat sheet
 
@@ -270,6 +342,16 @@ python3 scripts/skill_registry.py generate <skill-id>
 python3 scripts/runtime_preflight.py --mode hunt \
   --target app.example.com --root-domain example.com \
   --scope "*.example.com" --workspace . --json
+
+# CTF lab gate: bare IP or host:port, optional local file challenge
+python3 scripts/runtime_preflight.py --mode ctf \
+  --target 10.10.10.245:80 --root-domain 10.10.10.245 \
+  --scope 10.10.10.245 --workspace . --json
+python3 scripts/runtime_preflight.py --mode ctf --workspace . --workspace-only
+
+# CTF and privilege-escalation routing
+python3 scripts/skill_registry.py resolve --scenario "htb machine" --paths-only
+python3 scripts/skill_registry.py resolve --scenario "privilege escalation" --paths-only
 
 # Offline pipeline and database audit
 bash scripts/update.sh all
@@ -291,21 +373,21 @@ python3 -m pytest scripts -q
 ├── prioritization.md             # P1-P4 impact framework and signal engine
 ├── agent-briefing.md             # regenerated session-start knowledge state
 ├── runtime/
-│   ├── registry.json             # canonical contract: 17 skills, 11 agents, 8 commands
+│   ├── registry.json             # canonical contract: 19 skills, 12 agents, 9 commands
 │   ├── opencode/                 # loader, orchestration, manifest, 6 role contracts
 │   └── antigravity/              # thin alternate loader and manifest
 ├── .opencode/
-│   ├── agents/                   # 5 read-only collection sub-agents
-│   └── commands/                 # 8 slash commands
+│   ├── agents/                   # 5 read-only collection sub-agents + ctf-agent
+│   └── commands/                 # 9 slash commands
 ├── scripts/
 │   ├── runtime_preflight.py      # scope gate and workspace bootstrap
 │   ├── skill_registry.py         # check / resolve / generate / manifest
 │   ├── update.sh                 # offline pipeline entry point
 │   ├── fetch.py process.py index.py learn.py
-│   └── test_*.py                 # 74 tests across registry, gates, engine, pipeline
+│   └── test_*.py                 # 79 tests across registry, gates, engine, pipeline
 ├── learning_engine/              # SQLite storage, 5 hooks, scoring, retrieval, analytics
-├── skills/                       # source playbooks: 17 registered + 2 support skills
-├── .agents/skills/               # runtime copies (SKILL.md) for the same 19 skills
+├── skills/                       # source playbooks: 19 registered + 2 support skills
+├── .agents/skills/               # runtime copies (SKILL.md) for the same 21 skills
 ├── memory/                       # lessons, patterns, methodology, FP DB, 12 target checklists
 ├── writeups/                     # raw/, processed/, index.md, sources.json, metadata/
 ├── testing/                      # per-target evidence trees (created by preflight)
@@ -378,6 +460,8 @@ This creates `skills/my-new-skill.md`, `.agents/skills/my-new-skill/SKILL.md`, a
    python3 -m pytest scripts/test_runtime_contract.py -q
    ```
 
+   Agents that are not part of the `/hunt` collection contract (for example the read-only `ctf-agent` used by `/ctf`) are still registered and validated, but must not be added to the five-agent hunt table in `AGENTS.md`.
+
 ---
 
 ## Environment Variables & Configuration
@@ -399,9 +483,10 @@ This creates `skills/my-new-skill.md`, `.agents/skills/my-new-skill/SKILL.md`, a
 ## Security, Authorization & Ethics
 
 > [!CAUTION]
-> **Authorized use only.** This framework is strictly for explicitly authorized bug-bounty programs, penetration tests, and security research where you hold written permission from the asset owner. Running it against systems you do not own or have permission to test may be illegal.
+> **Authorized use only.** This framework is strictly for explicitly authorized bug-bounty programs, penetration tests, isolated CTF labs, and security research where you hold permission from the asset owner. Running it against systems you do not own or have permission to test may be illegal.
 >
 > - **Scope is law.** Every request must map to an allowed pattern; never test a host because it merely resolves to the target's infrastructure.
+> - **CTF mode is lab-only.** `--mode ctf` and `/ctf` apply to the isolated lab IP/host you provide. Active exploitation, service login, PCAP analysis, password cracking, reverse shells, and fuzzing are authorized there only; never pivot to adjacent hosts, the public internet, platform management planes, or another player's instance.
 > - **Non-destructive by default.** No deletes, writes, schema changes, defacement, or persistence on production systems. No DoS, brute force, or credential stuffing.
 > - **Minimum proof.** Stop at the first sensitive record, redact it, and do not enumerate further. Never use real customer credentials.
 > - **No fabricated findings.** If it cannot be reproduced twice with raw HTTP evidence, it is not a finding.
