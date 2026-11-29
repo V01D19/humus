@@ -22,8 +22,8 @@ path with `../` to open it.
 | 1 | [agent-briefing.md](../agent-briefing.md) | Regenerated knowledge state; current lessons and priorities | Read first at every session start. Never hand-edit. |
 | 2 | [AGENTS.md](../AGENTS.md) | Supreme constitution: scope, safety, evidence, gates, workflow | Read in full after the briefing. Re-read after context compaction. |
 | 3 | [prioritization.md](../prioritization.md) | P1–P4 scoring, promotion, demotion, reporting thresholds | Read after `AGENTS.md`. Subordinate to the constitution. |
-| 4 | [runtime/AGENT_SKILL_ACTIVATION.md](../runtime/AGENT_SKILL_ACTIVATION.md) | On-demand skill activation rules and resolver contract | Load on demand when a surface triggers skills or a deferral decision is needed. |
-| 5 | [runtime/AGENT_INIT_TEMPLATE.md](../runtime/AGENT_INIT_TEMPLATE.md) | On-demand session initialization template | Load on demand at boot or when starting a new target tree. |
+| 4 | [runtime/opencode/loader.md](../runtime/opencode/loader.md) | On-demand skill activation rules and the boot sequence | Load on demand when a surface triggers skills or a deferral decision is needed. |
+| 5 | [runtime/opencode/ORCHESTRATION.md](../runtime/opencode/ORCHESTRATION.md) | Session initialization, phase gates, and routing | Load at the first phase gate or when starting a new target tree. |
 | 6 | [references/VERIFICATION_CHECKLIST.md](VERIFICATION_CHECKLIST.md) | Readiness audit and current status | Load before a supervised hunt and after structural changes. |
 
 > **Runtime boot overlay.** `AGENTS.md` §2.1 remains authoritative. The runtime

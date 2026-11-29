@@ -16,7 +16,7 @@ HUNTING_ROOT = Path(__file__).resolve().parents[2]
 if str(HUNTING_ROOT) not in sys.path:
     sys.path.insert(0, str(HUNTING_ROOT))
 
-from learning_engine import Engine  # noqa: E402
+from learning_engine import Engine, ValidationError  # noqa: E402
 
 
 def audit(db_path: str | None = None, seed: bool = False) -> dict:
@@ -25,7 +25,18 @@ def audit(db_path: str | None = None, seed: bool = False) -> dict:
         if seed:
             engine.seed_patterns()
         report = engine.audit()
-        findings = engine.before_summary(limit=50)
+        try:
+            findings = engine.before_summary(limit=50)
+        except ValidationError as exc:
+            # A corrupt persisted state must fail the audit, not crash it.
+            report["summary"] = {
+                "total_findings": 0,
+                "by_state": {},
+                "by_priority": {},
+                "error": str(exc),
+            }
+            report["ok"] = False
+            return report
         report["summary"] = {
             "total_findings": findings["total"],
             "by_state": findings["by_state"],

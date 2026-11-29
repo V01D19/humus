@@ -191,12 +191,14 @@ it is a note, not a finding.
 4. Run the boot gate from the hunting root:
 
 ```bash
-python scripts/runtime_preflight.py --target "<exact target>" \\
-  --scenario "<initial surface>" --mode hunt \\
-  --workspace "testing/<root>/<subdomain>" --ensure-session
+python scripts/runtime_preflight.py --mode hunt \\
+  --target "<exact target>" --root-domain "<root domain>" \\
+  --scope "<scope pattern>[,<scope pattern>]" \\
+  --workspace "$PWD" --ensure-session
 ```
 
-Stop if it reports `blocked`. Never hand-create a testing tree to avoid the gate.
+Stop if it reports `blocked`. `--scope` is mandatory and is never inferred. Never
+hand-create a testing tree to avoid the gate.
 
 5. Verify local tools are available (HTTP client, browser, proxy, callback
    listener). Missing tool -> record the gap; do not improvise.
@@ -229,15 +231,9 @@ Record `READY TO HUNT` in `notes/session-bootstrap.md`.
 - Before promoting any observation beyond LEAD: check
   `memory/FALSE_POSITIVE_DB.md`. Compute the signature hash `(status, body-length,
   body-substring)`; auto-dismiss on match; append an entry on miss.
-- HARD FP GATE -- paste and answer before reporting any finding as confirmed:
-  1. Real impact: specific data, access, privilege, or state.
-  2. Exploitable: step-by-step chain from attacker input to impact.
-  3. Leverageable: chains into ATO/RCE/cross-tenant/admin?
-  4. PoC: reproducible raw HTTP proving a server-side effect.
-  5. Cross-context: >=2 accounts, roles, or tenants.
-  6. FP check: signature hash computed and DB checked.
-
-  ANY NO -> downgrade to LEAD/OBSERVATION.
+- HARD FP GATE -- the canonical ten-question checklist lives in `AGENTS.md` §7.2.
+  Paste and answer it verbatim before reporting any finding as confirmed. Do not
+  use a shorter substitute list. ANY NO -> downgrade to LEAD/OBSERVATION.
 - Re-check prior notes, `memory/CONTEXT_LEDGER.md`, and `requests/`, `responses/`,
   `scans/`, `evidence/`, `scripts/`, and mindmaps before fresh work. Read the
   ledger first.
@@ -531,9 +527,19 @@ def learn(root: Path | None = None) -> dict:
 
     total = _index_count(root, entries)
     briefing_path = root / "agent-briefing.md"
-    briefing_path.write_text(
-        _briefing(root, entries, all_lessons, total), encoding="utf-8"
-    )
+    briefing_text = _briefing(root, entries, all_lessons, total)
+    if briefing_path.is_file():
+        existing = briefing_path.read_text(encoding="utf-8")
+        match = re.search(r"\*\*Last updated:\*\* (\d{4}-\d{2}-\d{2})", existing)
+        if match:
+            # Keep the previous date when nothing else changed so repeated
+            # pipeline runs do not dirty git status.
+            unchanged = briefing_text.replace(
+                date.today().isoformat(), match.group(1), 1
+            )
+            if unchanged == existing:
+                briefing_text = existing
+    briefing_path.write_text(briefing_text, encoding="utf-8")
     summary = {
         "ok": True,
         "writeups": total,

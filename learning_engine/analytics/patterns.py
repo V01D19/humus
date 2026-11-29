@@ -99,15 +99,19 @@ class PatternAnalytics:
         self.storage = storage
 
     def seed(self, patterns: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-        seeded = 0
+        inserted = 0
+        updated = 0
         for pattern in patterns or DEFAULT_PATTERNS:
-            if self.storage.insert_pattern_ignore(pattern):
-                seeded += 1
+            if self.storage.upsert_pattern(pattern):
+                inserted += 1
+            else:
+                updated += 1
         total = self.storage.count_patterns()
         return {
             "ok": True,
-            "seeded": seeded,
-            "inserted": seeded,
+            "seeded": inserted,
+            "inserted": inserted,
+            "updated": updated,
             "total": total,
             "count": total,
         }

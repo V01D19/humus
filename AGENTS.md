@@ -32,6 +32,7 @@
 | `runtime/opencode/ORCHESTRATION.md` | Phase gates, ownership, routing, hard stops |
 | `runtime/opencode/manifest.md` | Generated inventory; never the source of truth |
 | `runtime/opencode/agents/*.md` | Agent role contracts |
+| `.opencode/agents/*.md` | Executable collection sub-agents (`mode: subagent`) |
 | `skills/<skill>.md` | Source skill playbooks |
 | `.agents/skills/<skill>/SKILL.md` | Active runtime skill copies |
 | `scripts/skill_registry.py` | Deterministic scenario → skill resolver |
@@ -649,6 +650,25 @@ Treat sub-agent claims as OBSERVATION until the orchestrator reproduces them. If
 | **REPORTABLE** | 95%+ | All gates | Eligible for a user-requested report |
 
 Never skip states. Never promote on vibes. Record the promotion reason and evidence path in `notes/chain-board.md`.
+
+#### AGENTS ↔ learning-engine state mapping
+
+`AGENTS.md` states are the hunting vocabulary. `learning_engine/core/schema.py`
+stores a narrower machine vocabulary. Use this mapping when calling
+`after_finding` / `after_triage` so persisted state matches the hunt state:
+
+| `AGENTS.md` state | `FINDING_STATES` value | Notes |
+| --- | --- | --- |
+| OBSERVATION | `candidate` | Raw note; not yet reproduced. |
+| LEAD | `candidate` | Reproduced 2x, plausible impact path. |
+| HIGH-CONFIDENCE LEAD | `testing` | Server-side effect proven; chain incomplete. |
+| CONFIRMED | `confirmed` | Impact defined and chain proven. |
+| VALIDATED | `confirmed` | 2+ contexts proven; record `true-positive` via `after_triage`. |
+| REPORTABLE | `reported` | Only after the user requests a report. |
+| — (closed) | `rejected` / `false-positive` / `duplicate` / `closed` / `resolved` | Terminal dispositions; record feedback via `after_triage`. |
+
+Priority is impact-derived, never confidence-derived: a `candidate` with high
+confidence is capped at `P2` until it reaches a confirmed state.
 
 ### 10.2 Kill conditions
 

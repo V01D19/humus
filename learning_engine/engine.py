@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping
 
-from .analytics.patterns import PatternAnalytics
+from .analytics.patterns import DEFAULT_PATTERNS, PatternAnalytics
 from .core.config import EngineConfig
 from .core.schema import SEVERITY_RANK
 from .core.storage import Storage, utc_now
@@ -114,7 +114,16 @@ class Engine:
     @staticmethod
     def _recon_priority(vuln_classes: list[str], patterns: list[dict[str, Any]]) -> str:
         classes = {str(item).lower() for item in vuln_classes}
-        top = max((float(p.get("weight", 0)) for p in patterns), default=0.0)
+        weights = [float(p.get("weight", 0)) for p in patterns]
+        if not weights:
+            # A fresh DB has no recalled patterns yet.  Fall back to the tuned
+            # default weights so priority is identical before and after seeding.
+            weights = [
+                float(p["weight"])
+                for p in DEFAULT_PATTERNS
+                if str(p.get("vuln_class", "")).lower() in classes
+            ]
+        top = max(weights, default=0.0)
         if top >= 0.9:
             return "P1"
         if classes & HIGH_IMPACT_CLASSES or top >= 0.7:
@@ -133,12 +142,17 @@ class Engine:
                 f"too many signals ({len(validated)} > {self.config.max_signals})"
             )
         ranked = self.scorer.rank(validated)
+        # Persist every scored signal so there is an auditable trail even when
+        # the session ends without a finding.
+        for signal in ranked:
+            self.storage.insert_signal(signal)
         return {
             "ok": True,
             "signals": ranked,
             "results": ranked,
             "scored": ranked,
             "count": len(ranked),
+            "persisted": len(ranked),
             "highest_priority": ranked[0]["priority"] if ranked else "P4",
             "generated_at": utc_now(),
         }

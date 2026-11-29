@@ -13,21 +13,6 @@ $ARGUMENTS
 
 **Exploit-first mandate:** The objective is a reproducible, high-impact vulnerability. Recon, OSINT, JS analysis, and fuzzing are bounded support work. Once a usable surface exists, resolve its skills and test it immediately; do not wait for a complete inventory or spend the session collecting data without an exploit attempt.
 
-## Step 0: Owned-Account Login — MANDATORY BEFORE EVERYTHING
-
-**Do NOT start any recon, scope lock, fuzzing, or testing before the mail inbox is logged in.**
-
-1. Read `login.md` at the workspace root — it contains the login credentials and the exact Chrome MCP login steps.
-2. Open the mail inbox via Chrome MCP (chrome-devtools-mcp / chrome browser tools): navigate to the mail URL, click "Sign in", select the sign-in tab, type the email and password from `login.md`, click Next until the inbox loads.
-3. Confirm the inbox is loaded before proceeding.
-4. If already logged in from a previous session, verify the inbox is open; do not re-login unnecessarily.
-
-**Email policy (applies to the whole hunt):**
-- Use ONLY the owned account from `login.md`. Do NOT use temp-mail, guerrillamail, mohmal, or any other address.
-- Use this inbox for ALL account registration, verification codes, OTPs, magic links, reset links, and email delivery.
-- The agent HAS full access to this inbox — read codes/links directly from it, no need to ask the user.
-- Window discipline: keep the target form/tab open; open the inbox in a separate tab to read the OTP/link, then return to the target tab.
-
 ## Hunt Start Contract
 
 Before optional URL history, broad fuzzing, or other collection expands, the orchestrator must:
@@ -77,8 +62,33 @@ Never create target artifacts directly in the project root.
 2. Load `skills/master-bugbounty-rules.md` and `.agents/skills/learning-engine-integration/SKILL.md`.
 3. **Load your runtime loader:** Load `runtime/opencode/loader.md` — **execute each BOOT step verbatim. Do not skip any step.**
 4. Verify which local tools are available.
-5. Run `python scripts/runtime_preflight.py --target "<exact target>" --scenario "<initial surface>" --mode hunt --workspace "testing/<root>/<subdomain>" --ensure-session`; stop if it reports `blocked`.
-6. Before any bug-class test or sub-agent spawn, check the skill registry and load matching skills. Skills load on demand, not upfront.
+5. Run the boot gate and lock scope **before** any login, recon, or testing:
+
+```bash
+python scripts/runtime_preflight.py \
+  --mode hunt \
+  --target "<exact target>" \
+  --root-domain "<root domain>" \
+  --scope "<scope pattern>[,<scope pattern>]" \
+  --workspace "$PWD" \
+  --ensure-session
+```
+
+   Stop if it reports `blocked`. `--scope` is mandatory and is never inferred.
+6. **After** preflight passes and scope is locked, perform the owned-account login:
+
+   1. Read `login.md` at the workspace root — it contains the login credentials and the exact Chrome MCP login steps.
+   2. Open the mail inbox via Chrome MCP (chrome-devtools-mcp / chrome browser tools): navigate to the mail URL, click "Sign in", select the sign-in tab, type the email and password from `login.md`, click Next until the inbox loads.
+   3. Confirm the inbox is loaded before proceeding.
+   4. If already logged in from a previous session, verify the inbox is open; do not re-login unnecessarily.
+
+   **Email policy (applies to the whole hunt):**
+   - Use ONLY the owned account from `login.md`. Do NOT use temp-mail, guerrillamail, mohmal, or any other address.
+   - Use this inbox for ALL account registration, verification codes, OTPs, magic links, reset links, and email delivery.
+   - The agent HAS full access to this inbox — read codes/links directly from it, no need to ask the user.
+   - Window discipline: keep the target form/tab open; open the inbox in a separate tab to read the OTP/link, then return to the target tab.
+
+7. Before any bug-class test or sub-agent spawn, check the skill registry and load matching skills. Skills load on demand, not upfront.
 
 ## Practical Hunting Flow (Parallel Phases)
 

@@ -13,15 +13,23 @@ def build_graph(
     nodes: list[dict[str, Any]] = [{"id": target, "label": target, "type": "target"}]
     edges: list[dict[str, str]] = []
     seen = {target}
+    host_nodes = {target}
 
     for route in routes or []:
         host = str(route.get("host") or target)
         path = str(route.get("path") or "/")
+        # Track host nodes explicitly so a route edge originates from its own
+        # host instead of silently falling back to the target node.
+        if host not in host_nodes:
+            host_nodes.add(host)
+            if host not in seen:
+                seen.add(host)
+                nodes.append({"id": host, "label": host, "type": "host"})
         node_id = f"{host}{path}"
         if node_id not in seen:
             seen.add(node_id)
             nodes.append({"id": node_id, "label": node_id, "type": "route"})
-            edges.append({"source": host if host in seen else target, "target": node_id})
+            edges.append({"source": host, "target": node_id})
 
     for finding in findings:
         fid = str(finding.get("id") or "finding")

@@ -6,7 +6,7 @@
 | --- | --- |
 | **Version** | `1.0` (registry version `1`) |
 | **Runtime** | OpenCode — Practical 4-Phase Interleaved Flow |
-| **Last Updated** | `2026-11-28` |
+| **Last Updated** | `2026-11-29` |
 | **Purpose** | Define what OpenCode provides, requires, and governs. The canonical source is `../registry.json` (`runtime/registry.json`); this file is a hand-maintained compatibility view. |
 
 > **Do not regenerate.** This is a hand-maintained compatibility document, not a
@@ -38,7 +38,7 @@ inventory and contract summary.
 | **Phase coverage** | BOOT (<5 min) → DISPATCH (parallel sub-agents) → SYNTHESIS → EXPLOIT (orchestrator direct) → REPORT (gated). |
 | **Parameter testing** | Orchestrator only; comprehensive coverage of all applicable vectors. |
 | **Memory model** | The orchestrator maintains `memory/CONTEXT_LEDGER.md`, sub-agent summaries, and the tested-variant ledger. Sub-agents are stateless across spawns. |
-| **Scope model** | Scope is locked at start. The `scope-enforcer` gate is loaded before any expansion. Sub-agents inherit scope constraints. |
+| **Scope model** | Scope is locked at start. The scope-expansion protocol in `AGENTS.md` §3.6 is applied before any expansion. Sub-agents inherit scope constraints. |
 | **Learning** | The orchestrator calls the learning engine. Sub-agents do not persist learning. |
 | **Reporting** | Gated — no auto-reports. A REPORTABLE finding is eligible, not submitted. |
 | **Parallelism** | Maximum 3 concurrent sub-agents: recon → dorking → understand → js → fuzzing waves. |
@@ -98,7 +98,8 @@ replaces `AGENTS.md`, the phase gates, or the resolver.
 | `testing/` folder | Per-target evidence trees | `testing/<root-domain>/<subdomain>/` |
 | `runtime/opencode/ORCHESTRATION.md` | Phase gates, ownership, routing, hard stops | `runtime/opencode/ORCHESTRATION.md` |
 | `runtime/opencode/loader.md` | Runtime entry point | `runtime/opencode/loader.md` |
-| `runtime/opencode/agents/*.md` | Five collection briefings plus compatibility role contracts | `runtime/opencode/agents/` |
+| `runtime/opencode/agents/*.md` | Compatibility role contracts (orchestrator, recon, hunter, triager, reporter, learner) | `runtime/opencode/agents/` |
+| `.opencode/agents/*.md` | Executable collection sub-agents (`mode: subagent`) | `.opencode/agents/` |
 | `scripts/skill_registry.py` | Deterministic scenario-to-skill resolver | `scripts/skill_registry.py` |
 | `scripts/runtime_preflight.py` | Boot gate and session bootstrap creator | `scripts/runtime_preflight.py` |
 
@@ -216,16 +217,18 @@ read-only.
 
 ### 5.4 Sub-agent briefings
 
-Each spawn loads `runtime/opencode/agents/{type}-agent.md`. The briefing defines
-the agent's identity, tool whitelist, procedure, output format, and quality rules.
+Each spawn loads `.opencode/agents/{type}-agent.md`, the executable agent file
+(`mode: subagent`). The briefing defines the agent's identity, tool whitelist,
+procedure, output format, and quality rules. The longer prose briefing remains at
+`runtime/opencode/agents/{type}-agent.md` for reference.
 
-| Briefing | Agent |
+| Executable agent file | Agent |
 | --- | --- |
-| `runtime/opencode/agents/dorking-agent.md` | `dorking-agent` |
-| `runtime/opencode/agents/recon-agent.md` | `recon-agent` |
-| `runtime/opencode/agents/js-agent.md` | `js-agent` |
-| `runtime/opencode/agents/fuzzing-agent.md` | `fuzzing-agent` |
-| `runtime/opencode/agents/understand-agent.md` | `understand-agent` |
+| `.opencode/agents/dorking-agent.md` | `dorking-agent` |
+| `.opencode/agents/recon-agent.md` | `recon-agent` |
+| `.opencode/agents/js-agent.md` | `js-agent` |
+| `.opencode/agents/fuzzing-agent.md` | `fuzzing-agent` |
+| `.opencode/agents/understand-agent.md` | `understand-agent` |
 
 ### 5.5 Registered compatibility role contracts
 
@@ -333,7 +336,7 @@ Every hunt follows this orchestrated dispatch sequence.
 | **Startup** | Foundations at boot and `runtime/opencode/ORCHESTRATION.md` at the first phase gate, within 5 minutes; everything else on demand. |
 | **Sub-agent context** | Always isolated. Never store a sub-agent's full context. |
 | **Tool whitelists** | Narrow per role; match the registry exactly. |
-| **Scope** | Locked at start. Expand only for an active exploit chain, a related critical surface, shared infrastructure, or explicit user approval, after the `scope-enforcer` gate. |
+| **Scope** | Locked at start. Expand only for an active exploit chain, a related critical surface, shared infrastructure, or explicit user approval, after the `AGENTS.md` §3.6 scope-expansion protocol. |
 | **Context budget** | Target 25% headroom; never drop below the 20% floor in `runtime/opencode/ORCHESTRATION.md` §9. Never store sub-agent contexts. |
 | **Finding pipeline** | `OBSERVATION` → `LEAD` → `HIGH-CONFIDENCE LEAD` → `CONFIRMED` → `VALIDATED` → `REPORTABLE`. |
 | **No progress** | 5 same-pattern results → change surface. |
@@ -423,6 +426,21 @@ This is a compressed compatibility trigger map. The canonical source is
 | `business-logic` | `logic` | `skills/business-logic.md` | `.agents/skills/business-logic/SKILL.md` | Workflow abuse, state-machine gaps, limits and race windows. |
 | `reporting-triage` | `report` | `skills/reporting-triage.md` | `.agents/skills/reporting-triage/SKILL.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
 | `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | `.agents/skills/false-positive-analysis/SKILL.md` | Structured disproof of weak findings before they reach a report. |
+
+### 7.4 Out-of-band foundation skills
+
+Two foundation playbooks are loaded at boot but are **intentionally not
+registry-indexed**. They are runtime rules, not scenario-resolved specialist
+skills, so they do not appear in `runtime/registry.json` and are never returned by
+`skill_registry.py resolve`. Both must keep source/runtime parity; the parity
+check in `scripts/test_update_pipeline.py` enforces it.
+
+| Skill | Source | Runtime copy | Why out of band |
+| --- | --- | --- | --- |
+| `master-bugbounty-rules` | `skills/master-bugbounty-rules.md` | `.agents/skills/master-bugbounty-rules/SKILL.md` | Boot-order rules; loaded before the resolver runs. |
+| `learning-engine-integration` | `skills/learning-engine-integration.md` | `.agents/skills/learning-engine-integration/SKILL.md` | Five-hook contract; loaded second at boot. |
+
+If either file pair diverges, fail closed: restore parity before hunting.
 
 ---
 

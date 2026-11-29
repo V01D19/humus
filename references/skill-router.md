@@ -53,8 +53,8 @@ python scripts/skill_registry.py resolve \
 - `runtime/opencode/ORCHESTRATION.md` — phase gates and agent ownership; load at the first phase gate.
 - `runtime/opencode/manifest.md` — generated inventory; never the source of truth.
 - `runtime/opencode/agents/*.md` — agent role contracts.
-- `runtime/AGENT_SKILL_ACTIVATION.md` — on-demand activation rules.
-- `runtime/AGENT_INIT_TEMPLATE.md` — on-demand initialization template.
+- `runtime/opencode/loader.md` — on-demand activation rules and the boot sequence.
+- `runtime/opencode/ORCHESTRATION.md` — session initialization, phase gates, and routing.
 
 ---
 
@@ -120,7 +120,7 @@ python scripts/skill_registry.py resolve \
 
 | Attack Surface | Trigger Surface | Skills to Load | When NOT to Load | Key Patterns |
 | --- | --- | --- | --- | --- |
-| JS bundles | Application JavaScript, inline scripts, chunks, service workers | `web-app-mapping`, `auth-session-testing`, `api-testing` | No JavaScript or only static HTML | Hidden endpoints, feature flags, role strings, API keys, DOM sinks, source-map paths. Coverage gap: no dedicated `js-deep-analysis` skill is registered; use `web-app-mapping` plus `api-testing`. |
+| JS bundles | Application JavaScript, inline scripts, chunks, service workers | `web-app-mapping`, `auth-session-testing`, `api-testing` | No JavaScript or only static HTML | Hidden endpoints, feature flags, role strings, API keys, DOM sinks, source-map paths. Coverage gap: no dedicated JS-analysis skill is registered; use the `js-agent` plus `web-app-mapping` and `api-testing`. |
 | Source maps | `.map` files or source-map references in bundles | `web-app-mapping`, `api-testing` | No bundles or source-map references | Original routes, hidden modules, internal hostnames, comments, auth logic. |
 | Client routes | SPA router paths, hash routes, lazy-loaded modules | `web-app-mapping`, `client-side-testing` | Server-rendered app with no client router | Route guards that are client-only, hidden admin routes, unlinked views. |
 | Forms / reflected content | User input reflected in HTML, attributes, JS, or errors | `cross-site-scripting`, `client-side-testing`, `false-positive-analysis` | No user-controlled output or form reflection | Context-specific XSS, stored XSS, CSP behavior, encoding bypass, execution proof. |

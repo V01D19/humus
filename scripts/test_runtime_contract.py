@@ -301,3 +301,52 @@ def test_preflight_wildcard_only_scope_excludes_apex(tmp_path: Path) -> None:
         workspace=workspace,
     )
     assert allowed["ok"] is True, allowed["errors"]
+
+
+def test_preflight_requires_explicit_scope(tmp_path: Path) -> None:
+    workspace = make_workspace(tmp_path)
+    result = rp.preflight(
+        "hunt",
+        "app.example.com",
+        root_domain="example.com",
+        workspace=workspace,
+    )
+    assert result["ok"] is False
+    assert "missing_scope" in codes(result)
+
+
+def test_preflight_invalid_target_does_not_cascade(tmp_path: Path) -> None:
+    workspace = make_workspace(tmp_path)
+    result = rp.preflight(
+        "hunt",
+        "app.example.com:8443",
+        root_domain="example.com",
+        scope=["example.com"],
+        workspace=workspace,
+    )
+    assert result["ok"] is False
+    assert codes(result) == {"invalid_target"}
+
+
+def test_preflight_usage_error_exits_three(tmp_path: Path) -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(PREFLIGHT),
+            "--mode",
+            "hunt",
+            "--workspace",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 3
+
+
+def test_preflight_workspace_only_creates_no_tree(tmp_path: Path) -> None:
+    workspace = make_workspace(tmp_path)
+    result = rp.preflight("update", workspace=workspace, workspace_only=True)
+    assert result["ok"] is True, result["errors"]
+    assert result["testing_dir"] == ""
+    assert not (workspace / "testing").exists()

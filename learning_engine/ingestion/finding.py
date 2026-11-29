@@ -1,4 +1,10 @@
-"""Finding ingestion: validate, normalize, score and persist."""
+"""Finding ingestion: validate, normalize, score and persist.
+
+``confidence`` measures how sure we are that a behavior is real.  ``impact_score``
+measures the damage if it is real.  They are independent: a high-confidence
+candidate is not automatically P1.  Priority is derived from severity-based
+impact, and any unconfirmed state is capped at P2 until the chain is proven.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +13,19 @@ from typing import Any
 from ..core.storage import Storage, utc_now
 from ..core.validation import validate_finding
 from ..scoring.engine import SignalScorer
+
+# Severity -> impact score used when the caller does not supply ``impact_score``.
+SEVERITY_IMPACT: dict[str, int] = {
+    "critical": 95,
+    "high": 80,
+    "medium": 60,
+    "low": 40,
+    "info": 10,
+}
+
+# States where the impact chain is proven.  Everything else is pre-confirmation
+# and cannot be promoted to P1 on confidence alone.
+CONFIRMED_STATES = {"confirmed", "reported", "resolved"}
 
 
 class FindingIngestor:
@@ -21,14 +40,25 @@ class FindingIngestor:
         created_at = existing["created_at"] if existing else now
 
         confidence = float(data["confidence"])
-        raw_score = data.get("score")
-        if raw_score is None:
-            raw_score = int(round(confidence * 100))
-        score = max(0, min(100, int(raw_score)))
+        severity = str(data["severity"])
+        state = str(data["state"])
+
+        # Impact score is severity-driven (or explicitly supplied).  Confidence
+        # is deliberately NOT used as the impact score.
+        raw_impact = data.get("impact_score")
+        if raw_impact is None:
+            raw_impact = data.get("score")
+        if raw_impact is None:
+            raw_impact = SEVERITY_IMPACT.get(severity, 60)
+        impact_score = max(0, min(100, int(raw_impact)))
+
         priority = str(data.get("priority") or "")
         if not priority and self.scorer is not None:
-            priority = self.scorer.priority_for(score)
+            priority = self.scorer.priority_for(impact_score)
         priority = priority or "P4"
+        if state not in CONFIRMED_STATES and priority == "P1":
+            # Unconfirmed findings are leads, not reportable P1 impact.
+            priority = "P2"
 
         row = self.storage.upsert_finding(
             {
@@ -37,10 +67,10 @@ class FindingIngestor:
                 "root_domain": data.get("root_domain", ""),
                 "vuln_class": data["vuln_class"],
                 "title": data["title"],
-                "state": data["state"],
-                "severity": data["severity"],
+                "state": state,
+                "severity": severity,
                 "confidence": confidence,
-                "score": score,
+                "score": impact_score,
                 "priority": priority,
                 "evidence": data.get("evidence", ""),
                 "metadata": data.get("metadata", {}),
@@ -52,12 +82,19 @@ class FindingIngestor:
             "after_finding",
             {
                 "finding_id": data["id"],
-                "state": data["state"],
+                "state": state,
                 "priority": priority,
-                "score": score,
+                "impact_score": impact_score,
+                "confidence": confidence,
             },
         )
-        result = {"ok": True, "finding": row, "finding_id": row["id"]}
+        result = {
+            "ok": True,
+            "finding": row,
+            "finding_id": row["id"],
+            "impact_score": impact_score,
+            "confidence": confidence,
+        }
         for key in (
             "id",
             "target",

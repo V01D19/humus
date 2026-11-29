@@ -287,8 +287,8 @@ For each discovered surface:
 
 1. Collect every `CONFIRMED` finding.
 2. Run the HARD FP GATE from `AGENTS.md` §7.2: the ten-question checklist. ANY
-   "NO" → downgrade to `LEAD`. This subsumes the six gates in
-   `prioritization.md` §5.1.
+   "NO" → downgrade to `LEAD`. This is the canonical gate; `prioritization.md`
+   §5.1 only adds the promotion ladder and does not duplicate the checklist.
 3. Apply the false-positive filter (`false-positive-analysis`; resolver alias
    `false-positive-filter`).
 4. Apply evidence validation and severity calibration (`reporting-triage`;

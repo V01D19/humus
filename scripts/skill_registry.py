@@ -181,6 +181,26 @@ def validate_registry(registry: dict[str, Any], root: Path | None = None) -> lis
     return errors
 
 
+def _phrase_pattern(phrase: str) -> re.Pattern[str] | None:
+    """Compile a normalized phrase into a token-boundary regex.
+
+    Matching on token boundaries prevents accidental substring hits such as
+    ``api`` inside ``rapid`` or ``s3`` inside ``css3``.  Phrases are normalized
+    the same way as the scenario text, so punctuation and hyphenation collapse
+    to single spaces.
+    """
+    normalized = _norm(phrase)
+    if not normalized:
+        return None
+    parts = [re.escape(part) for part in normalized.split()]
+    return re.compile(r"(?<![a-z0-9])" + r"\s+".join(parts) + r"(?![a-z0-9])")
+
+
+def _contains_phrase(normalized_text: str, phrase: str) -> bool:
+    pattern = _phrase_pattern(phrase)
+    return bool(pattern and pattern.search(normalized_text))
+
+
 # ---------------------------------------------------------------------------
 # resolve
 # ---------------------------------------------------------------------------
@@ -193,6 +213,11 @@ def resolve_scenario(
 
     The foundation skill is always first.  Unknown scenarios degrade gracefully
     to the foundation-only playbook rather than raising.
+
+    Matching is token-boundary aware.  All direct matches are collected first,
+    then routes are expanded once each to a deterministic fixed point, so
+    equivalent scenarios such as ``"sql injection"`` and ``"sqli"`` resolve to
+    the same ordered skill set.
     """
     root = (root or HUNTING_ROOT).resolve()
     registry = registry or load_registry(root)
@@ -209,26 +234,28 @@ def resolve_scenario(
     ordered: list[str] = []
     matched_terms: list[str] = []
 
-    def add(sid: str, term: str) -> None:
+    def add(sid: str, term: str) -> bool:
         if sid in by_id and sid not in ordered:
             ordered.append(sid)
             if term not in matched_terms:
                 matched_terms.append(term)
+            return True
+        return False
 
-    # 1. Explicit alias / skill-name mentions.
+    # 1. Explicit alias / skill-name mentions (token boundaries).
     for alias, sid in sorted(aliases.items()):
-        if alias and alias in normalized:
+        if _contains_phrase(normalized, alias):
             add(sid, alias)
 
-    # 2. Trigger phrases.
+    # 2. Trigger phrases (token boundaries).
     for phrase, targets in sorted(registry.get("trigger_map", {}).items()):
-        if _norm(phrase) and _norm(phrase) in normalized:
+        if _contains_phrase(normalized, phrase):
             for sid in targets:
                 add(str(sid), str(phrase))
 
-    # 3. Route keys (e.g. "sqli", "idor").
+    # 3. Route keys (e.g. "sqli", "idor") on token boundaries.
     for route, payload in sorted(registry.get("routes", {}).items()):
-        if _norm(route) and _norm(route) in normalized:
+        if _contains_phrase(normalized, route):
             for sid in payload.get("skills", []):
                 add(str(sid), str(route))
 
@@ -239,14 +266,22 @@ def resolve_scenario(
         if triggers & scenario_tokens or normalized in triggers:
             add(sid, sid)
 
-    # 5. Expand the route that owns each matched skill.  This keeps the output
-    # deterministic while pulling in the supporting playbooks (for example
-    # sql-injection -> web-app-mapping + false-positive-analysis).
-    for sid in list(ordered):
+    # 5. Expand the route that owns each matched skill once, to a fixed point.
+    # The queue is seeded from direct matches only, so the expansion order is
+    # deterministic and independent of how the scenario was phrased.
+    routes = registry.get("routes", {})
+    queue: list[str] = list(ordered)
+    expanded_routes: set[str] = set()
+    while queue:
+        sid = queue.pop(0)
         route = str(by_id[sid].get("route", ""))
-        payload = registry.get("routes", {}).get(route, {})
+        if not route or route in expanded_routes:
+            continue
+        expanded_routes.add(route)
+        payload = routes.get(route, {})
         for routed in payload.get("skills", []):
-            add(str(routed), f"route:{route}")
+            if add(str(routed), f"route:{route}"):
+                queue.append(str(routed))
 
     if foundation in ordered:
         ordered.remove(foundation)
@@ -365,8 +400,79 @@ def generate_skill(
     registry_path(root).write_text(
         json.dumps(registry, indent=2, sort_keys=False) + "\n", encoding="utf-8"
     )
+    append_manifest_skill_row(registry["skills"][-1], root)
     write_manifest(registry, root)
     return {"ok": True, "error": None, "created": [str(skill_rel), str(runtime_rel)]}
+
+
+MANIFEST_SKILL_TABLE_HEADER = "| Skill ID | Route | Source | Runtime | Summary |"
+
+
+def _manifest_skill_row(skill: dict[str, Any]) -> str:
+    return "| `{id}` | `{route}` | `{path}` | `{runtime_path}` | {summary} |".format(
+        id=skill.get("id", ""),
+        route=skill.get("route", ""),
+        path=skill.get("path", ""),
+        runtime_path=skill.get("runtime_path", ""),
+        summary=str(skill.get("summary", "")).replace("|", "\\|"),
+    )
+
+
+def append_manifest_skill_row(
+    skill: dict[str, Any], root: Path | None = None
+) -> bool:
+    """Append one skill row to the hand-maintained manifest Skills table.
+
+    The OpenCode manifest is deliberately hand-maintained, so ``generate`` must
+    not rewrite it.  This targeted append keeps the rest of the document intact
+    and makes ``generate`` immediately followed by ``check`` pass.
+
+    Returns ``True`` when a row was written.
+    """
+    root = (root or HUNTING_ROOT).resolve()
+    target = root / MANIFEST_REL
+    sid = str(skill.get("id", ""))
+    if not sid:
+        return False
+
+    header = MANIFEST_SKILL_TABLE_HEADER
+    separator = "| --- | --- | --- | --- | --- |"
+    row = _manifest_skill_row(skill)
+
+    if not target.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            "# OpenCode Runtime Manifest\n\n## Skills\n\n"
+            f"{header}\n{separator}\n{row}\n",
+            encoding="utf-8",
+        )
+        return True
+
+    text = target.read_text(encoding="utf-8")
+    if f"`{sid}`" in text:
+        return False
+
+    lines = text.splitlines()
+    try:
+        header_index = next(
+            index for index, line in enumerate(lines) if line.strip() == header
+        )
+    except StopIteration:
+        text = (
+            text.rstrip()
+            + "\n\n## Skills\n\n"
+            + f"{header}\n{separator}\n{row}\n"
+        )
+        target.write_text(text, encoding="utf-8")
+        return True
+
+    insert_at = header_index + 2
+    while insert_at < len(lines) and lines[insert_at].lstrip().startswith("|"):
+        insert_at += 1
+    lines.insert(insert_at, row)
+    trailing = "\n" if text.endswith("\n") else ""
+    target.write_text("\n".join(lines) + trailing, encoding="utf-8")
+    return True
 
 
 def render_manifest(registry: dict[str, Any]) -> str:

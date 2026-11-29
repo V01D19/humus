@@ -138,4 +138,20 @@ CREATE TABLE IF NOT EXISTS events (
     payload    TEXT,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS signals (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    signal_id  TEXT NOT NULL,
+    vuln_class TEXT,
+    signal     TEXT,
+    weight     REAL,
+    confidence REAL,
+    score      INTEGER,
+    priority   TEXT,
+    payload    TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_signals_class ON signals(vuln_class);
+CREATE INDEX IF NOT EXISTS idx_signals_signal ON signals(signal);
 """

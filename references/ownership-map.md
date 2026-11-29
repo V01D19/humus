@@ -28,8 +28,8 @@ path with `../` to open it.
 | [prioritization.md](../prioritization.md) | Signal-engine owner | P1–P4 scoring, promotion, demotion, reporting thresholds | DO NOT MODIFY; subordinate to `AGENTS.md`. |
 | [skills/master-bugbounty-rules.md](../skills/master-bugbounty-rules.md) | Foundation owner | Runtime foundation rules loaded first | DO NOT MODIFY; reference only. |
 | [.agents/skills/learning-engine-integration/SKILL.md](../.agents/skills/learning-engine-integration/SKILL.md) | Learning-engine owner | Five-hook integration contract loaded second | DO NOT MODIFY; reference only. |
-| [runtime/AGENT_SKILL_ACTIVATION.md](../runtime/AGENT_SKILL_ACTIVATION.md) | Runtime owner | On-demand skill activation rules | Reference only; coordinated runtime change. |
-| [runtime/AGENT_INIT_TEMPLATE.md](../runtime/AGENT_INIT_TEMPLATE.md) | Runtime owner | On-demand session initialization template | Reference only; coordinated runtime change. |
+| [runtime/opencode/loader.md](../runtime/opencode/loader.md) | Runtime owner | Boot sequence and on-demand skill activation | Reference only; coordinated runtime change. |
+| [runtime/opencode/ORCHESTRATION.md](../runtime/opencode/ORCHESTRATION.md) | Runtime owner | Phase gates, ownership, routing, hard stops | Reference only; coordinated runtime change. |
 
 ---
 

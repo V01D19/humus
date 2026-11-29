@@ -40,7 +40,7 @@
 ### 1.4 Conservative claiming
 
 - **A suspicious pattern is a lead, not a finding.** Pattern recognition earns investigation time, not severity.
-- **Never assign severity from a pattern alone.** Severity requires the six-gate verification in Section 5.
+- **Never assign severity from a pattern alone.** Severity requires the promotion ladder in Section 5 and the `AGENTS.md` §7.2 checklist.
 - **When in doubt, downgrade.** A downgraded true positive survives review; an inflated false positive burns trust and time.
 - **If you cannot write the impact sentence with specifics, it is not a finding.**
 - **Before final judgment, consult `writeups/processed/`, `memory/report-lessons.md`, `memory/patterns.md`, and `memory/methodology.md` for analogs.** Re-prove the impact on this target; never copy a writeup's severity.
@@ -155,7 +155,7 @@ Then:
 
 ### 3.3 Automatic JavaScript analysis
 
-- **Every discovered JavaScript file touching the active flow MUST be deep-analyzed immediately** with `js-deep-analysis`.
+- **Every discovered JavaScript file touching the active flow MUST be deep-analyzed immediately** using the `js-agent` sub-agent and the registered `web-app-mapping` skill.
 - **Prioritize auth, API, admin, billing, invite, export, and role-management bundles first.**
 - Extract endpoints, parameters, hidden routes, feature flags, role strings, DOM sinks, source-map paths, and secret references.
 - **Feed results into the mindmap and the skill trigger checkpoint** before the next test.
@@ -227,18 +227,19 @@ Spawn at `hunt_start`, fire-and-forget, maximum **3 concurrent**:
 
 ## 5. MANDATORY EXPLOITABILITY VERIFICATION (zero FP tolerance)
 
-> The full false-positive checklist lives in `AGENTS.md` §7.2. This section is the promotion bar. A finding may be called a LEAD only after gate 1; it may be called CONFIRMED/REPORTABLE only after all six.
+> **Canonical checklist.** The single source of truth is the ten-question false-positive checklist in `AGENTS.md` §7.2. Do not maintain a second list here. This section only adds the promotion ladder and severity discipline.
 
-### 5.1 The six gates
+### 5.1 Promotion ladder
 
-Every finding MUST pass ALL six before being called anything beyond LEAD:
+A finding is promoted along the `AGENTS.md` §10.1 state machine:
 
-1. **Reproducible 2x independently.** Two clean replays, same account state, same result.
-2. **Exploitable.** A working attack path exists. Proof = the attacker gains access, data, state, or privilege — not a reflected string, a banner, or a theory.
-3. **Server-side impact.** The effect is produced by the server. Client-side-only behavior is **NOT** a finding.
-4. **Cross-context.** For authorization bugs, prove it with **2+ accounts, roles, or tenants**. Same-tenant or same-user is not a boundary.
-5. **FP eliminated.** Check `memory/FALSE_POSITIVE_DB.md`, run a response-diff with a control, and pass the FP filter. A hash match auto-downgrades.
-6. **Impact statement.** Write: *"As an attacker, I can `[action]` on `[target]` resulting in `[damage]`."* If you cannot write it with specifics, it is not a finding.
+1. **OBSERVATION → LEAD:** behavior reproduced twice independently, with a plausible impact path.
+2. **LEAD → HIGH-CONFIDENCE LEAD:** the server-side effect is proven with a baseline/control pair.
+3. **HIGH-CONFIDENCE LEAD → CONFIRMED:** impact is defined and the chain is proven; evidence exists.
+4. **CONFIRMED → VALIDATED:** the boundary is proven in 2+ accounts, roles, or tenants.
+5. **VALIDATED → REPORTABLE:** the full `AGENTS.md` §7.2 checklist passes and the user requests a report.
+
+Never skip a rung. Record the promotion reason and evidence path in `notes/chain-board.md`.
 
 ### 5.2 Severity inflation is prohibited
 
@@ -500,7 +501,7 @@ Use this map to start the checkpoint. The resolver output is authoritative.
 | Object IDs, ownership, tenants, roles, admin/support actions | `idor-testing`, `authz-access-control-tester`, `privilege-escalation-testing` |
 | API endpoints, JSON bodies, GraphQL, hidden methods, status/body diffs | `api-security-testing`, `request-response-analyzer`, `request-response-manipulation` |
 | Forms, reflected/stored content, markdown/HTML, admin-reviewed content | `xss-client-side-testing`, `blind-vuln`, `parameter-analysis-and-guessing` |
-| JS files, source maps, client routes, feature flags | `js-deep-analysis`, `js-secret-and-api-review` |
+| JS files, source maps, client routes, feature flags | `web-app-mapping`, `api-testing`, `auth-session-testing` |
 | Login, registration, reset, MFA, CAPTCHA, magic links, invites | `login-security-testing`, `forgot-password-testing`, `two-factor-bypass-testing`, `captcha-bypass-testing` |
 | OAuth/OIDC, SAML, JWT, Okta, Entra/M365 | `oauth-oidc-testing`, `saml-testing`, `jwt-testing`, `okta-attack`, `m365-entra-attack` |
 | URL inputs, webhooks, imports, redirects, fetchers, callbacks | `ssrf-redirect-url-testing`, `blind-vuln`, `host-header-injection` |
@@ -685,7 +686,7 @@ Before sending any OOB payload, load:
 
 ### 14.12 Confidence classification
 
-- **Confirmed Vulnerability:** all six gates passed.
+- **Confirmed Vulnerability:** the `AGENTS.md` §10.1 promotion ladder is complete and the §7.2 checklist passes.
 - **High-Confidence Lead:** server-side effect proven; chain incomplete.
 - **Medium-Confidence Hypothesis:** plausible pattern; needs a control pair.
 - **Low-Confidence Noise:** unverified, scanner-only, or self-referential.
@@ -770,7 +771,7 @@ A "low-severity" IDOR on a billing export can outrank a "high-severity" reflecte
 
 - **This file is the signal engine; `AGENTS.md` is the law.** When they conflict, `AGENTS.md` wins.
 - **Every priority decision must be traceable** to a ledger row, a chain-board entry, and an evidence path.
-- **Every promotion must pass the six gates.** Every deferral must have a reason.
+- **Every promotion must follow the `AGENTS.md` §10.1 ladder and pass the §7.2 checklist.** Every deferral must have a reason.
 - **Every session must leave** a mindmap, a tested-variant ledger, a context ledger entry, and at least one sourced lesson.
 - **If a gate fails, stop.** Report the exact gate, the evidence path, and the missing condition. Ask `[Master]`. Never improvise scope, disable validation, or continue with partial context.
 - **Address `[Master]` in every reply.** State the current priority, the next action, and the stop condition.

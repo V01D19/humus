@@ -1,4 +1,5 @@
 {
+  "duplicates": 0,
   "entries": [
     {
       "author": "Sample Author",
@@ -105,5 +106,6 @@
   "processed": 4,
   "rejected": 0,
   "rejects": [],
+  "skipped": [],
   "warnings": []
 }

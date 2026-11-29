@@ -357,3 +357,114 @@ def test_validation_states_and_feedback_types_documented() -> None:
         validate_feedback_type("not-feedback")
     assert validate_state.__doc__
     assert validate_feedback_type.__doc__
+
+
+def test_after_finding_candidate_high_confidence_not_p1(engine: Engine) -> None:
+    result = engine.after_finding(
+        base_finding(severity="critical", confidence=0.8, state="candidate")
+    )
+    assert result["confidence"] == 0.8
+    assert result["impact_score"] == 95
+    assert result["priority"] == "P2"
+
+
+def test_after_finding_confirmed_can_be_p1(engine: Engine) -> None:
+    result = engine.after_finding(
+        base_finding(severity="critical", confidence=0.2, state="confirmed")
+    )
+    assert result["impact_score"] == 95
+    assert result["priority"] == "P1"
+
+
+def test_after_triage_partial_mapping_returns_structured_error(engine: Engine) -> None:
+    engine.after_finding(base_finding())
+    result = engine.after_triage({"finding_id": "F-001"})
+    assert result["ok"] is False
+    assert result["error"] == "invalid_status"
+    assert result["finding_id"] == "F-001"
+    assert engine.storage.list_triage("F-001") == []
+
+
+def test_during_testing_persists_signals(engine: Engine) -> None:
+    engine.during_testing(
+        [
+            {"id": "s1", "vuln_class": "auth", "signal": "auth_bypass", "confidence": 1.0},
+            {"id": "s2", "vuln_class": "xss", "signal": "reflected_input", "confidence": 0.6},
+        ]
+    )
+    stored = engine.storage.list_signals()
+    assert len(stored) == 2
+    assert engine.audit()["signals"] == 2
+    assert {row["signal_id"] for row in stored} == {"s1", "s2"}
+
+
+def test_pattern_seed_updates_existing_weights(engine: Engine) -> None:
+    engine.seed_patterns(
+        [
+            {
+                "id": "PAT-X",
+                "name": "old",
+                "vuln_class": "idor",
+                "weight": 0.1,
+                "description": "old",
+            }
+        ]
+    )
+    engine.seed_patterns(
+        [
+            {
+                "id": "PAT-X",
+                "name": "new",
+                "vuln_class": "idor",
+                "weight": 0.9,
+                "description": "new",
+            }
+        ]
+    )
+    row = engine.storage.get_pattern("PAT-X")
+    assert row is not None
+    assert row["weight"] == 0.9
+    assert row["description"] == "new"
+
+
+def test_recon_priority_consistent_fresh_and_seeded(tmp_path: Path) -> None:
+    fresh = Engine(db_path=tmp_path / "fresh.db")
+    seeded = Engine(db_path=tmp_path / "seeded.db")
+    try:
+        seeded.seed_patterns()
+        context = {"target": "app.example.com", "vuln_classes": ["idor"]}
+        assert (
+            fresh.before_recon(context)["priority"]
+            == seeded.before_recon(context)["priority"]
+        )
+    finally:
+        fresh.close()
+        seeded.close()
+
+
+def test_diagnostics_flags_unknown_state(engine: Engine) -> None:
+    engine.after_finding(base_finding())
+    engine.storage.execute(
+        "UPDATE findings SET state = 'bogus' WHERE id = 'F-001'"
+    )
+    engine.storage.connection.commit()
+    assert engine.audit()["invalid_states"] == 1
+
+
+def test_graph_route_edges_use_host_nodes() -> None:
+    from learning_engine.graph.builder import build_graph
+
+    graph = build_graph(
+        [],
+        [
+            {"host": "api.example.com", "path": "/v1/x"},
+            {"host": "api.example.com", "path": "/v1/y"},
+        ],
+        target="example.com",
+    )
+    ids = {node["id"] for node in graph["nodes"]}
+    assert "api.example.com" in ids
+    assert graph["edges"]
+    for edge in graph["edges"]:
+        assert edge["source"] in ids
+        assert edge["source"] == "api.example.com"

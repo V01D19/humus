@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from .schema import SCHEMA_SQL
+from .schema import FINDING_STATES, SCHEMA_SQL
 
 
 def utc_now() -> str:
@@ -201,12 +201,31 @@ class Storage:
     # ------------------------------------------------------------------
     def insert_pattern_ignore(self, pattern: dict[str, Any]) -> bool:
         """Insert a pattern if its id is new.  Returns True when inserted."""
+        return self.upsert_pattern(pattern)
+
+    def get_pattern(self, pattern_id: str) -> dict[str, Any] | None:
+        return self.query_one("SELECT * FROM patterns WHERE id = ?", (pattern_id,))
+
+    def upsert_pattern(self, pattern: dict[str, Any]) -> bool:
+        """Insert or refresh a pattern definition.
+
+        Weight and description are refreshed from the tuned defaults so an
+        existing database picks up changes, while the learned ``occurrences``
+        counter is preserved.  Returns ``True`` when the row was newly inserted.
+        """
+        existed = self.get_pattern(str(pattern["id"])) is not None
         with self.transaction() as conn:
-            cursor = conn.execute(
+            conn.execute(
                 """
-                INSERT OR IGNORE INTO patterns
+                INSERT INTO patterns
                     (id, name, vuln_class, weight, occurrences, description, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    name=excluded.name,
+                    vuln_class=excluded.vuln_class,
+                    weight=excluded.weight,
+                    description=excluded.description,
+                    updated_at=excluded.updated_at
                 """,
                 (
                     pattern["id"],
@@ -218,7 +237,7 @@ class Storage:
                     pattern.get("updated_at") or utc_now(),
                 ),
             )
-            return cursor.rowcount > 0
+        return not existed
 
     def list_patterns(self) -> list[dict[str, Any]]:
         return self.query_all(
@@ -251,10 +270,50 @@ class Storage:
                 (target, _dumps(vuln_classes), _dumps(skills), priority, utc_now()),
             )
 
+    # ------------------------------------------------------------------
+    # Signals (during_testing audit trail)
+    # ------------------------------------------------------------------
+    def insert_signal(self, scored: dict[str, Any]) -> int:
+        """Persist one scored signal so ``during_testing`` leaves an audit trail."""
+        with self.transaction() as conn:
+            cursor = conn.execute(
+                """
+                INSERT INTO signals
+                    (signal_id, vuln_class, signal, weight, confidence, score,
+                     priority, payload, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(scored.get("id", "")),
+                    str(scored.get("vuln_class", "")),
+                    str(scored.get("signal", "")),
+                    float(scored.get("weight", 0.0)),
+                    float(scored.get("confidence", 0.0)),
+                    int(scored.get("score", 0)),
+                    str(scored.get("priority", "P4")),
+                    _dumps(scored),
+                    utc_now(),
+                ),
+            )
+            return int(cursor.lastrowid)
+
+    def list_signals(self, limit: int = 100) -> list[dict[str, Any]]:
+        rows = self.query_all(
+            "SELECT * FROM signals ORDER BY id DESC LIMIT ?", (int(limit),)
+        )
+        for row in rows:
+            row["payload"] = _loads(row.get("payload"), {})
+        return rows
+
+    def count_signals(self) -> int:
+        row = self.query_one("SELECT COUNT(*) AS count FROM signals")
+        return int(row["count"]) if row else 0
+
     def diagnostics(self) -> dict[str, Any]:
         findings = self.query_one("SELECT COUNT(*) AS count FROM findings")
         triage = self.query_one("SELECT COUNT(*) AS count FROM triage")
         patterns = self.query_one("SELECT COUNT(*) AS count FROM patterns")
+        signals = self.query_one("SELECT COUNT(*) AS count FROM signals")
         orphan_triage = self.query_one(
             """
             SELECT COUNT(*) AS count FROM triage t
@@ -262,14 +321,19 @@ class Storage:
             WHERE f.id IS NULL
             """
         )
+        placeholders = ", ".join("?" for _ in FINDING_STATES)
         invalid_states = self.query_one(
-            "SELECT COUNT(*) AS count FROM findings WHERE state = '' OR state IS NULL"
+            "SELECT COUNT(*) AS count FROM findings "
+            "WHERE state IS NULL OR state = '' "
+            f"OR state NOT IN ({placeholders})",
+            FINDING_STATES,
         )
         return {
             "db_path": self.db_path,
             "findings": int(findings["count"]) if findings else 0,
             "triage": int(triage["count"]) if triage else 0,
             "patterns": int(patterns["count"]) if patterns else 0,
+            "signals": int(signals["count"]) if signals else 0,
             "orphan_triage": int(orphan_triage["count"]) if orphan_triage else 0,
             "invalid_states": int(invalid_states["count"]) if invalid_states else 0,
             "integrity": self.connection.execute("PRAGMA integrity_check").fetchone()[0],

@@ -28,24 +28,22 @@ $ARGUMENTS
 
 - This command is offline. It makes no target requests and never scans or fetches a live host.
 - Scope is the local workspace: `writeups/`, `memory/`, and `agent-briefing.md` only.
-- Keep the sentinel `update.local` host traffic-free; it exists only to satisfy the preflight gate.
+- Use `--workspace-only` so the preflight validates the workspace and memory infrastructure without creating a fake target tree.
 
 ## Artifact Path Rule
 
 - Write only inside `writeups/` (`raw/`, `processed/`, `index.md`), `memory/` (`report-lessons.md`, `patterns.md`, `methodology.md`, `targets/<vuln>.md`), and `agent-briefing.md`.
-- New raw write-ups go to `writeups/raw/<source>/<topic>_<timestamp>.md`.
+- New raw write-ups go to `writeups/raw/<source>/<topic>_<timestamp>.md`; processed entries are written as `writeups/processed/<slug>.md` and `<slug>.json`, where `<slug>` is the slugified raw path.
 - Never write to the project root. `logs/` is for runtime logs only.
 
 ## Required Startup
 
 1. Read `agent-briefing.md`.
 2. Verify `python scripts/skill_registry.py check`.
-3. Run the offline preflight gate. Update has no live target, so use the sentinel host and send it no traffic:
+3. Run the offline preflight gate. Update has no live target, so validate the workspace only and create no target tree:
 
 ```bash
-python scripts/runtime_preflight.py \
-  --target update.local --root-domain update.local \
-  --mode update --workspace "$PWD"
+python scripts/runtime_preflight.py --mode update --workspace "$PWD" --workspace-only
 ```
 
 4. Resolve with:
@@ -72,16 +70,17 @@ Run `bash scripts/update.sh all` or the equivalent stages autonomously, in this 
 
 1. Convert raw write-ups into structured files under `writeups/processed/`.
 2. Require `title`, `source`, and `vuln_class`; skip malformed input and record it.
-3. Apply triple-layer deduplication:
+3. Apply triple-layer deduplication, first file wins:
    - exact source URL;
    - normalized title;
-   - SHA256 content hash of the first 300 characters.
-4. Record every skip reason; never drop input silently.
+   - SHA256 content hash of the first 300 body characters.
+4. Record every skip reason in `writeups/metadata/processed.json` (`skipped`) and every malformed input in `rejects.json`; never drop input silently.
+5. Process recursively under `writeups/raw/`, but never ingest `writeups/raw/conflicts/`.
 
 ### c. Index
 
 1. Rebuild `writeups/index.md` as a table.
-2. Required columns: Title, Vuln Type, Target, Source.
+2. Generated columns are: `#`, Title, Class, Date, Entry point, Tags, Source, Entry. Treat `scripts/index.py` as authoritative; if the schema changes, record the delta in `notes/` and keep the generated file authoritative.
 3. Do not hand-edit generated output. If `scripts/update.sh index` emits a different schema, record the delta in `notes/` and keep the generated file authoritative.
 
 ### d. Extract Lessons

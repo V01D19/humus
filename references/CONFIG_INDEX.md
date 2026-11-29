@@ -18,7 +18,7 @@ path with `../` to open it.
 4. [prioritization.md](../prioritization.md) — P1–P4 signal engine.
 5. [runtime/registry.json](../runtime/registry.json) — canonical skills, aliases, routes, agents, commands.
 6. [runtime/opencode/ORCHESTRATION.md](../runtime/opencode/ORCHESTRATION.md) — load at the first phase gate, not during bulk boot.
-7. [runtime/AGENT_SKILL_ACTIVATION.md](../runtime/AGENT_SKILL_ACTIVATION.md) and [runtime/AGENT_INIT_TEMPLATE.md](../runtime/AGENT_INIT_TEMPLATE.md) — on demand.
+7. [runtime/opencode/loader.md](../runtime/opencode/loader.md) and [runtime/opencode/ORCHESTRATION.md](../runtime/opencode/ORCHESTRATION.md) — on demand.
 8. [references/VERIFICATION_CHECKLIST.md](VERIFICATION_CHECKLIST.md) — readiness audit before a supervised hunt.
 
 ## Active skill sources

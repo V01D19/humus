@@ -118,10 +118,13 @@ def _normalize_scope(scope: Any, root_domain: str) -> list[str]:
     bare domain matches only the apex, and the wildcard matches only subdomains.
     Stripping ``*.`` (the previous behavior) silently widened a wildcard-only
     scope to include the apex and collapsed the two patterns into one.
+
+    An omitted scope returns an empty list.  Preflight treats that as a hard
+    ``missing_scope`` failure rather than defaulting to ``[root, *.root]``.
     """
     patterns = _as_list(scope)
     if not patterns:
-        patterns = [root_domain, f"*.{root_domain}"]
+        return []
     normalized: list[str] = []
     for pattern in patterns:
         value = pattern.lower().strip()
@@ -265,6 +268,7 @@ def preflight(
     root: str | None = None,
     subdomain: str | None = None,
     ensure_session: bool = False,
+    workspace_only: bool = False,
     **aliases: Any,
 ) -> dict[str, Any]:
     """Validate a session request and create its testing tree.
@@ -314,58 +318,91 @@ def preflight(
             )
         )
 
-    # Workspace escapes are checked before domain validation so path-like
-    # targets are reported with the precise gate that rejected them.
-    unsafe = (
-        not target_value
-        or "/" in target_value
-        or "\\" in target_value
-        or ".." in target_value
-        or target_value.startswith(".")
-    )
-    if unsafe:
-        errors.append(
-            _error(
-                "workspace_escape",
-                f"target {target!r} would escape the testing workspace",
-            )
+    patterns = _normalize_scope(scope, root_value)
+    if not workspace_only:
+        # Workspace escapes are checked before domain validation so path-like
+        # targets are reported with the precise gate that rejected them.
+        unsafe = (
+            not target_value
+            or "/" in target_value
+            or "\\" in target_value
+            or ".." in target_value
+            or target_value.startswith(".")
         )
-    elif not DOMAIN_RE.match(target_value):
-        errors.append(_error("invalid_target", f"target {target!r} is not a domain"))
-
-    if not root_value:
-        root_value = _derive_root(target_value) if target_value else ""
-    elif "/" in root_value or "\\" in root_value or ".." in root_value:
-        errors.append(
-            _error(
-                "workspace_escape",
-                f"root domain {root_domain!r} would escape the testing workspace",
-            )
-        )
-    elif not DOMAIN_RE.match(root_value):
-        errors.append(
-            _error("invalid_root_domain", f"root domain {root_value!r} is not a domain")
-        )
-
-    if target_value and root_value and not unsafe:
-        if not (
-            target_value == root_value or target_value.endswith("." + root_value)
-        ):
+        target_valid = False
+        if unsafe:
             errors.append(
                 _error(
-                    "subdomain_mismatch",
-                    f"target {target_value!r} is not {root_value!r} or a subdomain of it",
+                    "workspace_escape",
+                    f"target {target!r} would escape the testing workspace",
                 )
             )
-
-    patterns = _normalize_scope(scope, root_value)
-    if target_value and not unsafe and not _in_scope(target_value, patterns):
-        errors.append(
-            _error(
-                "out_of_scope",
-                f"target {target_value!r} does not match scope {patterns}",
+        elif not DOMAIN_RE.match(target_value):
+            # Structural target errors short-circuit the remaining target gates
+            # so one bad hostname does not cascade into
+            # subdomain_mismatch/out_of_scope.
+            errors.append(
+                _error("invalid_target", f"target {target!r} is not a domain")
             )
-        )
+        else:
+            target_valid = True
+
+        root_valid = False
+        if not root_value:
+            if target_valid:
+                root_value = _derive_root(target_value)
+                if DOMAIN_RE.match(root_value):
+                    root_valid = True
+                else:
+                    errors.append(
+                        _error(
+                            "invalid_root_domain",
+                            f"root domain {root_value!r} is not a domain",
+                        )
+                    )
+        elif "/" in root_value or "\\" in root_value or ".." in root_value:
+            errors.append(
+                _error(
+                    "workspace_escape",
+                    f"root domain {root_domain!r} would escape the testing workspace",
+                )
+            )
+        elif not DOMAIN_RE.match(root_value):
+            errors.append(
+                _error(
+                    "invalid_root_domain",
+                    f"root domain {root_value!r} is not a domain",
+                )
+            )
+        else:
+            root_valid = True
+
+        patterns = _normalize_scope(scope, root_value)
+        if target_valid and root_valid:
+            if not (
+                target_value == root_value
+                or target_value.endswith("." + root_value)
+            ):
+                errors.append(
+                    _error(
+                        "subdomain_mismatch",
+                        f"target {target_value!r} is not {root_value!r} or a subdomain of it",
+                    )
+                )
+            if not patterns:
+                errors.append(
+                    _error(
+                        "missing_scope",
+                        "an explicit --scope is required; it is never inferred",
+                    )
+                )
+            elif not _in_scope(target_value, patterns):
+                errors.append(
+                    _error(
+                        "out_of_scope",
+                        f"target {target_value!r} does not match scope {patterns}",
+                    )
+                )
 
     missing_memory = [
         rel for rel in REQUIRED_MEMORY_FILES if not (workspace_path / rel).is_file()
@@ -378,9 +415,47 @@ def preflight(
             )
         )
 
-    subdomain = "_root" if target_value == root_value else target_value
-    testing_dir = (workspace_path / "testing" / root_value / subdomain).resolve()
     testing_root = (workspace_path / "testing").resolve()
+    if workspace_only:
+        # Offline modes such as /update have no live target.  Validate the
+        # workspace and memory infrastructure, but never create a fake target
+        # tree under testing/.
+        result: dict[str, Any] = {
+            "ok": False,
+            "allowed": False,
+            "status": "blocked",
+            "mode": mode_value,
+            "target": "",
+            "root_domain": "",
+            "scope": patterns,
+            "workspace": str(workspace_path),
+            "testing_dir": "",
+            "testing_root": str(testing_root),
+            "bootstrap": "",
+            "bootstrap_path": "",
+            "session_id": session_id or f"{mode_value}:workspace",
+            "session": session_id or f"{mode_value}:workspace",
+            "ensure_session": bool(ensure_session),
+            "workspace_only": True,
+            "created": created,
+            "errors": errors,
+            "error_codes": [error["code"] for error in errors],
+            "warnings": warnings,
+            "tree": [],
+            "paths": [],
+        }
+        if errors:
+            return result
+        result["ok"] = True
+        result["allowed"] = True
+        result["status"] = "ok"
+        result["error_codes"] = []
+        return result
+
+    subdomain = "_root" if target_value == root_value else target_value
+    testing_dir = (
+        workspace_path / "testing" / (root_value or "_invalid") / (subdomain or "_root")
+    ).resolve()
     try:
         testing_dir.relative_to(testing_root)
     except ValueError:
@@ -452,8 +527,21 @@ def preflight(
     return result
 
 
+class _ArgumentParser(argparse.ArgumentParser):
+    """Argparse variant that uses exit code 3 for usage errors.
+
+    ``0`` means success and ``2`` means a blocked gate, so callers need a
+    distinct code for malformed CLI usage.
+    """
+
+    def error(self, message: str) -> None:  # type: ignore[override]
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: {message}", file=sys.stderr)
+        raise SystemExit(3)
+
+
 def main(argv: Iterable[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser = _ArgumentParser(
         prog="runtime_preflight.py",
         description="Boot gate and session bootstrap creator.",
     )
@@ -491,11 +579,16 @@ def main(argv: Iterable[str] | None = None) -> int:
         action="store_true",
         help="ensure the session bootstrap exists (idempotent)",
     )
+    parser.add_argument(
+        "--workspace-only",
+        action="store_true",
+        help="validate the workspace and memory only; create no target tree (offline modes)",
+    )
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     target = args.target or args.subdomain
-    if not target:
+    if not target and not args.workspace_only:
         parser.error("one of --target or --subdomain is required")
 
     result = preflight(
@@ -507,6 +600,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         session_id=args.session_id,
         scenario=args.scenario,
         ensure_session=args.ensure_session,
+        workspace_only=args.workspace_only,
     )
 
     if args.json:

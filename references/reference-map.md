@@ -43,10 +43,10 @@
 | `memory/*` | Lessons, patterns, methodology, false positives, context ledger, target checklists | `AGENTS.md` §11 and §13; `prioritization.md` §11 and §12; `runtime/opencode/ORCHESTRATION.md` §5 and §10; `runtime/opencode/manifest.md` §8; `agent-briefing.md` §11 and §12; `references/skill-router.md`; `references/CONFIG_INDEX.md`; `references/VERIFICATION_CHECKLIST.md` | `writeups/processed/`, `learning_engine/`, `testing/<root-domain>/<subdomain>/notes/`, `agent-briefing.md` |
 | `writeups/*` | Raw corpus, processed entries, generated index, metadata | `AGENTS.md` §11.4; `prioritization.md` §1.4 and §11; `runtime/opencode/ORCHESTRATION.md` §5; `runtime/opencode/manifest.md` §8; `agent-briefing.md` §12; `references/CONFIG_INDEX.md` | `memory/report-lessons.md`, `memory/patterns.md`, `memory/methodology.md`, `agent-briefing.md`, `writeups/index.md` |
 | `.opencode/commands/*.md` | Slash command entry points | `AGENTS.md` Repository Contract; `runtime/registry.json` `commands`; `runtime/opencode/manifest.md` §2.1; `references/CONFIG_INDEX.md` | `AGENTS.md`, `prioritization.md`, `agent-briefing.md`, `scripts/runtime_preflight.py`, `scripts/skill_registry.py`, `runtime/opencode/*`, `memory/`, `testing/<root-domain>/<subdomain>/` |
-| [runtime/AGENT_SKILL_ACTIVATION.md](../runtime/AGENT_SKILL_ACTIVATION.md) | On-demand skill activation rules | `references/MASTER_CONFIG.md`; `references/CONFIG_INDEX.md`; `references/VERIFICATION_CHECKLIST.md` | `runtime/registry.json`, `scripts/skill_registry.py`, `skills/<skill>.md`, `.agents/skills/<skill>/SKILL.md`, `AGENTS.md` §4, `prioritization.md` §3 |
-| [runtime/AGENT_INIT_TEMPLATE.md](../runtime/AGENT_INIT_TEMPLATE.md) | On-demand session initialization template | `references/MASTER_CONFIG.md`; `references/CONFIG_INDEX.md`; `references/VERIFICATION_CHECKLIST.md` | `agent-briefing.md`, `AGENTS.md` §2, `scripts/runtime_preflight.py`, `scripts/skill_registry.py`, `testing/<root-domain>/<subdomain>/` |
-| [references/MASTER_CONFIG.md](MASTER_CONFIG.md) | Complete system overview and load order | `references/CONFIG_INDEX.md`; `references/VERIFICATION_CHECKLIST.md`; `references/reference-map.md` | `agent-briefing.md`, `AGENTS.md`, `prioritization.md`, `runtime/AGENT_SKILL_ACTIVATION.md`, `runtime/AGENT_INIT_TEMPLATE.md`, `references/VERIFICATION_CHECKLIST.md`, `runtime/opencode/*`, `runtime/registry.json`, `scripts/*`, `learning_engine/`, `memory/`, `writeups/`, `testing/` |
-| [references/CONFIG_INDEX.md](CONFIG_INDEX.md) | Short runtime map | `references/MASTER_CONFIG.md`; `references/reference-map.md` | `agent-briefing.md`, `AGENTS.md`, `runtime/opencode/*`, `prioritization.md`, `runtime/registry.json`, `runtime/AGENT_SKILL_ACTIVATION.md`, `runtime/AGENT_INIT_TEMPLATE.md`, `references/VERIFICATION_CHECKLIST.md`, `scripts/*`, `memory/`, `writeups/`, `.opencode/commands/*.md` |
+| [runtime/opencode/loader.md](../runtime/opencode/loader.md) | Boot sequence and on-demand skill activation rules | `references/MASTER_CONFIG.md`; `references/CONFIG_INDEX.md`; `references/VERIFICATION_CHECKLIST.md` | `runtime/registry.json`, `scripts/skill_registry.py`, `skills/<skill>.md`, `.agents/skills/<skill>/SKILL.md`, `AGENTS.md` §4, `prioritization.md` §3 |
+| [runtime/opencode/ORCHESTRATION.md](../runtime/opencode/ORCHESTRATION.md) | Session initialization, phase gates, ownership, routing | `references/MASTER_CONFIG.md`; `references/CONFIG_INDEX.md`; `references/VERIFICATION_CHECKLIST.md` | `agent-briefing.md`, `AGENTS.md` §2, `scripts/runtime_preflight.py`, `scripts/skill_registry.py`, `testing/<root-domain>/<subdomain>/` |
+| [references/MASTER_CONFIG.md](MASTER_CONFIG.md) | Complete system overview and load order | `references/CONFIG_INDEX.md`; `references/VERIFICATION_CHECKLIST.md`; `references/reference-map.md` | `agent-briefing.md`, `AGENTS.md`, `prioritization.md`, `runtime/opencode/loader.md`, `runtime/opencode/ORCHESTRATION.md`, `references/VERIFICATION_CHECKLIST.md`, `runtime/opencode/*`, `runtime/registry.json`, `scripts/*`, `learning_engine/`, `memory/`, `writeups/`, `testing/` |
+| [references/CONFIG_INDEX.md](CONFIG_INDEX.md) | Short runtime map | `references/MASTER_CONFIG.md`; `references/reference-map.md` | `agent-briefing.md`, `AGENTS.md`, `runtime/opencode/*`, `prioritization.md`, `runtime/registry.json`, `runtime/opencode/loader.md`, `runtime/opencode/ORCHESTRATION.md`, `references/VERIFICATION_CHECKLIST.md`, `scripts/*`, `memory/`, `writeups/`, `.opencode/commands/*.md` |
 | [references/VERIFICATION_CHECKLIST.md](VERIFICATION_CHECKLIST.md) | Readiness audit and current status | `references/MASTER_CONFIG.md`; `references/CONFIG_INDEX.md`; `references/reference-map.md` | `runtime/registry.json`, `scripts/skill_registry.py`, `scripts/runtime_preflight.py`, `agent-briefing.md`, `AGENTS.md`, `prioritization.md`, `learning_engine/`, `memory/`, `writeups/`, `testing/` |
 | [references/ownership-map.md](ownership-map.md) | File governance and responsibility | `references/MASTER_CONFIG.md`; `references/CONFIG_INDEX.md`; `references/reference-map.md` | `AGENTS.md`, `prioritization.md`, `agent-briefing.md`, `skills/`, `memory/`, `writeups/`, `learning_engine/`, `runtime/opencode/*`, `.opencode/commands/*.md`, `testing/` |
 
@@ -109,21 +109,18 @@ for doc, target in missing:
 PY
 ```
 
-**Result (2026-11-28):** `checked: 82` links; `missing: 18` link occurrences
-across **4 unique paths**. Run the command above after any structural change and
-update this table.
+**Result (2026-11-29):** all previously missing paths now exist and are
+registered or explicitly out-of-band. Run the link checker after any structural
+change and update this table.
 
 | Status | Path | Action |
 | --- | --- | --- |
-| MISSING | `skills/master-bugbounty-rules.md` | Create the foundation rule file or record the gap; do not substitute an unregistered skill. |
-| MISSING | `.agents/skills/learning-engine-integration/SKILL.md` | Create the five-hook integration skill or record the gap. |
-| MISSING | `runtime/AGENT_SKILL_ACTIVATION.md` | Create the on-demand activation doc or record the gap. |
-| MISSING | `runtime/AGENT_INIT_TEMPLATE.md` | Create the on-demand init template or record the gap. |
+| OK | `skills/master-bugbounty-rules.md` | Exists; runtime mirror at `.agents/skills/master-bugbounty-rules/SKILL.md` (parity enforced). |
+| OK | `.agents/skills/learning-engine-integration/SKILL.md` | Exists; source mirror at `skills/learning-engine-integration.md` (parity enforced). |
+| RESOLVED | Legacy on-demand activation doc | References redirected to `runtime/opencode/loader.md`. |
+| RESOLVED | Legacy on-demand init template | References redirected to `runtime/opencode/ORCHESTRATION.md`. |
 
-> These four paths are required by the runtime and this reference layer but are
-> absent from the current tree. The docs reference them because the runtime
-> contract requires them. Until they exist, the readiness status is conditional:
-> fail closed and record the gap in
-> `testing/<root-domain>/<subdomain>/notes/tested-variants.md` and
-> `memory/CONTEXT_LEDGER.md` before a live hunt. Do not invent a substitute
-> skill ID or path.
+> `master-bugbounty-rules` and `learning-engine-integration` are intentionally
+> out-of-band foundation skills: loaded at boot, never returned by the resolver,
+> and documented in `runtime/opencode/manifest.md` §7.4. The source/runtime
+> parity test in `scripts/test_update_pipeline.py` enforces identical copies.

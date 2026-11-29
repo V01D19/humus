@@ -450,3 +450,66 @@ def test_end_to_end_seeded_sample_corpus_is_idempotent(tmp_path: Path) -> None:
     assert (root / "memory" / "report-lessons.md").read_text() == snapshot["lessons"]
     assert (root / "memory" / "patterns.md").read_text() == snapshot["patterns"]
     assert (root / "memory" / "methodology.md").read_text() == snapshot["methodology"]
+
+
+def test_skill_source_runtime_parity() -> None:
+    registry = json.loads((HUNTING / "runtime" / "registry.json").read_text())
+    for skill in registry["skills"]:
+        source = (HUNTING / skill["path"]).read_bytes()
+        runtime = (HUNTING / skill["runtime_path"]).read_bytes()
+        assert source == runtime, skill["id"]
+
+    for source, runtime in (
+        (
+            "skills/master-bugbounty-rules.md",
+            ".agents/skills/master-bugbounty-rules/SKILL.md",
+        ),
+        (
+            "skills/learning-engine-integration.md",
+            ".agents/skills/learning-engine-integration/SKILL.md",
+        ),
+    ):
+        assert (HUNTING / source).read_bytes() == (HUNTING / runtime).read_bytes(), source
+
+
+def test_process_recurses_and_deduplicates(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    raw = root / "writeups" / "raw"
+    nested = raw / "nested"
+    nested.mkdir()
+    (raw / "one.md").write_text(
+        raw_writeup(title="Same title", source="https://x/1", lesson="A")
+    )
+    (nested / "two.md").write_text(
+        raw_writeup(title="Same title", source="https://x/2", lesson="B")
+    )
+    (raw / "three.md").write_text(
+        raw_writeup(title="Other title", source="https://x/2", lesson="C")
+    )
+
+    result = run(root, "process")
+    assert result.returncode == 0, result.stderr
+    metadata = json.loads(
+        (root / "writeups" / "metadata" / "processed.json").read_text()
+    )
+    assert metadata["processed"] == 1
+    assert metadata["duplicates"] == 2
+    assert len(metadata["skipped"]) == 2
+    processed = list((root / "writeups" / "processed").glob("*.md"))
+    assert len(processed) == 1
+    assert processed[0].stem.startswith("nested-")
+
+
+def test_learn_keeps_date_when_content_unchanged(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    (root / "writeups" / "raw" / "entry.md").write_text(raw_writeup())
+    assert run(root, "process").returncode == 0
+    assert run(root, "learn").returncode == 0
+
+    briefing = root / "agent-briefing.md"
+    original = briefing.read_text()
+    old_date = "2000-01-01"
+    briefing.write_text(original.replace(date.today().isoformat(), old_date, 1))
+
+    assert run(root, "learn").returncode == 0
+    assert f"**Last updated:** {old_date}" in briefing.read_text()

@@ -9,6 +9,7 @@ usable as a CI gate.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -61,15 +62,31 @@ def process(root: Path | None = None, screen: bool = False) -> dict:
         "ok": True,
         "processed": 0,
         "rejected": 0,
+        "duplicates": 0,
         "entries": [],
         "rejects": [],
+        "skipped": [],
         "warnings": [],
     }
     if not raw_dir.is_dir():
         raw_dir.mkdir(parents=True, exist_ok=True)
         summary["warning"] = f"raw directory was missing and was created: {raw_dir}"
 
-    for path in sorted(raw_dir.glob("*.md")):
+    # Triple-layer deduplication: exact source URL, normalized title, and a
+    # content hash of the first 300 body characters.  The first file wins.
+    seen_sources: set[str] = set()
+    seen_titles: set[str] = set()
+    seen_hashes: set[str] = set()
+
+    # Recurse into per-source subdirectories, but never ingest the conflict
+    # quarantine directory.
+    raw_files = sorted(
+        path
+        for path in raw_dir.rglob("*.md")
+        if "conflicts" not in path.relative_to(raw_dir).parts
+    )
+
+    for path in raw_files:
         try:
             text = path.read_text(encoding="utf-8")
             metadata, body = parse_frontmatter(text)
@@ -83,7 +100,30 @@ def process(root: Path | None = None, screen: bool = False) -> dict:
             summary["rejects"].append({"file": path.name, "reason": str(exc)})
             continue
 
-        slug = slugify(path.stem)
+        source_key = _one_line(metadata.get("source", "")).lower()
+        title_key = _one_line(metadata.get("title", "")).lower()
+        content_hash = hashlib.sha256(body[:300].encode("utf-8")).hexdigest()
+        duplicate_reason = None
+        if source_key and source_key in seen_sources:
+            duplicate_reason = "duplicate source URL"
+        elif title_key and title_key in seen_titles:
+            duplicate_reason = "duplicate normalized title"
+        elif content_hash in seen_hashes:
+            duplicate_reason = "duplicate content hash"
+        if duplicate_reason:
+            summary["duplicates"] += 1
+            summary["skipped"].append(
+                {"file": path.relative_to(raw_dir).as_posix(), "reason": duplicate_reason}
+            )
+            continue
+        if source_key:
+            seen_sources.add(source_key)
+        if title_key:
+            seen_titles.add(title_key)
+        seen_hashes.add(content_hash)
+
+        relative = path.relative_to(raw_dir).with_suffix("").as_posix()
+        slug = slugify(relative.replace("/", "-"))
         date_value = _one_line(metadata.get("date") or metadata.get("published"))
         tags = _tag_list(metadata.get("tags", ""))
         structured = {
@@ -112,7 +152,7 @@ def process(root: Path | None = None, screen: bool = False) -> dict:
             "published": _one_line(metadata.get("published", date_value)),
             **structured,
             "processed": "true",
-            "raw_file": path.name,
+            "raw_file": path.relative_to(raw_dir).as_posix(),
         }
         output = ["---"]
         output += [f"{key}: {value}" for key, value in entry.items()]
@@ -153,10 +193,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(
             f"process: processed={summary['processed']} "
-            f"rejected={summary['rejected']}"
+            f"rejected={summary['rejected']} duplicates={summary['duplicates']}"
         )
         for reject in summary["rejects"]:
             print(f"  skipped {reject['file']}: {reject['reason']}", file=sys.stderr)
+        for skipped in summary.get("skipped", []):
+            print(
+                f"  duplicate {skipped['file']}: {skipped['reason']}", file=sys.stderr
+            )
         for warning in summary["warnings"]:
             print(f"  warning {warning['file']}: {warning['reason']}", file=sys.stderr)
     if not summary["ok"] and summary.get("screen_failed"):

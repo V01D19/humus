@@ -52,6 +52,8 @@ Triage may move a finding to `needs-more-info`, `triaged`, `confirmed`,
   (alias `normalized_score`), an integer `score` in `[0, 100]` for priority
   thresholds, and a `priority`.
 - Results are returned sorted by `score` descending.
+- Every scored signal is persisted to the `signals` table so `during_testing`
+  leaves an audit trail even when no finding is created.
 
 ## Priority thresholds
 
@@ -71,16 +73,24 @@ Triage may move a finding to `needs-more-info`, `triaged`, `confirmed`,
 
 ### `during_testing`
 
-`ok`, `signals` (scored), `count`, `highest_priority`, `generated_at`.
+`ok`, `signals` (scored), `count`, `persisted`, `highest_priority`,
+`generated_at`.
 
 ### `after_finding`
 
-`ok`, `finding` (persisted row), plus top-level finding fields.
+`ok`, `finding` (persisted row), `impact_score`, `confidence`, plus top-level
+finding fields. `confidence` measures certainty; `impact_score` is derived from
+`severity` (or an explicit `impact_score`/`score`). Priority follows impact, and
+a non-confirmed state is capped at `P2` so a high-confidence candidate is never
+auto-promoted to `P1`.
 
 ### `after_triage`
 
 `ok`, `finding_id`, `status`, `feedback_type`, `triage_id`, `finding`,
-`updated_at`. Unknown ids return `{"ok": false, "error": "not_found"}`.
+`updated_at`. Unknown ids return `{"ok": false, "error": "not_found"}`. Invalid
+or missing `status`/`feedback_type` returns a structured
+`{"ok": false, "error": "invalid_status"|"invalid_feedback_type", ...}` instead
+of raising.
 
 ### `before_summary`
 

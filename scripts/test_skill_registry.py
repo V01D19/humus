@@ -152,3 +152,55 @@ def test_resolve_unknown_scenario_degrades_gracefully() -> None:
     result = sr.resolve_scenario("qwertyuiop unrelated gibberish 12345")
     assert result["skills"] == [sr.load_registry()["foundation"]]
     assert any("foundation" in note.lower() for note in result["notes"])
+
+
+def test_resolver_token_boundary_rejects_substrings() -> None:
+    foundation = sr.load_registry()["foundation"]
+    # "api" inside "rapid" and "s3" inside "css3" must not match.
+    assert sr.resolve_scenario("rapid response testing")["skills"] == [foundation]
+    assert sr.resolve_scenario("css3 animation")["skills"] == [foundation]
+
+
+def test_resolver_sql_injection_and_sqli_consistent() -> None:
+    phrase = sr.resolve_scenario("sql injection")["skills"]
+    token = sr.resolve_scenario("sqli")["skills"]
+    assert phrase == token
+    assert phrase[0] == sr.load_registry()["foundation"]
+    assert "sql-injection" in phrase
+
+
+def test_generate_then_check_passes(tmp_path: Path) -> None:
+    target = tmp_path / "hunting"
+    shutil.copytree(
+        HUNTING,
+        target,
+        ignore=shutil.ignore_patterns(
+            ".git",
+            "node_modules",
+            "__pycache__",
+            "*.pyc",
+            ".pytest_cache",
+            "testing",
+            "logs",
+            "*.db",
+            "*.db-wal",
+            "*.db-shm",
+        ),
+    )
+    script = target / "scripts" / "skill_registry.py"
+    generated = subprocess.run(
+        [sys.executable, str(script), "--root", str(target), "generate", "regression-skill"],
+        capture_output=True,
+        text=True,
+    )
+    assert generated.returncode == 0, generated.stderr
+
+    checked = subprocess.run(
+        [sys.executable, str(script), "--root", str(target), "check"],
+        capture_output=True,
+        text=True,
+    )
+    assert checked.returncode == 0, checked.stderr
+    assert "OK: registry contract valid" in checked.stdout
+    manifest = (target / "runtime" / "opencode" / "manifest.md").read_text()
+    assert "`regression-skill`" in manifest

@@ -2,7 +2,9 @@ node_modules/
 __pycache__/
 .pytest_cache/
 *.pyc
+*.db
 *.db-wal
+*.db-shm
 login.md
 testing/**/evidence/
 **/auth_session.md
