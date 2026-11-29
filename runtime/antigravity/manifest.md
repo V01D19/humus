@@ -1,7 +1,6 @@
 # Antigravity Runtime Manifest
 
-> Generated from `runtime/registry.json` by `skill_registry.py`. Do not edit
-> by hand; run `python scripts/skill_registry.py manifest` instead.
+> Reference view generated from `runtime/registry.json` by `skill_registry.py`.
 
 Registry version: `1`  
 Foundation: `recon-methodology`
@@ -78,11 +77,11 @@ Foundation: `recon-methodology`
 | `triager` | `runtime/opencode/agents/triager.md` | Disproves weak findings and classifies confirmed impact. |
 | `reporter` | `runtime/opencode/agents/reporter.md` | Produces reproducible, severity-scored submissions. |
 | `learner` | `runtime/opencode/agents/learner.md` | Distills lessons and updates the learning engine and memory. |
-| `recon-agent` | `runtime/opencode/agents/recon-agent.md` | Maps the authorized surface and fingerprints tech/WAF/CDN without testing exploitability. |
-| `dorking-agent` | `runtime/opencode/agents/dorking-agent.md` | Collects public-source and search-engine intelligence without touching the target. |
-| `js-agent` | `runtime/opencode/agents/js-agent.md` | Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware. |
-| `fuzzing-agent` | `runtime/opencode/agents/fuzzing-agent.md` | Discovers tech-aware paths and parameters behind the WAF gate. |
-| `understand-agent` | `runtime/opencode/agents/understand-agent.md` | Maps the authenticated application, roles, workflows, and live session without testing. |
+| `recon-agent` | `.opencode/agents/recon-agent.md` | Maps the authorized surface and fingerprints tech/WAF/CDN without testing exploitability. |
+| `dorking-agent` | `.opencode/agents/dorking-agent.md` | Collects public-source and search-engine intelligence without touching the target. |
+| `js-agent` | `.opencode/agents/js-agent.md` | Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware. |
+| `fuzzing-agent` | `.opencode/agents/fuzzing-agent.md` | Discovers tech-aware paths and parameters behind the WAF gate. |
+| `understand-agent` | `.opencode/agents/understand-agent.md` | Maps the authenticated application, roles, workflows, and live session without testing. |
 
 ## Commands
 

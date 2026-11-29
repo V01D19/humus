@@ -97,7 +97,7 @@ testing/<root-domain>/<subdomain>/
 | Agent contracts | `runtime/opencode/agents/*.md` | Orchestrator, five collection agents, compatibility roles |
 | Boot gate | [scripts/runtime_preflight.py](../scripts/runtime_preflight.py) | Scope validation, tree creation, bootstrap |
 | Commands | `.opencode/commands/*.md` | Slash commands: `hunt`, `recon`, `scan`, `dorking`, `understand`, `report`, `update`, `mindmap` |
-| Browser config | [.opencode.json](../.opencode.json) | Chrome DevTools MCP configuration |
+| Browser config | [opencode.json](../opencode.json) | Chrome DevTools MCP configuration |
 
 ---
 

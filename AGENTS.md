@@ -30,7 +30,7 @@
 | `runtime/registry.json` | Canonical machine-readable skills, aliases, routes, agents, commands |
 | `runtime/opencode/loader.md` | OpenCode runtime entry point |
 | `runtime/opencode/ORCHESTRATION.md` | Phase gates, ownership, routing, hard stops |
-| `runtime/opencode/manifest.md` | Generated inventory; never the source of truth |
+| `runtime/opencode/manifest.md` | Hand-maintained compatibility inventory; never the source of truth |
 | `runtime/opencode/agents/*.md` | Agent role contracts |
 | `.opencode/agents/*.md` | Executable collection sub-agents (`mode: subagent`) |
 | `skills/<skill>.md` | Source skill playbooks |
@@ -128,7 +128,7 @@ Read these in order. Do not improvise a different boot path.
 
 Load **ONLY** these at boot. Do not bulk-load `skills/`, `.agents/skills/`, `writeups/`, or the full `memory/` tree. Load everything else on demand as a surface triggers it.
 
-`runtime/opencode/ORCHESTRATION.md` is loaded when the first phase gate requires it, not at boot. `runtime/opencode/manifest.md` is generated; never treat it as the source of truth.
+`runtime/opencode/ORCHESTRATION.md` is loaded when the first phase gate requires it, not at boot. `runtime/opencode/manifest.md` is a hand-maintained compatibility inventory; never treat it as the source of truth.
 
 ### 2.2 Scope intake
 
@@ -779,7 +779,7 @@ python learning_engine/scripts/audit_learning_engine.py --seed
 
 - New writeups found during hunts go to `writeups/raw/` first.
 - Never overwrite a conflicting raw writeup; record it in `writeups/metadata/conflicts.json`.
-- Never hand-edit generated files: `writeups/index.md`, `runtime/opencode/manifest.md`, or `agent-briefing.md`.
+- Never hand-edit generated files: `writeups/index.md` or `agent-briefing.md`. (`runtime/opencode/manifest.md` is a hand-maintained compatibility inventory and may be edited when inventory changes.)
 - Every lesson needs provenance: a source file, URL, or session evidence path.
 - The pipeline must be offline and idempotent.
 
