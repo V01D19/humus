@@ -1,83 +1,411 @@
+<div align="center">
+
 # Hunting Runtime
 
-A gated bug-bounty workspace: deterministic skill routing, an offline writeup
-pipeline, and a SQLite learning engine that turns every session into reusable
-knowledge.
+**A governed, multi-agent bug-bounty runtime where scope is enforced by code, evidence is mandatory, and every session compounds into local memory.**
 
-## Quick start
+[![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Runtime](https://img.shields.io/badge/runtime-OpenCode-111111)](https://opencode.ai)
+[![Tests](https://img.shields.io/badge/tests-74%20passing-2ea043)](scripts/)
+[![Skills](https://img.shields.io/badge/skills-17-6f42c1)](runtime/registry.json)
+[![Sub-Agents](https://img.shields.io/badge/sub--agents-5-0a7ea4)](.opencode/agents)
+[![Offline-First](https://img.shields.io/badge/offline--first-yes-8250df)](scripts/update.sh)
 
-```bash
+</div>
 
-# 1. Validate the registry contract
-python scripts/skill_registry.py check
+---
 
-# 2. Boot an authorized session (creates testing/<root>/<sub>/)
-python scripts/runtime_preflight.py \
-  --mode hunt --target app.example.com \
-  --root-domain example.com --scope example.com,*.example.com
+## Contents
 
-# 3. Resolve the scenario to ordered skills
-python scripts/skill_registry.py resolve "blind sql injection in login"
+- [What It Is — and Is Not](#what-it-is--and-is-not)
+- [Architecture](#architecture)
+- [Key Capabilities](#key-capabilities)
+- [Quick Start](#quick-start)
+- [Slash Commands & CLI Reference](#slash-commands--cli-reference)
+- [Repository Layout](#repository-layout)
+- [Extending the Runtime](#extending-the-runtime)
+- [Environment Variables & Configuration](#environment-variables--configuration)
+- [Security, Authorization & Ethics](#security-authorization--ethics)
 
-# 4. Run the offline learning pipeline (idempotent)
-bash scripts/update.sh all
+---
 
-# Optional: fetch only, offline sample mode (default) or live URL sources
-bash scripts/update.sh fetch --offline
-bash scripts/update.sh fetch --live   # only after configuring real sources
+## What It Is — and Is Not
 
-# 5. Audit the learning database
-python learning_engine/scripts/audit_learning_engine.py --seed
+Hunting Runtime is a **governed, multi-agent hunting environment** for authorized bug-bounty programs. One orchestrator owns every exploitation and validation decision, five read-only collection sub-agents feed it bounded intelligence, and each discovered surface is resolved to an ordered skill playbook before a single payload is sent. Scope is not a prompt instruction — it is a preflight gate that fails closed, a per-target workspace with a fixed evidence tree, and a registry contract that CI re-validates on every push.
+
+| It is | It is not |
+| --- | --- |
+| A scope-enforced runtime with a deterministic skill router | A blind scanner that fires payloads at whatever resolves |
+| Impact-first exploitation with a 6-state finding lifecycle | A single mega-prompt with no memory between sessions |
+| A SQLite learning engine that persists signals, findings, and triage outcomes | A static checklist collection that never learns |
+| A zero-noise evidence standard: baseline vs. attack, raw HTTP, redacted | A report generator that inflates observations into findings |
+
+---
+
+## Architecture
+
+Four layers, one direction of authority: doctrine constrains the contract, the contract gates execution, and execution writes back into memory.
+
+```mermaid
+flowchart TB
+    subgraph DOCTRINE["1 - Doctrine"]
+        direction LR
+        A1["AGENTS.md<br/>constitution - scope law - hard stops"]
+        A2["prioritization.md<br/>P1-P4 impact + signal engine"]
+        A3["agent-briefing.md<br/>regenerated knowledge state"]
+    end
+
+    subgraph CONTRACT["2 - Contract (machine-enforced)"]
+        direction LR
+        B1["runtime/registry.json<br/>17 skills - 11 agents - 8 commands"]
+        B2["runtime_preflight.py<br/>scope gate + 11-folder workspace"]
+        B3["skill_registry.py<br/>deterministic skill router"]
+    end
+
+    subgraph EXECUTION["3 - Execution (OpenCode)"]
+        direction TB
+        ORC["Orchestrator<br/>owns ALL exploitation and validation"]
+        subgraph COLLECT["Read-only collection - edit and subagent denied"]
+            direction LR
+            R1["recon-agent"]
+            R2["dorking-agent"]
+            R3["js-agent"]
+            R4["fuzzing-agent"]
+            R5["understand-agent"]
+        end
+        CMD["/hunt - /scan - /recon - /dorking<br/>/understand - /update - /report - /mindmap"]
+        ORC -->|"spawns, max 3 concurrent"| COLLECT
+        COLLECT -.->|"endpoints, params, evidence paths"| ORC
+        ORC --- CMD
+    end
+
+    subgraph MEMORY["4 - Memory (compounding)"]
+        direction LR
+        D1["learning_engine/<br/>SQLite - 5 lifecycle hooks"]
+        D2["memory/<br/>lessons - patterns - FP DB"]
+        D3["writeups/<br/>offline corpus + pipeline"]
+        D4["testing/root/sub/<br/>per-target evidence trees"]
+    end
+
+    DOCTRINE ==> CONTRACT
+    CONTRACT ==> EXECUTION
+    EXECUTION ==> MEMORY
+    MEMORY -.->|"recall, priority, FP signatures"| EXECUTION
 ```
 
-## Structure
+- **Doctrine → Contract.** `AGENTS.md` and `prioritization.md` define scope law, promotion gates, and P1–P4 impact scoring. Anything that contradicts them is invalid, including generated manifests and skill files.
+- **Contract → Execution.** `runtime/registry.json` is the single source of truth for skills, aliases, routes, agents, and commands. `runtime_preflight.py` refuses to start a session that fails scope or workspace validation; `skill_registry.py` converts a free-form surface description into an ordered, foundation-first playbook list.
+- **Execution → Memory.** The orchestrator tests surfaces directly; sub-agents only collect. Every signal, finding, and triage outcome is written through the five learning-engine hooks, and raw request/response pairs land in the target's evidence tree.
+- **Memory → Execution.** `before_recon` recalls lessons, patterns, and a priority before the first request; `memory/FALSE_POSITIVE_DB.md` short-circuits known noise by response signature.
 
-| Path | Purpose |
+---
+
+## Key Capabilities
+
+### Code-enforced scope gate — `scripts/runtime_preflight.py`
+
+A live target session cannot begin without an explicit `--scope`; it is never inferred. The gate validates the target against the scope patterns, confirms the target is the root domain or a subdomain of it, refuses paths that escape `testing/`, and verifies the five required memory files exist.
+
+```bash
+python3 scripts/runtime_preflight.py \
+  --mode hunt \
+  --target app.example.com \
+  --root-domain example.com \
+  --scope "example.com,*.example.com" \
+  --workspace . \
+  --json
+```
+
+On success it creates `testing/<root-domain>/<subdomain>/` with 11 standard folders — `notes`, `requests`, `responses`, `screenshots`, `scripts`, `scans`, `wordlists`, `urls`, `subdomains`, `evidence`, `reports` — plus a `notes/session-bootstrap.md`. Failures return a stable error code (`out_of_scope`, `subdomain_mismatch`, `missing_scope`, `workspace_escape`, `missing_memory_infrastructure`, `invalid_target`, `invalid_root_domain`, `invalid_mode`) and exit non-zero. Re-runs are idempotent.
+
+### Deterministic skill router — `scripts/skill_registry.py`
+
+Resolution is token-boundary aware, so `api` does not match `rapid` and `s3` does not match `css3`. The foundation skill `recon-methodology` is always first; specialist matches are deduplicated and route-expanded to a fixed point, making `"sql injection"` and `"sqli"` converge on the same ordered set.
+
+```bash
+python3 scripts/skill_registry.py resolve "blind sql injection in login" --paths-only
+# skills/recon-methodology.md
+# skills/sql-injection.md
+# skills/auth-session-testing.md
+# ...
+```
+
+All 17 registered playbooks exist in two places — `skills/<id>.md` (source) and `.agents/skills/<id>/SKILL.md` (runtime copy) — and `check` fails if either path is missing, an alias points at an unknown skill, or a route references an unregistered id.
+
+### Multi-agent orchestration
+
+- **One orchestrator** performs every exploit, validation, and severity call. Sub-agents never send exploit payloads.
+- **Five read-only sub-agents** in `.opencode/agents/` — `recon-agent`, `dorking-agent`, `js-agent`, `fuzzing-agent`, `understand-agent` — each with `mode: subagent` and `edit` / `subagent` permissions denied in frontmatter.
+- **Bounded fan-out:** at most 3 concurrent agents, one agent per endpoint, and `fuzzing-agent` is WAF-gated on `recon-agent` output.
+- **Collection is never completion.** Every endpoint a sub-agent returns is re-resolved, re-tested, and recorded by the orchestrator in `notes/tested-variants.md`.
+
+### SQLite learning engine — `learning_engine/`
+
+Five lifecycle hooks, each validating input before touching the database:
+
+| Hook | Purpose |
 | --- | --- |
-| `AGENTS.md` | constitution and hard stops |
-| `prioritization.md` | P1–P4 framework |
-| `agent-briefing.md` | regenerated knowledge state |
-| `runtime/registry.json` | canonical skills, aliases, routes, agents, commands |
-| `runtime/opencode/` | loader, orchestration, manifest, agent roles |
-| `runtime/antigravity/` | thin runtime loader and manifest |
-| `skills/` + `.agents/skills/` | source playbooks + active runtime copies |
-| `scripts/` | registry, preflight, offline pipeline |
-| `learning_engine/` | SQLite memory and five hooks |
-| `memory/` | lessons, patterns, methodology, FP DB, target checklists |
-| `writeups/` | raw corpus, processed entries, index, configurable `sources.json` |
-| `.opencode/commands/` | slash commands |
-| `testing/` | per-target evidence trees (created by preflight) |
-| `wordlist/` | scoped payload lists |
-| `logs/` | run logs (never secrets) |
-
-## Five learning hooks
+| `before_recon` | Recall lessons, patterns, resolved skills, and a starting priority |
+| `during_testing` | Score and persist signals so sessions leave an audit trail |
+| `after_finding` | Persist a finding with impact score and confidence |
+| `after_triage` | Record true-positive / false-positive / duplicate feedback |
+| `before_summary` | Rank findings by severity, confidence, and recency |
 
 ```python
-from learning_engine import Engine
+from learning_engine import before_recon, during_testing, after_finding, after_triage, before_summary
 
-with Engine() as engine:
-    engine.seed_patterns()
-    engine.before_recon({"target": "app.example.com", "vuln_classes": ["sqli"]})
-    engine.during_testing([{"id": "s1", "vuln_class": "sqli", "signal": "sql_boolean_differential"}])
-    engine.after_finding({...})
-    engine.after_triage("F-001", "confirmed", "true-positive")
-    engine.before_summary()
+ctx = before_recon({
+    "target": "app.example.com",
+    "scope": ["*.example.com"],
+    "vuln_classes": ["idor"],
+})
+
+during_testing([{
+    "id": "signal-1",
+    "vuln_class": "idor",
+    "signal": "tenant_boundary",
+    "confidence": 0.8,
+}])
 ```
 
-## Test
+Priority is derived from impact, not confidence: signal weights in `learning_engine/scoring/signals.json` map to P1 ≥ 80, P2 ≥ 60, P3 ≥ 40, P4 below 40, and a non-confirmed state is capped at **P2** so a confident candidate can never auto-promote to P1.
+
+### Offline writeup pipeline — `scripts/update.sh`
+
+An idempotent four-stage pipeline with no network access in the default mode:
 
 ```bash
-python -m pytest scripts -v
+bash scripts/update.sh all          # fetch -> process -> index -> learn
+bash scripts/update.sh fetch --offline
+bash scripts/update.sh fetch --live # only after configuring real sources
 ```
 
-56 tests cover the registry, runtime gates, learning engine, structured writeup
-pipeline, configurable offline/live sources and idempotent regeneration.
+`process` applies triple deduplication — exact source URL, normalized title, and a SHA-256 of the first 300 body characters — recording skipped duplicates instead of overwriting conflicting raw entries. `learn` distills sourced lessons into `memory/report-lessons.md`, refreshes the generated sections of `memory/patterns.md` and `memory/methodology.md`, and regenerates `agent-briefing.md`. Running `all` twice produces identical output.
 
-## Environment
+### False-positive discipline
 
-- `HUNTING_ROOT` — run the pipeline against an isolated workspace.
-- `LEARNING_ENGINE_DB` — override the SQLite database path.
-- `LEARNING_SIGNALS` — override `learning_engine/scoring/signals.json`.
-- `LEARNING_MEMORY_DIR` — override the human-readable memory directory.
-- `HUNTING_FETCH_MODE` — `offline` (default), `sample`, or `live` for the fetch stage.
-- `HUNTING_FETCH_CONFIG` — override `writeups/sources.json`.
+- **6-state lifecycle:** `OBSERVATION → LEAD → HIGH-CONFIDENCE LEAD → CONFIRMED → VALIDATED → REPORTABLE`. No state may be skipped, and no promotion happens without a recorded reason.
+- **10-question FP gate** covering replay, server-side effect, FP-DB signature, exploit chain, real impact, leverageability, out-of-scope dependencies, multi-account proof, raw PoC, and severity calibration. Any "no" downgrades the finding.
+- **Response-signature DB:** each candidate is hashed as `sha256(status:body_length:body_substring)[:8]` and checked against `memory/FALSE_POSITIVE_DB.md`; a hit is auto-downgraded to informational and the hit counter is incremented.
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+| Requirement | Notes |
+| --- | --- |
+| Python 3.12+ | CI targets 3.12; the scripts are stdlib-only except `pytest` |
+| OpenCode | Provides the orchestrator, sub-agents, slash commands, and MCP |
+| Chrome DevTools MCP | Configured in `opencode.json` via `chrome-devtools-mcp`; required for browser work |
+| `pytest` | `python3 -m pip install pytest` |
+
+### Install and verify
+
+```bash
+git clone <your-fork-url> hunting
+cd hunting
+
+python3 scripts/skill_registry.py check
+python3 -m pytest scripts -q
+python3 learning_engine/scripts/audit_learning_engine.py --seed
+```
+
+Expected results: the registry check prints `OK: registry contract valid (17 skills, 11 agents, 8 commands)`, the suite reports `74 passed`, and the audit exits 0 with SQLite integrity `ok`.
+
+### Start a scoped session
+
+1. Boot the gate — this creates the target workspace and bootstrap note:
+
+   ```bash
+   python3 scripts/runtime_preflight.py \
+     --mode hunt \
+     --target app.example.com \
+     --root-domain example.com \
+     --scope "example.com,*.example.com" \
+     --workspace . \
+     --json
+   ```
+
+2. Confirm `ok: true`, `allowed: true`, and that `testing/example.com/app.example.com/notes/session-bootstrap.md` exists.
+
+3. Hand the target to the orchestrator:
+
+   ```text
+   /hunt app.example.com
+   ```
+
+The command resolves skills, captures a baseline, and starts the exploit loop. `--mode` accepts `hunt`, `scan`, `recon`, `dorking`, `understand`, `report`, `update`, and `mindmap`; offline modes use `--workspace-only` and create no target tree.
+
+---
+
+## Slash Commands & CLI Reference
+
+| Command | Mode | What it does |
+| --- | --- | --- |
+| `/hunt` | `hunt` | Full scoped hunt: preflight, skill resolution, five collection sub-agents, orchestrator-driven exploitation with Chrome DevTools |
+| `/scan` | `scan` | Low-impact scan triage; scanner output is treated as a lead generator, never as the deliverable |
+| `/recon` | `recon` | Exploit-first, scope-safe surface discovery and attack-surface prioritization |
+| `/dorking` | `dorking` | Public-source and search-engine queries with no traffic to the target |
+| `/understand` | `understand` | Explain the current target, findings, trust boundaries, and open questions |
+| `/update` | `update` | Offline `fetch → process → index → learn` pipeline; makes no target requests |
+| `/report` | `report` | Turn a confirmed finding into a submission-ready report after the FP gate passes |
+| `/mindmap` | `mindmap` | Render the attack-surface and finding graph as Mermaid plus a text summary |
+
+### CLI cheat sheet
+
+```bash
+# Contract validation (exit 1 on violation)
+python3 scripts/skill_registry.py check
+
+# Resolve a scenario to ordered skill paths
+python3 scripts/skill_registry.py resolve "cross tenant invoice idor" --paths-only
+python3 scripts/skill_registry.py resolve --scenario "ssrf in image importer" --mode test --json
+
+# Scaffold a new skill in both locations, registry, and manifest
+python3 scripts/skill_registry.py generate <skill-id>
+
+# Scope gate + workspace bootstrap
+python3 scripts/runtime_preflight.py --mode hunt \
+  --target app.example.com --root-domain example.com \
+  --scope "*.example.com" --workspace . --json
+
+# Offline pipeline and database audit
+bash scripts/update.sh all
+python3 learning_engine/scripts/audit_learning_engine.py --seed
+
+# Tests
+python3 -m pytest scripts -q
+```
+
+`npm run` aliases exist in `package.json`: `registry:check`, `resolve`, `preflight`, `update`, `audit`, and `test`.
+
+---
+
+## Repository Layout
+
+```text
+.
+├── AGENTS.md                     # constitution: scope law, gates, evidence standard
+├── prioritization.md             # P1-P4 impact framework and signal engine
+├── agent-briefing.md             # regenerated session-start knowledge state
+├── runtime/
+│   ├── registry.json             # canonical contract: 17 skills, 11 agents, 8 commands
+│   ├── opencode/                 # loader, orchestration, manifest, 6 role contracts
+│   └── antigravity/              # thin alternate loader and manifest
+├── .opencode/
+│   ├── agents/                   # 5 read-only collection sub-agents
+│   └── commands/                 # 8 slash commands
+├── scripts/
+│   ├── runtime_preflight.py      # scope gate and workspace bootstrap
+│   ├── skill_registry.py         # check / resolve / generate / manifest
+│   ├── update.sh                 # offline pipeline entry point
+│   ├── fetch.py process.py index.py learn.py
+│   └── test_*.py                 # 74 tests across registry, gates, engine, pipeline
+├── learning_engine/              # SQLite storage, 5 hooks, scoring, retrieval, analytics
+├── skills/                       # source playbooks: 17 registered + 2 support skills
+├── .agents/skills/               # runtime copies (SKILL.md) for the same 19 skills
+├── memory/                       # lessons, patterns, methodology, FP DB, 12 target checklists
+├── writeups/                     # raw/, processed/, index.md, sources.json, metadata/
+├── testing/                      # per-target evidence trees (created by preflight)
+├── wordlist/                     # scoped payload lists (sqli, xss, ssrf, lfi, ...)
+├── references/                   # config index, skill router, verification checklist
+├── logs/                         # runtime logs; never secrets
+└── .github/workflows/ci.yml      # registry check, pytest, audit, pipeline idempotency
+```
+
+---
+
+## Extending the Runtime
+
+### Add a skill
+
+```bash
+python3 scripts/skill_registry.py generate my-new-skill
+```
+
+This creates `skills/my-new-skill.md`, `.agents/skills/my-new-skill/SKILL.md`, appends the registry entry, and adds the manifest row. Then:
+
+1. Edit **both** copies — they are independent files, not links. Replace the scaffold checklist with a concrete, evidence-driven playbook.
+2. Refine `aliases`, `triggers`, and `route` in `runtime/registry.json` so the resolver matches the surfaces you care about. If you need a new route, add it under `routes` and reference the skill id.
+3. Validate:
+
+   ```bash
+   python3 scripts/skill_registry.py check
+   python3 scripts/skill_registry.py resolve "your scenario text" --paths-only
+   ```
+
+`generate` refuses to overwrite an existing skill or registry entry (exit code 2).
+
+### Add a slash command
+
+1. Create `.opencode/commands/<name>.md` with frontmatter:
+
+   ```yaml
+   ---
+   description: One-line purpose.
+   agent: build
+   ---
+   ```
+
+2. Use `$ARGUMENTS` for the target or notes block and state the mode, scope lock, and artifact path rules the command must follow.
+3. Register it in `runtime/registry.json` under `commands` and add the id to `runtime/opencode/manifest.md`, which `check` validates.
+
+### Add an executable sub-agent
+
+1. Create `.opencode/agents/<name>.md` with `mode: subagent` and the read-only permission block:
+
+   ```yaml
+   ---
+   description: What it collects and what it must never do.
+   mode: subagent
+   permissions:
+     - action: edit
+       resource: "*"
+       effect: deny
+     - action: subagent
+       resource: "*"
+       effect: deny
+   ---
+   ```
+
+2. Document inputs, allowed actions, forbidden actions, and the structured output contract. The agent must never send exploit payloads or spawn sub-agents.
+3. Register it under `agents` in `runtime/registry.json` with its skill list, add it to `runtime/opencode/manifest.md`, then run:
+
+   ```bash
+   python3 scripts/skill_registry.py check
+   python3 -m pytest scripts/test_runtime_contract.py -q
+   ```
+
+---
+
+## Environment Variables & Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HUNTING_ROOT` | repository root | Run `update.sh` and the pipeline against an isolated workspace |
+| `LEARNING_ENGINE_DB` | `learning_engine/memory/learning.db` | Override the SQLite database path (aliases: `LEARNING_DB`, `HUNTING_DB`) |
+| `LEARNING_SIGNALS` | `learning_engine/scoring/signals.json` | Override signal weights and priority thresholds (alias: `LEARNING_SIGNALS_PATH`) |
+| `LEARNING_MEMORY_DIR` | `memory/` | Override the human-readable memory directory (alias: `HUNTING_MEMORY_DIR`) |
+| `HUNTING_FETCH_MODE` | `offline` | Fetch stage mode: `offline`, `sample`, or `live` |
+| `HUNTING_FETCH_CONFIG` | `writeups/sources.json` | Override the writeup source configuration |
+| `PYTHON` | `python3` | Interpreter used by `scripts/update.sh` |
+
+`--root DIR` is accepted anywhere on the `update.sh` command line and takes precedence over `HUNTING_ROOT`. Live mode is the only path that touches the network, and only for sources explicitly enabled in `writeups/sources.json`.
+
+---
+
+## Security, Authorization & Ethics
+
+> [!CAUTION]
+> **Authorized use only.** This framework is strictly for explicitly authorized bug-bounty programs, penetration tests, and security research where you hold written permission from the asset owner. Running it against systems you do not own or have permission to test may be illegal.
+>
+> - **Scope is law.** Every request must map to an allowed pattern; never test a host because it merely resolves to the target's infrastructure.
+> - **Non-destructive by default.** No deletes, writes, schema changes, defacement, or persistence on production systems. No DoS, brute force, or credential stuffing.
+> - **Minimum proof.** Stop at the first sensitive record, redact it, and do not enumerate further. Never use real customer credentials.
+> - **No fabricated findings.** If it cannot be reproduced twice with raw HTTP evidence, it is not a finding.
+> - **Blind tests** use only a user-provided Collaborator domain. Never self-trigger callbacks.
+> - **Hygiene.** Never commit cookies, tokens, API keys, or PII. Evidence stays under `testing/`, secrets stay out of logs and reports.
+
+This project ships no exploit payloads against live targets, no credential material, and no customer data. You are responsible for the scope, authorization, and legality of every session you run.
