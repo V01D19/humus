@@ -29,5 +29,5 @@ Antigravity uses the same registry contract as OpenCode, with a thinner runtime.
 The Antigravity manifest is generated from the same registry. Regenerate it with:
 
 ```bash
-python scripts/skill_registry.py manifest
+python3 scripts/skill_registry.py manifest
 ```

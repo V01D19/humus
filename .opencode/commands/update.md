@@ -18,7 +18,7 @@ $ARGUMENTS
 ## Common Contract
 
 1. Read `agent-briefing.md` first.
-2. Verify `python scripts/skill_registry.py check`.
+2. Verify `python3 scripts/skill_registry.py check`.
 3. Run `scripts/runtime_preflight.py` with `--mode update`.
 4. Resolve the update scenario and load every returned skill.
 5. Enforce artifact paths; never write to the project root.
@@ -39,17 +39,17 @@ $ARGUMENTS
 ## Required Startup
 
 1. Read `agent-briefing.md`.
-2. Verify `python scripts/skill_registry.py check`.
+2. Verify `python3 scripts/skill_registry.py check`.
 3. Run the offline preflight gate. Update has no live target, so validate the workspace only and create no target tree:
 
 ```bash
-python scripts/runtime_preflight.py --mode update --workspace "$PWD" --workspace-only
+python3 scripts/runtime_preflight.py --mode update --workspace "$PWD" --workspace-only
 ```
 
 4. Resolve with:
 
 ```bash
-python scripts/skill_registry.py resolve \
+python3 scripts/skill_registry.py resolve \
   --scenario "write-up intelligence update" --mode update --paths-only
 ```
 
@@ -112,7 +112,7 @@ Run `bash scripts/update.sh all` or the equivalent stages autonomously, in this 
 1. Run the learning-engine audit in report-only mode when present. If `--report-only` is unsupported, run the default audit, which is read-only unless `--seed` is passed:
 
 ```bash
-python learning_engine/scripts/audit_learning_engine.py --report-only
+python3 learning_engine/scripts/audit_learning_engine.py --report-only
 ```
 
 2. Re-read `agent-briefing.md` and confirm the timestamp and counts.

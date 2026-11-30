@@ -65,7 +65,7 @@ Never create target artifacts directly in the project root.
 5. Run the boot gate and lock scope **before** any login, recon, or testing:
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --mode hunt \
   --target "<exact target>" \
   --root-domain "<root domain>" \
@@ -75,9 +75,9 @@ python scripts/runtime_preflight.py \
 ```
 
    Stop if it reports `blocked`. `--scope` is mandatory and is never inferred.
-6. **After** preflight passes and scope is locked, perform the owned-account login:
+6. **After** preflight passes and scope is locked, perform the owned-account login. This step is optional: if `login.md` is absent or empty, skip it, record the gap in the session bootstrap, and continue with the unauthenticated surface:
 
-   1. Read `login.md` at the workspace root — it contains the login credentials and the exact Chrome MCP login steps.
+   1. Read `login.md` at the workspace root when it exists — it contains the login credentials and the exact Chrome MCP login steps.
    2. Open the mail inbox via Chrome MCP (chrome-devtools-mcp / chrome browser tools): navigate to the mail URL, click "Sign in", select the sign-in tab, type the email and password from `login.md`, click Next until the inbox loads.
    3. Confirm the inbox is loaded before proceeding.
    4. If already logged in from a previous session, verify the inbox is open; do not re-login unnecessarily.

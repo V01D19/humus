@@ -25,15 +25,15 @@ path with `../` to open it.
 - [ ] `master-bugbounty-rules` loads first from `skills/master-bugbounty-rules.md`; a runtime copy exists at `.agents/skills/master-bugbounty-rules/SKILL.md` when present.
 - [ ] `learning-engine-integration` loads second from `.agents/skills/learning-engine-integration/SKILL.md`.
 - [ ] `recon-methodology` is the registry foundation and the resolver returns it first.
-- [ ] `python scripts/skill_registry.py check` passes with `OK: registry contract valid`.
-- [ ] `python scripts/skill_registry.py resolve --scenario "<surface>" --mode test --paths-only` returns ordered paths, all of which exist.
+- [ ] `python3 scripts/skill_registry.py check` passes with `OK: registry contract valid`.
+- [ ] `python3 scripts/skill_registry.py resolve --scenario "<surface>" --mode test --paths-only` returns ordered paths, all of which exist.
 - [ ] No skill path is missing; fail closed and record the gap if one is.
 
 **Verify**
 
 ```bash
-python scripts/skill_registry.py check
-python scripts/skill_registry.py resolve --scenario "idor on invoice objects" --mode test --paths-only
+python3 scripts/skill_registry.py check
+python3 scripts/skill_registry.py resolve --scenario "idor on invoice objects" --mode test --paths-only
 ```
 
 ---
@@ -58,7 +58,7 @@ python scripts/skill_registry.py resolve --scenario "idor on invoice objects" --
 **Verify**
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --mode hunt \
   --target <host> \
   --root-domain <root-domain> \
@@ -90,7 +90,7 @@ Hard stop on any error code: `out_of_scope`, `subdomain_mismatch`,
 ```bash
 bash scripts/update.sh all
 bash scripts/update.sh all
-python learning_engine/scripts/audit_learning_engine.py --seed
+python3 learning_engine/scripts/audit_learning_engine.py --seed
 ```
 
 ---
@@ -122,8 +122,8 @@ grep -qi "$sig" memory/FALSE_POSITIVE_DB.md
 
 ## 5. Repository gates
 
-- [ ] `python scripts/skill_registry.py check` passes.
-- [ ] `python -m pytest scripts -q` passes.
+- [ ] `python3 scripts/skill_registry.py check` passes.
+- [ ] `python3 -m pytest scripts -q` passes.
 - [ ] `bash scripts/update.sh all` passes twice.
 - [ ] `.github/workflows/` CI is green for the registry, engine, and pipeline.
 - [ ] No generated file is hand-edited: `writeups/index.md`, `runtime/opencode/manifest.md`, `agent-briefing.md`.

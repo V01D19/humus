@@ -82,8 +82,8 @@ and `memory/CONTEXT_LEDGER.md`.
 Run:
 
 ```bash
-cd hunting
-python - <<'PY'
+# run from the repository root
+python3 - <<'PY'
 import re
 from pathlib import Path
 

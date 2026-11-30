@@ -19,7 +19,7 @@ $ARGUMENTS
 ## Common Contract
 
 1. Read `agent-briefing.md` first.
-2. Verify `python scripts/skill_registry.py check`.
+2. Verify `python3 scripts/skill_registry.py check`.
 3. Run `scripts/runtime_preflight.py` with `--mode report`; stop on any gate failure.
 4. Resolve the finding class and load every returned skill.
 5. Enforce the artifact path rule; never write to the project root.
@@ -43,19 +43,19 @@ $ARGUMENTS
 1. Run the report preflight gate:
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --target "<exact target>" --root-domain "<root>" \
   --scope "<scope-patterns>" \
   --scenario "<validated report finding>" --mode report \
   --workspace "$PWD" --ensure-session
 ```
 
-`$PWD` is the `hunting/` root. Stop if `ok` is not true.
+`$PWD` is the repository root. Stop if `ok` is not true.
 
 2. Resolve the report skills:
 
 ```bash
-python scripts/skill_registry.py resolve \
+python3 scripts/skill_registry.py resolve \
   --scenario "validated report <finding class>" --mode report --paths-only
 ```
 

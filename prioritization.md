@@ -139,7 +139,7 @@ Before **any** test, answer in writing:
 Before any technique, run:
 
 ```bash
-python scripts/skill_registry.py resolve \
+python3 scripts/skill_registry.py resolve \
   --scenario "<surface and technique>" \
   --mode test \
   --paths-only

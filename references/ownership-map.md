@@ -58,7 +58,7 @@ path with `../` to open it.
 | --- | --- | --- | --- |
 | [runtime/opencode/loader.md](../runtime/opencode/loader.md) | Runtime owner | OpenCode entry point | Orchestration-only; coordinated change. |
 | [runtime/opencode/ORCHESTRATION.md](../runtime/opencode/ORCHESTRATION.md) | Runtime owner | Phase gates, ownership, routing, hard stops | Orchestration-only; keep consistent with `AGENTS.md` and `prioritization.md`. |
-| [runtime/opencode/manifest.md](../runtime/opencode/manifest.md) | Generated output | Inventory of skills, agents, commands | Regenerate with `python scripts/skill_registry.py manifest`; never hand-edit. |
+| [runtime/opencode/manifest.md](../runtime/opencode/manifest.md) | Generated output | Inventory of skills, agents, commands | Regenerate with `python3 scripts/skill_registry.py manifest`; never hand-edit. |
 | `runtime/opencode/agents/*.md` | Runtime owner | Agent role contracts | Orchestration-only; coordinated change; keep the registry paths valid. |
 | `.opencode/commands/*.md` | Command owner | Slash command entry points | Orchestration-only; coordinated change; keep the registry command paths valid. |
 | [runtime/registry.json](../runtime/registry.json) | Registry owner | Canonical skills, aliases, routes, agents, commands | Change through registry review plus `scripts/skill_registry.py check` and tests. |
@@ -80,7 +80,7 @@ path with `../` to open it.
 ## Change protocol
 
 1. **Shared knowledge:** do not edit. If a change is required, route it through the owner and the matching pipeline or constitution review.
-2. **Runtime configuration:** make a coordinated change, then run `python scripts/skill_registry.py check`, `python -m pytest scripts -q`, and `bash scripts/update.sh all` twice.
+2. **Runtime configuration:** make a coordinated change, then run `python3 scripts/skill_registry.py check`, `python3 -m pytest scripts -q`, and `bash scripts/update.sh all` twice.
 3. **Generated files:** regenerate, never hand-edit. This includes `agent-briefing.md`, `writeups/index.md`, and `runtime/opencode/manifest.md`.
 4. **Target workspace:** append per-target artifacts freely, but never place secrets, tokens, cookies, or customer data in shared or committed files.
 5. **Conflict:** `AGENTS.md` wins. Record the decision and ask `[Master]` when a boundary is ambiguous.

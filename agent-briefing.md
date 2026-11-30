@@ -95,7 +95,7 @@ it is a note, not a finding.
 4. Run the boot gate from the hunting root:
 
 ```bash
-python scripts/runtime_preflight.py --mode hunt \
+python3 scripts/runtime_preflight.py --mode hunt \
   --target "<exact target>" --root-domain "<root domain>" \
   --scope "<scope pattern>[,<scope pattern>]" \
   --workspace "$PWD" --ensure-session
@@ -122,7 +122,7 @@ Record `READY TO HUNT` in `notes/session-bootstrap.md`.
 ## 5. NON-NEGOTIABLE HUNT BEHAVIOR
 
 - `runtime/registry.json` is the complete trigger registry. Apply every skill
-  returned by `python scripts/skill_registry.py resolve --scenario "<surface>"
+  returned by `python3 scripts/skill_registry.py resolve --scenario "<surface>"
   --mode <mode> --paths-only`. Record every deferral with a reason.
 - At major pivots run a skill-coverage sweep across all categories: recon, API,
   identity, authz, client-side, infrastructure, parser/file, cloud/mobile, AI/Web3,
@@ -263,7 +263,7 @@ Test requirements:
 - Learning engine hooks accept and return the documented shapes.
 - No test may touch a live target or require network.
 
-Run the full suite with `python -m pytest scripts -q`; all tests must pass before
+Run the full suite with `python3 -m pytest scripts -q`; all tests must pass before
 the change is done. Keep `.github/workflows/` CI green (registry + engine checks).
 If a change breaks an existing test, fix the code or update the test deliberately --
 never skip or delete tests to make them pass.

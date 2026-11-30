@@ -96,7 +96,7 @@ Every spawned sub-agent MUST follow these rules:
    `runtime/registry.json` (`agents[].skills`) PLUS every resolver-returned active
    path:
    ```bash
-   python scripts/skill_registry.py resolve --scenario "<agent surface>" --mode test --paths-only
+   python3 scripts/skill_registry.py resolve --scenario "<agent surface>" --mode test --paths-only
    ```
    Load each path from `skills/<skill>.md` or `.agents/skills/<skill>/SKILL.md`.
 4. **No start before the gate.** A sub-agent may not begin work until its skill
@@ -244,7 +244,7 @@ payload. Replace `{target}` with the exact authorized target, keep each task und
 6. **Required handoff:** for every usable endpoint or workflow, resolve and load
    the matching skills, then test it directly:
    ```bash
-   python scripts/skill_registry.py resolve --scenario "<surface and technique>" --mode test --paths-only
+   python3 scripts/skill_registry.py resolve --scenario "<surface and technique>" --mode test --paths-only
    ```
    Load every returned path from `skills/<skill>.md` or
    `.agents/skills/<skill>/SKILL.md`.
@@ -261,7 +261,7 @@ For each discovered surface:
 
 1. Resolve skills:
    ```bash
-   python scripts/skill_registry.py resolve --scenario "<surface and technique>" --mode test --paths-only
+   python3 scripts/skill_registry.py resolve --scenario "<surface and technique>" --mode test --paths-only
    ```
 2. Load every returned path. Read `memory/targets/<vuln>.md` and apply the
    checklist.
