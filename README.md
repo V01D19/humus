@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/assets/humus-logo.svg" alt="Humus" width="368">
+
 # Hunting Runtime
 
 **A governed, multi-agent bug-bounty runtime where scope is enforced by code, evidence is mandatory, and every session compounds into local memory.**
@@ -18,6 +20,8 @@
 ## Contents
 
 - [What It Is — and Is Not](#what-it-is--and-is-not)
+- [Harness Features](#harness-features)
+- [Installation](#installation)
 - [Architecture](#architecture)
 - [Key Capabilities](#key-capabilities)
 - [CTF and Lab Workflow](#ctf-and-lab-workflow)
@@ -42,6 +46,83 @@ It also ships a **separate, lab-only CTF mode** for Hack The Box / TryHackMe mac
 | Impact-first exploitation with a 6-state finding lifecycle | A single mega-prompt with no memory between sessions |
 | A SQLite learning engine that persists signals, findings, and triage outcomes | A static checklist collection that never learns |
 | A zero-noise evidence standard: baseline vs. attack, raw HTTP, redacted | A report generator that inflates observations into findings |
+
+---
+
+## Harness Features
+
+**Humus** is the agent harness that powers this runtime. It provides:
+
+| Capability | What it gives you |
+| --- | --- |
+| 🐛 **Hunt mode** | A destructive-testing agent that forms hypotheses, reproduces bugs with proof-of-concept scripts and tests, and records every finding with a severity and a `file:line` location. |
+| 🗂️ **Persistent findings** | Findings are stored server-side per project, not in chat history, so they survive compaction, new sessions, and restarts. |
+| ✅ **Verified findings** | A confirmed finding is backed by evidence and re-checked by an independent `hunt-verifier` agent that only sees the finding id. |
+| 🤖 **Multiple agents** | `build`, `plan`, `hunt`, plus the `general`, `explore`, and `hunt-verifier` subagents. Switch primaries with `Tab`. |
+| 🧰 **A full tool set** | Read, grep, glob, edit, write, patch, shell, todo, web search/fetch, images, video, MCP resources, subagents, and the Hunt findings tools. |
+| 🧠 **Any model** | Anthropic, OpenAI, Google, OpenRouter, and any OpenAI-compatible provider, configured per project or globally. |
+| 🖥️ **Terminal, desktop, web** | A rich TUI, an Electron desktop app, and a browser app share the same server, sessions, and settings. |
+| 🔌 **Extensible** | Plugins, skills, custom commands, MCP servers, LSP servers, formatters, and fine-grained permissions. |
+| 🌐 **Server + SDK** | A typed HTTP API, generated clients, an SDK, and an Agent Client Protocol (ACP) adapter for editor integration. |
+
+---
+
+## Installation
+
+One command installs a prebuilt Humus binary — no source checkout and no `bun install`. It installs to `$HOME/.opencode/bin` (`%USERPROFILE%\.opencode\bin` on Windows) and adds that directory to your shell config (and your user `PATH` on Windows).
+
+**macOS and Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/OmarIsmail9990/openhumus/dev/install | bash
+```
+
+**Windows** (PowerShell, no Git required)
+
+```powershell
+irm https://raw.githubusercontent.com/OmarIsmail9990/openhumus/dev/install.ps1 | iex
+```
+
+From **Git Bash**, the bash installer above works as well.
+
+Open a new terminal (or reload your shell) so the `PATH` change takes effect, then verify:
+
+```bash
+humus --version
+humus
+```
+
+### Install a specific version
+
+Pass a `humus-v` tag with `VERSION`. A bare or `v`-prefixed version works too:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/OmarIsmail9990/openhumus/dev/install | VERSION=humus-v1.0.0 bash
+```
+
+On Windows, pass `-Version` to the script block:
+
+```powershell
+$s = [scriptblock]::Create((irm https://raw.githubusercontent.com/OmarIsmail9990/openhumus/dev/install.ps1))
+& $s -Version humus-v1.0.0
+```
+
+> [!IMPORTANT]
+> The `@opencode/*` packages on npm, Homebrew, mise, and Nix, and the `opencode-desktop-*` downloads, install upstream OpenCode — not Humus. Use the installers above for Humus.
+
+### Uninstall
+
+**macOS and Linux**
+
+```bash
+rm -rf ~/.opencode/bin/humus
+```
+
+**Windows** (PowerShell)
+
+```powershell
+Remove-Item "$env:USERPROFILE\.opencode\bin\humus.exe" -Force
+```
 
 ---
 
