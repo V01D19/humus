@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic scenario -> skill resolver for the hunting runtime.
 
-The registry at ``hunting/runtime/registry.json`` is the single source of truth
+The registry at ``runtime/registry.json`` is the single source of truth
 for skills, aliases, routes, agents and commands.  This module deliberately has
 no third-party dependencies so it can run as the first gate in CI.
 
@@ -383,7 +383,9 @@ def generate_skill(
     skill_abs.parent.mkdir(parents=True, exist_ok=True)
     runtime_abs.parent.mkdir(parents=True, exist_ok=True)
     skill_abs.write_text(body, encoding="utf-8")
-    runtime_abs.write_text(body, encoding="utf-8")
+    # ``skills/<id>.md`` is the single source of truth; the runtime copy is a
+    # symlink so the two can never drift.
+    runtime_abs.symlink_to(Path("..") / ".." / ".." / skill_rel)
 
     registry.setdefault("skills", []).append(
         {
@@ -644,7 +646,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--root",
         default=None,
-        help="hunting root containing runtime/registry.json (default: auto)",
+        help="repository root containing runtime/registry.json (default: auto)",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

@@ -39,7 +39,7 @@ The engine is a memory and scoring aid, not an oracle. It does not replace scope
 
 - The engine lives at `learning_engine/`. It is pure Python with no third-party runtime dependencies; the test suite uses `pytest`.
 - Python 3.10+ is required (the package uses PEP 604 unions such as `str | Path`).
-- Run commands from the hunting root (`hunting/`) so `learning_engine` is importable. If importing from another directory, add the hunting root to `sys.path` first.
+- Run commands from the repository root so `learning_engine` is importable. If importing from another directory, add the repository root to `sys.path` first.
 - Initialize once at agent start and reuse the instance:
 
 ```python
@@ -185,7 +185,7 @@ matches = engine.search("tenant boundary", limit=10)
 
 ```bash
 bash scripts/update.sh all
-# or: python scripts/update.py all
+# or: python3 scripts/update.py all
 ```
 
 **When** After collecting new write-ups or at the end of a learning cycle. The stages are `fetch` → `process` → `index` → `learn`.
@@ -516,7 +516,7 @@ Compatibility summary for older drafts:
 Audit command:
 
 ```bash
-python learning_engine/scripts/audit_learning_engine.py --report-only
+python3 learning_engine/scripts/audit_learning_engine.py --report-only
 ```
 
 `--report-only` is a compatibility alias for the default audit-without-seeding behavior. Use `--seed` to seed the default patterns, and `--json` for machine-readable output.
@@ -528,15 +528,15 @@ Legacy JSON or `.bak` folders are migration/recovery artifacts only. None are pr
 After writing or changing this skill, verify the engine contract. Run from the hunting root:
 
 ```bash
-python learning_engine/scripts/audit_learning_engine.py --report-only
-python -m pytest scripts/test_learning_engine.py -q
+python3 learning_engine/scripts/audit_learning_engine.py --report-only
+python3 -m pytest scripts/test_learning_engine.py -q
 ```
 
 When the change touches the engine, skills, registry, or pipeline, run the full gate:
 
 ```bash
-python -m pytest scripts -q
-python scripts/skill_registry.py check
+python3 -m pytest scripts -q
+python3 scripts/skill_registry.py check
 bash scripts/update.sh all
 bash scripts/update.sh all   # must be idempotent
 ```
@@ -582,7 +582,7 @@ Pass criteria:
 - Signal scores are bounded: `0 <= score <= 100` and `0.0 <= score_ratio <= 1.0`.
 - `during_testing` returns signals sorted by score descending.
 - `after_triage` on an unknown id returns `{"ok": false, "error": "not_found"}` rather than raising.
-- `python scripts/skill_registry.py check` passes, and the update pipeline is idempotent.
+- `python3 scripts/skill_registry.py check` passes, and the update pipeline is idempotent.
 
 Report **pass** or **fail** with the command, the observed result, and any failing assertion. Never claim a pass without running the commands. If a gate fails, stop, report the exact failure, and fix the input or the code; never bypass validation to make the skill look correct.
 
@@ -590,8 +590,8 @@ Report **pass** or **fail** with the command, the observed result, and any faili
 
 | Date | Command | Result |
 | --- | --- | --- |
-| 2026-11-28 | `python learning_engine/scripts/audit_learning_engine.py --report-only` | **PASS** — `integrity: ok`, `orphan_triage: 0`, `invalid_states: 0`, 12 patterns. |
-| 2026-11-28 | `python -m pytest scripts/test_learning_engine.py -q` | **PASS** — 18 passed. |
-| 2026-11-28 | `python -m pytest scripts -q` | **PASS** — 52 passed. |
-| 2026-11-28 | `python scripts/skill_registry.py check` | **PASS** — `OK: registry contract valid (17 skills, 11 agents, 8 commands)`. |
+| 2026-11-28 | `python3 learning_engine/scripts/audit_learning_engine.py --report-only` | **PASS** — `integrity: ok`, `orphan_triage: 0`, `invalid_states: 0`, 12 patterns. |
+| 2026-11-28 | `python3 -m pytest scripts/test_learning_engine.py -q` | **PASS** — 18 passed. |
+| 2026-11-28 | `python3 -m pytest scripts -q` | **PASS** — 52 passed. |
+| 2026-11-28 | `python3 scripts/skill_registry.py check` | **PASS** — `OK: registry contract valid (17 skills, 11 agents, 8 commands)`. |
 | 2026-11-28 | Five-hook disposable-DB smoke | **PASS** — all hooks returned `ok`; scores bounded (`95/38/2`, priorities `P1/P4/P4`); unknown triage id returned `not_found`. |

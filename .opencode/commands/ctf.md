@@ -25,13 +25,13 @@ $ARGUMENTS
 ## Required startup
 
 1. Read `agent-briefing.md` and `AGENTS.md` for workspace discipline.
-2. Verify `python scripts/skill_registry.py check`.
+2. Verify `python3 scripts/skill_registry.py check`.
 3. Lock the lab target with the CTF preflight gate.
 
 For a networked machine or service:
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --mode ctf \
   --target "<lab-ip-or-host[:port]>" \
   --root-domain "<lab-ip-or-host>" \
@@ -48,7 +48,7 @@ only.
 For a local, file-based challenge (PCAP, binary, archive, source):
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --mode ctf \
   --workspace "$PWD" \
   --workspace-only
@@ -62,7 +62,7 @@ Stop on any gate failure. `--mode ctf` accepts `host:port` and bare IP targets;
 Resolve the scenario and load every returned skill before testing:
 
 ```bash
-python scripts/skill_registry.py resolve \
+python3 scripts/skill_registry.py resolve \
   --scenario "ctf <category/machine>" \
   --mode test \
   --paths-only
@@ -72,7 +72,7 @@ As soon as a foothold is gained, resolve and load the privilege-escalation
 playbook:
 
 ```bash
-python scripts/skill_registry.py resolve \
+python3 scripts/skill_registry.py resolve \
   --scenario "privilege escalation" \
   --mode test \
   --paths-only

@@ -88,7 +88,7 @@ single-artifact challenge (PCAP, binary, crypto, forensics).
 
 - As soon as a foothold is stable, **immediately trigger and load the
   `privilege-escalation` skill**:
-  - `python scripts/skill_registry.py resolve --scenario "privilege escalation" --mode test --paths-only`
+  - `python3 scripts/skill_registry.py resolve --scenario "privilege escalation" --mode test --paths-only`
 - Do not improvise privilege escalation from memory. Follow the structured
   checklist and safe escalation ladder in that skill.
 - Record the current user, groups, and host facts before escalating.

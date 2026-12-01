@@ -19,7 +19,7 @@ $ARGUMENTS
 ## Common Contract
 
 1. Read `agent-briefing.md` first.
-2. Verify `python scripts/skill_registry.py check`.
+2. Verify `python3 scripts/skill_registry.py check`.
 3. Run `scripts/runtime_preflight.py` with `--mode recon`; stop on any gate failure.
 4. Resolve the scenario and load every returned skill.
 5. Enforce the artifact path rule; never write to the project root.
@@ -41,20 +41,20 @@ $ARGUMENTS
 ## Required Startup
 
 1. Read `agent-briefing.md`, `memory/report-lessons.md`, `memory/patterns.md`, and `memory/methodology.md`.
-2. Verify `python scripts/skill_registry.py check`.
+2. Verify `python3 scripts/skill_registry.py check`.
 3. Run preflight:
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --target "<exact target>" --root-domain "<root>" \
   --scope "<scope-patterns>" \
   --scenario "<recon surface>" --mode recon \
   --workspace "$PWD" --ensure-session
 ```
 
-`$PWD` is the `hunting/` root; preflight creates `testing/<root-domain>/<subdomain>/`.
+`$PWD` is the repository root; preflight creates `testing/<root-domain>/<subdomain>/`.
 
-4. Resolve with `python scripts/skill_registry.py resolve --scenario "<target> <tech>" --mode recon --paths-only` and load every returned skill.
+4. Resolve with `python3 scripts/skill_registry.py resolve --scenario "<target> <tech>" --mode recon --paths-only` and load every returned skill.
 5. After fingerprinting, call the learning engine and record the plan:
 
 ```python
@@ -114,7 +114,7 @@ Load the boot foundation files first, then the registered skills in order:
 
 Whenever discovery hits a bug class:
 
-1. Run `python scripts/skill_registry.py resolve --scenario "<bug class> <surface>" --mode recon --paths-only`.
+1. Run `python3 scripts/skill_registry.py resolve --scenario "<bug class> <surface>" --mode recon --paths-only`.
 2. Load every matching skill.
 3. Test the surface before collecting more data.
 4. Record the result and the next untested variant.

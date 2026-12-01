@@ -10,7 +10,7 @@
 | **Purpose** | Define what OpenCode provides, requires, and governs. The canonical source is `../registry.json` (`runtime/registry.json`); this file is a hand-maintained compatibility view. |
 
 > **Do not regenerate.** This is a hand-maintained compatibility document, not a
-> generated artifact. Do not overwrite it with `python scripts/skill_registry.py
+> generated artifact. Do not overwrite it with `python3 scripts/skill_registry.py
 > manifest`; keep any generated inventory in a separate file.
 >
 > **Authority.** `runtime/registry.json` is the authoritative machine-readable
@@ -126,7 +126,7 @@ unregistered skill (`AGENTS.md` §2.5).
 Run the boot gate from the hunting root:
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --mode hunt \
   --target <host> \
   --root-domain <root-domain> \
@@ -301,7 +301,7 @@ Every hunt follows this orchestrated dispatch sequence.
    `memory/CONTEXT_LEDGER.md` and incorporate them.
 
 3. **EXPLOIT ORCHESTRATOR DIRECT (continuous):** per surface, resolve and load
-   skills (`python scripts/skill_registry.py resolve --scenario "<surface>" --mode
+   skills (`python3 scripts/skill_registry.py resolve --scenario "<surface>" --mode
    test --paths-only`) → build the attack model → capture a baseline → run the
    bypass ladder (params, headers, methods, content-type, encoding, roles) →
    response-diff every test → update `memory/CONTEXT_LEDGER.md`. Prioritize using
@@ -379,7 +379,7 @@ agent starts work before its skill gate is loaded.
 Run the resolver before **any** test:
 
 ```bash
-python scripts/skill_registry.py resolve \
+python3 scripts/skill_registry.py resolve \
   --scenario "<surface and technique>" \
   --mode test \
   --paths-only

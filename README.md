@@ -275,8 +275,8 @@ python3 scripts/skill_registry.py resolve --scenario "linux privilege escalation
 ### Install and verify
 
 ```bash
-git clone <your-fork-url> hunting
-cd hunting
+git clone <your-fork-url> humus
+cd humus
 
 python3 scripts/skill_registry.py check
 python3 -m pytest scripts -q
