@@ -494,3 +494,7 @@ This creates `skills/my-new-skill.md`, `.agents/skills/my-new-skill/SKILL.md`, a
 > - **Hygiene.** Never commit cookies, tokens, API keys, or PII. Evidence stays under `testing/`, secrets stay out of logs and reports.
 
 This project ships no exploit payloads against live targets, no credential material, and no customer data. You are responsible for the scope, authorization, and legality of every session you run.
+
+
+
+
