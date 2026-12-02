@@ -193,6 +193,36 @@
       "summary": "API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection."
     },
     {
+      "id": "jwt",
+      "name": "JWT",
+      "path": "skills/jwt.md",
+      "runtime_path": ".agents/skills/jwt/SKILL.md",
+      "aliases": ["jwt", "json-web-token", "jwt-attack"],
+      "triggers": ["jwt", "json web token", "bearer token", "alg none", "key confusion", "rs256 hs256", "kid injection", "jku spoofing", "jwk injection", "claim tampering"],
+      "route": "api",
+      "summary": "JSON Web Token attacks: alg:none, null signature, weak-secret cracking, RS256→HS256 key confusion, kid injection (traversal/SQLi/CMDi), jwk embedding, jku spoofing, x5u/x5c injection, claim tampering and cross-service relay."
+    },
+    {
+      "id": "oauth",
+      "name": "OAuth 2.0 / OIDC",
+      "path": "skills/Oauth-2.0.md",
+      "runtime_path": ".agents/skills/oauth/SKILL.md",
+      "aliases": ["oauth", "oauth2", "oidc", "openid-connect", "oauth-attacks"],
+      "triggers": ["oauth", "oauth2", "oidc", "openid connect", "redirect_uri", "state parameter", "pkce", "authorization code", "account linking", "scope escalation"],
+      "route": "api",
+      "summary": "OAuth 2.0 and OpenID Connect flow abuse: redirect_uri bypass (prefix/@/subdomain/path), state bypass, PKCE downgrade, authorization-code theft/reuse/race, scope escalation, ID token claim abuse, and account-linking chains."
+    },
+    {
+      "id": "open-redirect",
+      "name": "Open Redirect",
+      "path": "skills/open-redirect.md",
+      "runtime_path": ".agents/skills/open-redirect/SKILL.md",
+      "aliases": ["open-redirect", "url-redirect", "redirect"],
+      "triggers": ["open redirect", "redirect parameter", "url parameter", "tabnabbing", "javascript redirect", "location header", "returnurl", "redirect_uri"],
+      "route": "client",
+      "summary": "Open redirect: parameter/sink discovery, filter-bypass matrix (protocol-relative, userinfo, backslash, encoded, parser confusion), tabnabbing, and chain primitives (OAuth token theft, SSRF, CSRF Referer bypass)."
+    },
+    {
       "id": "cloud-storage-exposure",
       "name": "Cloud Storage Exposure",
       "path": "skills/cloud-storage-exposure.md",
@@ -294,7 +324,17 @@
     "csrf": "csrf",
     "cors": "cors",
     "clickjacking": "clickjacking",
-    "jwt": "auth-bypass",
+    "jwt": "jwt",
+    "json-web-token": "jwt",
+    "jwt-attack": "jwt",
+    "oauth": "oauth",
+    "oauth2": "oauth",
+    "oidc": "oauth",
+    "openid-connect": "oauth",
+    "oauth-attacks": "oauth",
+    "open-redirect": "open-redirect",
+    "url-redirect": "open-redirect",
+    "redirect": "open-redirect",
     "graphql": "api-testing",
     "reset-password": "reset-password",
     "password-reset": "reset-password",
@@ -355,7 +395,7 @@
     },
     "api": {
       "description": "API and GraphQL testing.",
-      "skills": ["api-testing", "auth-bypass", "idor-access-control"]
+      "skills": ["api-testing", "jwt", "oauth", "auth-bypass", "idor-access-control"]
     },
     "upload": {
       "description": "File upload testing.",
@@ -371,7 +411,7 @@
     },
     "client": {
       "description": "Browser-side policy testing.",
-      "skills": ["csrf", "cors", "clickjacking", "reflected-xss", "stored-xss", "dom-xss", "blind-xss"]
+      "skills": ["open-redirect", "csrf", "cors", "clickjacking", "reflected-xss", "stored-xss", "dom-xss", "blind-xss"]
     },
     "logic": {
       "description": "Business logic and race-condition testing.",
@@ -498,8 +538,33 @@
     "access control bypass": ["403-bypass"],
     "path normalization": ["403-bypass"],
     "waf bypass": ["403-bypass"],
-    "jwt": ["auth-bypass"],
-    "oauth": ["auth-bypass"],
+    "jwt": ["jwt"],
+    "json web token": ["jwt"],
+    "bearer token": ["jwt"],
+    "alg none": ["jwt"],
+    "key confusion": ["jwt"],
+    "rs256 hs256": ["jwt"],
+    "kid injection": ["jwt"],
+    "jku spoofing": ["jwt"],
+    "jwk injection": ["jwt"],
+    "claim tampering": ["jwt"],
+    "oauth": ["oauth"],
+    "oauth2": ["oauth"],
+    "oidc": ["oauth"],
+    "openid connect": ["oauth"],
+    "redirect_uri": ["oauth"],
+    "open redirect": ["open-redirect"],
+    "redirect parameter": ["open-redirect"],
+    "url parameter": ["open-redirect"],
+    "tabnabbing": ["open-redirect"],
+    "javascript redirect": ["open-redirect"],
+    "location header": ["open-redirect"],
+    "returnurl": ["open-redirect"],
+    "state parameter": ["oauth"],
+    "pkce": ["oauth"],
+    "authorization code": ["oauth"],
+    "account linking": ["oauth"],
+    "scope escalation": ["oauth"],
     "password reset": ["reset-password"],
     "forgot password": ["reset-password"],
     "reset token": ["reset-password"],
@@ -635,7 +700,7 @@
       "name": "JS Agent",
       "path": ".opencode/agents/js-agent.md",
       "role": "Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware.",
-      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass"]
+      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass", "jwt", "oauth", "open-redirect"]
     },
     {
       "id": "fuzzing-agent",
@@ -649,7 +714,7 @@
       "name": "Understand Agent",
       "path": ".opencode/agents/understand-agent.md",
       "role": "Maps the authenticated application, roles, workflows, and live session without testing.",
-      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass"]
+      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass", "jwt", "oauth", "open-redirect"]
     },
     {
       "id": "ctf-agent",

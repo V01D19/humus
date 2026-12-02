@@ -233,13 +233,16 @@ def test_generate_then_check_passes(tmp_path: Path) -> None:
 def test_sync_pairs_cover_registered_and_support_skills() -> None:
     registry = sr.load_registry()
     sources = {source.as_posix() for source, _ in sr.skill_sync_pairs(registry)}
-    assert len(sources) == 30
+    assert len(sources) == 33
     assert "skills/recon-methodology.md" in sources
     assert "skills/master-bugbounty-rules.md" in sources
     assert "skills/learning-engine-integration.md" in sources
     assert "skills/reset-password.md" in sources
     assert "skills/subdomain-takeover.md" in sources
     assert "skills/path-traversal-lfi.md" in sources
+    assert "skills/jwt.md" in sources
+    assert "skills/Oauth-2.0.md" in sources
+    assert "skills/open-redirect.md" in sources
 
 
 def test_sync_copies_only_drifted_files(tmp_path: Path) -> None:

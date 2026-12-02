@@ -28,6 +28,9 @@ Foundation: `recon-methodology`
 | `file-upload` | `upload` | `skills/file-upload.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
 | `path-traversal-lfi` | `lfi` | `skills/path-traversal-lfi.md` | File-path control: traversal encoding ladder (single/double/overlong/null-byte), non-recursive strip bypass, OS-specific targets, PHP wrapper exploitation (filter chain RCE, data://, php://input), and LFI-to-RCE escalation via log/session poisoning. |
 | `api-testing` | `api` | `skills/api-testing.md` | API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection. |
+| `jwt` | `api` | `skills/jwt.md` | JSON Web Token attacks: alg:none, null signature, weak-secret cracking, RS256→HS256 key confusion, kid injection (traversal/SQLi/CMDi), jwk embedding, jku spoofing, x5u/x5c injection, claim tampering and cross-service relay. |
+| `oauth` | `api` | `skills/Oauth-2.0.md` | OAuth 2.0 and OpenID Connect flow abuse: redirect_uri bypass (prefix/@/subdomain/path), state bypass, PKCE downgrade, authorization-code theft/reuse/race, scope escalation, ID token claim abuse, and account-linking chains. |
+| `open-redirect` | `client` | `skills/open-redirect.md` | Open redirect: parameter/sink discovery, filter-bypass matrix (protocol-relative, userinfo, backslash, encoded, parser confusion), tabnabbing, and chain primitives (OAuth token theft, SSRF, CSRF Referer bypass). |
 | `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | Bucket/container discovery, permission review, non-destructive exposure proof and provider-specific control mapping (S3, GCS, Azure Blob) with ownership verification. |
 | `csrf` | `client` | `skills/csrf.md` | Cross-site request forgery on state-changing actions: token bypass taxonomy, SameSite edge cases, JSON/multipart CSRF, method override, OAuth state, CORS chains and clickjacking. |
 | `cors` | `client` | `skills/cors.md` | Cross-origin resource sharing misconfiguration: reflected origins, null origin, credentialed reads, lookalike/regex bypasses, Vary: Origin cache poisoning, internal-network CORS, subdomain XSS chains and JSONP comparison. |
@@ -55,10 +58,18 @@ Foundation: `recon-methodology`
 - `graphql` -> `api-testing`
 - `htb` -> `ctf-methodology`
 - `idor` -> `idor-access-control`
-- `jwt` -> `auth-bypass`
+- `json-web-token` -> `jwt`
+- `jwt` -> `jwt`
+- `jwt-attack` -> `jwt`
 - `lfi` -> `path-traversal-lfi`
 - `local-file-inclusion` -> `path-traversal-lfi`
+- `oauth` -> `oauth`
+- `oauth-attacks` -> `oauth`
+- `oauth2` -> `oauth`
+- `oidc` -> `oauth`
+- `open-redirect` -> `open-redirect`
 - `open-source-intelligence` -> `osint-discovery`
+- `openid-connect` -> `oauth`
 - `osint` -> `osint-discovery`
 - `passive-osint` -> `osint-discovery`
 - `password-reset` -> `reset-password`
@@ -68,6 +79,7 @@ Foundation: `recon-methodology`
 - `privilege escalation` -> `privilege-escalation`
 - `race` -> `business-logic`
 - `recon` -> `recon-methodology`
+- `redirect` -> `open-redirect`
 - `reset-password` -> `reset-password`
 - `reset-poisoning` -> `reset-password`
 - `s3` -> `cloud-storage-exposure`
@@ -77,14 +89,15 @@ Foundation: `recon-methodology`
 - `subdomain-takeover` -> `subdomain-takeover`
 - `subtakeover` -> `subdomain-takeover`
 - `triage` -> `reporting-triage`
+- `url-redirect` -> `open-redirect`
 - `xss` -> `reflected-xss`
 - `xxe` -> `xxe`
 
 ## Routes
 
-- `api`: `api-testing`, `auth-bypass`, `idor-access-control`
+- `api`: `api-testing`, `jwt`, `oauth`, `auth-bypass`, `idor-access-control`
 - `auth`: `auth-bypass`, `2fa-bypass`, `reset-password`, `idor-access-control`, `false-positive-analysis`
-- `client`: `csrf`, `cors`, `clickjacking`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`
+- `client`: `open-redirect`, `csrf`, `cors`, `clickjacking`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`
 - `cloud`: `cloud-storage-exposure`, `recon-methodology`
 - `ctf`: `ctf-methodology`, `privilege-escalation`
 - `idor`: `idor-access-control`, `api-testing`, `false-positive-analysis`

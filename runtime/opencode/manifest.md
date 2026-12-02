@@ -399,11 +399,11 @@ This is a compressed compatibility trigger map. The canonical source is
 | --- | --- | --- |
 | **Recon/Discovery** | `recon-methodology`, `subdomain-takeover`, `osint-discovery`, `web-app-mapping` | Foundation plus passive OSINT, dangling-DNS takeover detection, and active surface discovery. |
 | **Access-control bypass** | `403-bypass` | 401/403 bypass via path, header, method, encoding and parser differentials. |
-| **APIs** | `api-testing` | REST, GraphQL, schema, and authorization review. |
+| **APIs** | `api-testing`, `jwt`, `oauth` | REST, GraphQL, schema, JWT/token verification, OAuth/OIDC flows, and authorization review. |
 | **Parameters** | **None registered** | Record a coverage gap. Use `web-app-mapping` for parameter discovery only; do not invent a parameter skill. |
-| **Auth** | `auth-bypass`, `2fa-bypass`, `reset-password` | Login bypass, password-reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, enumeration, brute-force bypass, token prediction. |
+| **Auth** | `auth-bypass`, `2fa-bypass`, `reset-password`, `jwt`, `oauth` | Login bypass, password-reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, enumeration, brute-force bypass, token prediction, JWT forgery, OAuth/OIDC flow abuse. |
 | **Authz** | `idor-access-control` | IDOR, BOLA, object and tenant boundaries. |
-| **Client** | `csrf`, `cors`, `clickjacking`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss` | CSRF, CORS, clickjacking, and XSS (reflected, stored, DOM, blind). |
+| **Client** | `open-redirect`, `csrf`, `cors`, `clickjacking`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss` | Open redirect, CSRF, CORS, clickjacking, and XSS (reflected, stored, DOM, blind). |
 | **Blind/OOB** | `blind-xss` | Blind XSS with controlled callback proof; use `ssrf`/`xxe` for other OOB classes and record any coverage gap. |
 | **Realtime** | **No dedicated skill registered** | Use `api-testing` and `business-logic` for WebSocket, race, and state-desync work; record the coverage gap. |
 | **Infrastructure** | **No dedicated skill registered** | Use `recon-methodology` and `cloud-storage-exposure`; record the coverage gap. |
@@ -438,6 +438,9 @@ This is a compressed compatibility trigger map. The canonical source is
 | `file-upload` | `upload` | `skills/file-upload.md` | `.agents/skills/file-upload/SKILL.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
 | `path-traversal-lfi` | `lfi` | `skills/path-traversal-lfi.md` | `.agents/skills/path-traversal-lfi/SKILL.md` | File-path control: traversal encoding ladder (single/double/overlong/null-byte), non-recursive strip bypass, OS-specific targets, PHP wrapper exploitation (filter chain RCE, data://, php://input), and LFI-to-RCE escalation via log/session poisoning. |
 | `api-testing` | `api` | `skills/api-testing.md` | `.agents/skills/api-testing/SKILL.md` | API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection. |
+| `jwt` | `api` | `skills/jwt.md` | `.agents/skills/jwt/SKILL.md` | JSON Web Token attacks: alg:none, null signature, weak-secret cracking, RS256→HS256 key confusion, kid injection (traversal/SQLi/CMDi), jwk embedding, jku spoofing, x5u/x5c injection, claim tampering and cross-service relay. |
+| `oauth` | `api` | `skills/Oauth-2.0.md` | `.agents/skills/oauth/SKILL.md` | OAuth 2.0 and OpenID Connect flow abuse: redirect_uri bypass (prefix/@/subdomain/path), state bypass, PKCE downgrade, authorization-code theft/reuse/race, scope escalation, ID token claim abuse, and account-linking chains. |
+| `open-redirect` | `client` | `skills/open-redirect.md` | `.agents/skills/open-redirect/SKILL.md` | Open redirect: parameter/sink discovery, filter-bypass matrix (protocol-relative, userinfo, backslash, encoded, parser confusion), tabnabbing, and chain primitives (OAuth token theft, SSRF, CSRF Referer bypass). |
 | `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | `.agents/skills/cloud-storage-exposure/SKILL.md` | Bucket/container discovery, permission review, non-destructive exposure proof and provider-specific control mapping (S3, GCS, Azure Blob) with ownership verification. |
 | `csrf` | `client` | `skills/csrf.md` | `.agents/skills/csrf/SKILL.md` | Cross-site request forgery on state-changing actions: token bypass taxonomy, SameSite edge cases, JSON/multipart CSRF, method override, OAuth state, CORS chains and clickjacking. |
 | `cors` | `client` | `skills/cors.md` | `.agents/skills/cors/SKILL.md` | Cross-origin resource sharing misconfiguration: reflected origins, null origin, credentialed reads, lookalike/regex bypasses, Vary: Origin cache poisoning, internal-network CORS, subdomain XSS chains and JSONP comparison. |
