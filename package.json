@@ -8,6 +8,7 @@
     "preflight": "python3 scripts/runtime_preflight.py",
     "resolve": "python3 scripts/skill_registry.py resolve",
     "registry:check": "python3 scripts/skill_registry.py check",
+    "skills:sync": "python3 scripts/skill_registry.py sync",
     "update": "bash scripts/update.sh all",
     "audit": "python3 learning_engine/scripts/audit_learning_engine.py",
     "test": "python3 -m pytest scripts -q"

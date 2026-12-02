@@ -6,8 +6,8 @@
 
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Runtime](https://img.shields.io/badge/runtime-OpenCode-111111)](https://opencode.ai)
-[![Tests](https://img.shields.io/badge/tests-79%20passing-2ea043)](scripts/)
-[![Skills](https://img.shields.io/badge/skills-19-6f42c1)](runtime/registry.json)
+[![Tests](https://img.shields.io/badge/tests-83%20passing-2ea043)](scripts/)
+[![Skills](https://img.shields.io/badge/skills-21-6f42c1)](skills/)
 [![Sub-Agents](https://img.shields.io/badge/sub--agents-6-0a7ea4)](.opencode/agents)
 [![Offline-First](https://img.shields.io/badge/offline--first-yes-8250df)](scripts/update.sh)
 
@@ -62,7 +62,7 @@ flowchart TB
         direction LR
         B1["runtime/registry.json<br/>19 skills - 12 agents - 9 commands"]
         B2["runtime_preflight.py<br/>scope gate + 11-folder workspace"]
-        B3["skill_registry.py<br/>deterministic skill router"]
+        B3["skill_registry.py<br/>skill router + mirror sync"]
     end
 
     subgraph EXECUTION["3 - Execution (OpenCode)"]
@@ -138,7 +138,7 @@ python3 scripts/runtime_preflight.py \
 
 On success it creates `testing/<root-domain>/<subdomain>/` with 11 standard folders — `notes`, `requests`, `responses`, `screenshots`, `scripts`, `scans`, `wordlists`, `urls`, `subdomains`, `evidence`, `reports` — plus a `notes/session-bootstrap.md`. Failures return a stable error code (`out_of_scope`, `subdomain_mismatch`, `missing_scope`, `workspace_escape`, `missing_memory_infrastructure`, `invalid_target`, `invalid_root_domain`, `invalid_mode`) and exit non-zero. Re-runs are idempotent.
 
-### Deterministic skill router — `scripts/skill_registry.py`
+### Deterministic skill router & mirror sync — `scripts/skill_registry.py`
 
 Resolution is token-boundary aware, so `api` does not match `rapid` and `s3` does not match `css3`. The foundation skill `recon-methodology` is always first; specialist matches are deduplicated and route-expanded to a fixed point, making `"sql injection"` and `"sqli"` converge on the same ordered set.
 
@@ -150,7 +150,15 @@ python3 scripts/skill_registry.py resolve "blind sql injection in login" --paths
 # ...
 ```
 
-All 19 registered playbooks exist in two places — `skills/<id>.md` (source) and `.agents/skills/<id>/SKILL.md` (runtime copy) — and `check` fails if either path is missing, an alias points at an unknown skill, or a route references an unregistered id.
+All 21 playbooks (19 registered + 2 support skills) exist in two places — `skills/<id>.md` (source of truth) and `.agents/skills/<id>/SKILL.md` (runtime copy). `check` fails if either path is missing, any source/runtime pair drifts, an alias points at an unknown skill, or a route references an unregistered id.
+
+```bash
+# Edit skills/<id>.md, then mirror only the changed files:
+python3 scripts/skill_registry.py sync   # or: npm run skills:sync
+python3 scripts/skill_registry.py check
+```
+
+The `.githooks/pre-commit` hook runs `sync`, stages updated runtime copies, and re-runs `check`. Enable it once per clone with `git config core.hooksPath .githooks`. OpenCode also runs the same sync from `.opencode/plugins/skills-sync.ts` whenever a file under `skills/` is edited through the `file.edited` event.
 
 ### Multi-agent orchestration
 
@@ -278,12 +286,16 @@ python3 scripts/skill_registry.py resolve --scenario "linux privilege escalation
 git clone <your-fork-url> hunting
 cd hunting
 
+# Optional but recommended: sync skill mirrors and check drift on every commit.
+git config core.hooksPath .githooks
+
+python3 scripts/skill_registry.py sync
 python3 scripts/skill_registry.py check
 python3 -m pytest scripts -q
 python3 learning_engine/scripts/audit_learning_engine.py --seed
 ```
 
-Expected results: the registry check prints `OK: registry contract valid (19 skills, 12 agents, 9 commands)`, the suite reports `79 passed`, and the audit exits 0 with SQLite integrity `ok`.
+Expected results: `sync` reports all 21 skill files in sync, the registry check prints `OK: registry contract valid (19 skills, 12 agents, 9 commands)`, the suite reports `83 passed`, and the audit exits 0 with SQLite integrity `ok`.
 
 ### Start a scoped session
 
@@ -328,14 +340,17 @@ The command resolves skills, captures a baseline, and starts the exploit loop. `
 ### CLI cheat sheet
 
 ```bash
-# Contract validation (exit 1 on violation)
+# Mirror skills/<id>.md -> .agents/skills/<id>/SKILL.md (only drifted files)
+python3 scripts/skill_registry.py sync
+
+# Contract validation and drift detection (exit 1 on violation)
 python3 scripts/skill_registry.py check
 
 # Resolve a scenario to ordered skill paths
 python3 scripts/skill_registry.py resolve "cross tenant invoice idor" --paths-only
 python3 scripts/skill_registry.py resolve --scenario "ssrf in image importer" --mode test --json
 
-# Scaffold a new skill in both locations, registry, and manifest
+# Scaffold a skill source, runtime mirror, registry entry, and manifest row
 python3 scripts/skill_registry.py generate <skill-id>
 
 # Scope gate + workspace bootstrap
@@ -361,7 +376,7 @@ python3 learning_engine/scripts/audit_learning_engine.py --seed
 python3 -m pytest scripts -q
 ```
 
-`npm run` aliases exist in `package.json`: `registry:check`, `resolve`, `preflight`, `update`, `audit`, and `test`.
+`npm run` aliases exist in `package.json`: `registry:check`, `skills:sync`, `resolve`, `preflight`, `update`, `audit`, and `test`.
 
 ---
 
@@ -378,23 +393,26 @@ python3 -m pytest scripts -q
 │   └── antigravity/              # thin alternate loader and manifest
 ├── .opencode/
 │   ├── agents/                   # 5 read-only collection sub-agents + ctf-agent
-│   └── commands/                 # 9 slash commands
+│   ├── commands/                 # 9 slash commands
+│   └── plugins/skills-sync.ts    # file.edited hook: sync skill mirrors on edit
+├── .githooks/
+│   └── pre-commit                # sync skill mirrors, stage them, then run check
 ├── scripts/
 │   ├── runtime_preflight.py      # scope gate and workspace bootstrap
-│   ├── skill_registry.py         # check / resolve / generate / manifest
+│   ├── skill_registry.py         # check / sync / resolve / generate / manifest
 │   ├── update.sh                 # offline pipeline entry point
 │   ├── fetch.py process.py index.py learn.py
-│   └── test_*.py                 # 79 tests across registry, gates, engine, pipeline
+│   └── test_*.py                 # 83 tests across registry, gates, engine, pipeline
 ├── learning_engine/              # SQLite storage, 5 hooks, scoring, retrieval, analytics
-├── skills/                       # source playbooks: 19 registered + 2 support skills
-├── .agents/skills/               # runtime copies (SKILL.md) for the same 21 skills
+├── skills/                       # source of truth: 19 registered + 2 support skills
+├── .agents/skills/               # generated SKILL.md mirrors; never edited directly
 ├── memory/                       # lessons, patterns, methodology, FP DB, 12 target checklists
 ├── writeups/                     # raw/, processed/, index.md, sources.json, metadata/
 ├── testing/                      # per-target evidence trees (created by preflight)
 ├── wordlist/                     # scoped payload lists (sqli, xss, ssrf, lfi, ...)
 ├── references/                   # config index, skill router, verification checklist
 ├── logs/                         # runtime logs; never secrets
-└── .github/workflows/ci.yml      # registry check, pytest, audit, pipeline idempotency
+└── .github/workflows/ci.yml      # drift check, pytest, audit, pipeline idempotency
 ```
 
 ---
@@ -409,7 +427,13 @@ python3 scripts/skill_registry.py generate my-new-skill
 
 This creates `skills/my-new-skill.md`, `.agents/skills/my-new-skill/SKILL.md`, appends the registry entry, and adds the manifest row. Then:
 
-1. Edit **both** copies — they are independent files, not links. Replace the scaffold checklist with a concrete, evidence-driven playbook.
+1. Edit only `skills/my-new-skill.md` — it is the source of truth. Replace the scaffold checklist with a concrete, evidence-driven playbook, then mirror it:
+
+   ```bash
+   python3 scripts/skill_registry.py sync
+   ```
+
+   The pre-commit hook and the OpenCode `file.edited` plugin also run this automatically. Never edit `.agents/skills/my-new-skill/SKILL.md` directly; `check` fails on any drift.
 2. Refine `aliases`, `triggers`, and `route` in `runtime/registry.json` so the resolver matches the surfaces you care about. If you need a new route, add it under `routes` and reference the skill id.
 3. Validate:
 

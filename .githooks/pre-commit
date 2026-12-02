@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Keep skills/<id>.md and .agents/skills/<id>/SKILL.md in lockstep.
+#
+# Enable once per clone with:
+#   git config core.hooksPath .githooks
+
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if [ ! -f scripts/skill_registry.py ]; then
+  exit 0
+fi
+
+python3 scripts/skill_registry.py sync
+
+# Stage the runtime skill copies (sync only rewrites drifted files).
+if [ -d .agents/skills ]; then
+  git add -A -- .agents/skills
+fi
+
+python3 scripts/skill_registry.py check

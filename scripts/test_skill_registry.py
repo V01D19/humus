@@ -15,6 +15,19 @@ import skill_registry as sr
 HUNTING = Path(__file__).resolve().parents[1]
 SCRIPT = HUNTING / "scripts" / "skill_registry.py"
 
+COPY_IGNORE = shutil.ignore_patterns(
+    ".git",
+    "node_modules",
+    "__pycache__",
+    "*.pyc",
+    ".pytest_cache",
+    "testing",
+    "logs",
+    "*.db",
+    "*.db-wal",
+    "*.db-shm",
+)
+
 
 def _run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -23,6 +36,12 @@ def _run(*args: str) -> subprocess.CompletedProcess:
         capture_output=True,
         text=True,
     )
+
+
+def _copy_repo(tmp_path: Path) -> Path:
+    target = tmp_path / "hunting"
+    shutil.copytree(HUNTING, target, ignore=COPY_IGNORE)
+    return target
 
 
 def test_check_passes_on_real_registry() -> None:
@@ -191,23 +210,7 @@ def test_ctf_skill_source_runtime_parity() -> None:
 
 
 def test_generate_then_check_passes(tmp_path: Path) -> None:
-    target = tmp_path / "hunting"
-    shutil.copytree(
-        HUNTING,
-        target,
-        ignore=shutil.ignore_patterns(
-            ".git",
-            "node_modules",
-            "__pycache__",
-            "*.pyc",
-            ".pytest_cache",
-            "testing",
-            "logs",
-            "*.db",
-            "*.db-wal",
-            "*.db-shm",
-        ),
-    )
+    target = _copy_repo(tmp_path)
     script = target / "scripts" / "skill_registry.py"
     generated = subprocess.run(
         [sys.executable, str(script), "--root", str(target), "generate", "regression-skill"],
@@ -225,3 +228,80 @@ def test_generate_then_check_passes(tmp_path: Path) -> None:
     assert "OK: registry contract valid" in checked.stdout
     manifest = (target / "runtime" / "opencode" / "manifest.md").read_text()
     assert "`regression-skill`" in manifest
+
+
+def test_sync_pairs_cover_registered_and_support_skills() -> None:
+    registry = sr.load_registry()
+    sources = {source.as_posix() for source, _ in sr.skill_sync_pairs(registry)}
+    assert len(sources) == 21
+    assert "skills/recon-methodology.md" in sources
+    assert "skills/master-bugbounty-rules.md" in sources
+    assert "skills/learning-engine-integration.md" in sources
+
+
+def test_sync_copies_only_drifted_files(tmp_path: Path) -> None:
+    target = _copy_repo(tmp_path)
+    source = target / "skills" / "sql-injection.md"
+    runtime = target / ".agents" / "skills" / "sql-injection" / "SKILL.md"
+    assert runtime.read_bytes() == source.read_bytes()
+
+    mtimes = {
+        path: path.stat().st_mtime_ns
+        for path in (target / ".agents" / "skills").glob("*/SKILL.md")
+    }
+
+    source.write_bytes(source.read_bytes() + b"\n\n<!-- sync-drift -->\n")
+    first = _run("--root", str(target), "sync")
+    assert first.returncode == 0, first.stderr
+    assert "synced .agents/skills/sql-injection/SKILL.md" in first.stdout
+    assert runtime.read_bytes() == source.read_bytes()
+
+    # Unchanged runtime copies are never rewritten.
+    for path, mtime in mtimes.items():
+        if path == runtime:
+            continue
+        assert path.stat().st_mtime_ns == mtime, path
+
+    # A second sync is a byte-exact no-op.
+    before = runtime.stat().st_mtime_ns
+    second = _run("--root", str(target), "sync")
+    assert second.returncode == 0, second.stderr
+    assert "already in sync" in second.stdout
+    assert runtime.stat().st_mtime_ns == before
+
+
+def test_sync_recreates_missing_runtime_copy(tmp_path: Path) -> None:
+    target = _copy_repo(tmp_path)
+    source = target / "skills" / "xxe.md"
+    runtime = target / ".agents" / "skills" / "xxe" / "SKILL.md"
+
+    shutil.rmtree(runtime.parent)
+    result = _run("--root", str(target), "sync")
+    assert result.returncode == 0, result.stderr
+    assert "synced .agents/skills/xxe/SKILL.md" in result.stdout
+    assert runtime.is_file()
+    assert runtime.read_bytes() == source.read_bytes()
+
+
+def test_check_fails_on_support_skill_drift_then_passes_after_sync(
+    tmp_path: Path,
+) -> None:
+    target = _copy_repo(tmp_path)
+    source = target / "skills" / "master-bugbounty-rules.md"
+    runtime = (
+        target / ".agents" / "skills" / "master-bugbounty-rules" / "SKILL.md"
+    )
+    source.write_bytes(source.read_bytes() + b"\n<!-- drift -->\n")
+
+    drifted = _run("--root", str(target), "check")
+    assert drifted.returncode == 1
+    assert "out of sync" in drifted.stderr
+    assert "master-bugbounty-rules" in drifted.stderr
+
+    synced = _run("--root", str(target), "sync")
+    assert synced.returncode == 0, synced.stderr
+    assert runtime.read_bytes() == source.read_bytes()
+
+    clean = _run("--root", str(target), "check")
+    assert clean.returncode == 0, clean.stderr
+    assert "OK: registry contract valid" in clean.stdout

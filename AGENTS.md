@@ -33,9 +33,11 @@
 | `runtime/opencode/manifest.md` | Hand-maintained compatibility inventory; never the source of truth |
 | `runtime/opencode/agents/*.md` | Agent role contracts |
 | `.opencode/agents/*.md` | Executable collection sub-agents (`mode: subagent`) |
-| `skills/<skill>.md` | Source skill playbooks |
-| `.agents/skills/<skill>/SKILL.md` | Active runtime skill copies |
-| `scripts/skill_registry.py` | Deterministic scenario → skill resolver |
+| `skills/<skill>.md` | Source-of-truth skill playbooks; the only editable copy |
+| `.agents/skills/<skill>/SKILL.md` | Generated runtime skill mirror; never edit directly |
+| `scripts/skill_registry.py` | Deterministic scenario → skill resolver, sync and drift check |
+| `.githooks/pre-commit` | Syncs skill mirrors, stages them, then runs `check` |
+| `.opencode/plugins/skills-sync.ts` | `file.edited` plugin that syncs after any `skills/` edit |
 | `scripts/runtime_preflight.py` | Boot gate and session bootstrap creator |
 | `learning_engine/engine.py` | Five public learning hooks |
 | `learning_engine/VALIDATION.md` | Hook input/output contract |
@@ -319,6 +321,8 @@ Then:
 - If a returned skill is not applicable, record the deferral and the reason in the tested-variant ledger. Never silently skip a relevant skill.
 - No payload before the gate passes.
 - If the resolver returns foundation only, record the missing coverage and proceed with the foundation plus the closest manual mapping; do not invent a skill.
+
+**Skill source of truth.** `skills/<id>.md` is canonical. `.agents/skills/<id>/SKILL.md` is a generated runtime mirror for both the 19 registered skills and the 2 support skills (`master-bugbounty-rules`, `learning-engine-integration`). Never edit a runtime copy directly. After editing a source, run `python3 scripts/skill_registry.py sync`; `check` fails on any source/runtime drift. The repo pre-commit hook and the OpenCode `file.edited` plugin run the same sync automatically.
 
 ### 4.2 Vulnerability-class memory
 

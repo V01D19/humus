@@ -18,6 +18,8 @@
 - [triage] A 500 response is not proof of injection. Reproduce with a control and show the interpreted query or a stable differential. (source: internal)
 - [xss] Check CSP on the exact route that renders the stored content. (source: https://example.org/writeups/support-preview-xss)
 - [xss] Prove stored XSS in the victim's actual view, not the submitter's. (source: https://example.org/writeups/support-preview-xss)
+- [idor] Sequential, unauthenticated file-download routes on a capture/dashboard feature are high-yield: harvested PCAPs can leak plaintext service credentials. (source: testing/10.129.153.8/_root/notes/writeup.md)
+- [privesc] A `cap_setuid` capability on a general-purpose interpreter (python/perl/node) is root-equivalent; check `getcap -r /usr/bin` before kernel exploits. (source: testing/10.129.153.8/_root/evidence/privesc.txt)
 
 ## Open Questions
 

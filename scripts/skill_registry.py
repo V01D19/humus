@@ -8,10 +8,16 @@ no third-party dependencies so it can run as the first gate in CI.
 Commands
 --------
     skill_registry.py check
+    skill_registry.py sync [--root DIR] [--json]
     skill_registry.py resolve "<scenario text>" [--json]
     skill_registry.py resolve --scenario "<scenario text>" [--mode MODE] [--paths-only]
     skill_registry.py generate <skill-id> [--root DIR]
     skill_registry.py manifest [--root DIR]
+
+The source of truth for every skill is ``skills/<id>.md``.  The runtime copy
+under ``.agents/skills/<id>/SKILL.md`` is generated from it; ``sync`` writes a
+runtime copy only when its bytes differ, and ``check`` fails when any pair
+drifts.
 
 Exit codes
 ----------
@@ -35,6 +41,8 @@ HUNTING_ROOT = SCRIPT_PATH.parents[1]
 REGISTRY_REL = Path("runtime/registry.json")
 MANIFEST_REL = Path("runtime/opencode/manifest.md")
 GENERATED_MANIFEST_MARKER = "# Runtime Manifest"
+SKILLS_REL = Path("skills")
+RUNTIME_SKILLS_REL = Path(".agents/skills")
 
 FOUNDATION_FALLBACK = "recon-methodology"
 
@@ -86,6 +94,103 @@ def alias_index(registry: dict[str, Any]) -> dict[str, str]:
 
 def _resolve_path(root: Path, rel: str) -> Path:
     return (root / rel).resolve()
+
+
+# ---------------------------------------------------------------------------
+# sync
+# ---------------------------------------------------------------------------
+def skill_sync_pairs(
+    registry: dict[str, Any], root: Path | None = None
+) -> list[tuple[Path, Path]]:
+    """Return the ordered ``(source, runtime)`` pairs to keep in sync.
+
+    Registry entries define their own paths.  Every other ``skills/*.md`` file
+    (the support skills that are not registered as routing skills) follows the
+    ``skills/<id>.md -> .agents/skills/<id>/SKILL.md`` convention.
+    """
+    root = (root or HUNTING_ROOT).resolve()
+    pairs: list[tuple[Path, Path]] = []
+    seen: set[Path] = set()
+
+    for skill in registry.get("skills", []):
+        source_rel = str(skill.get("path", "")).strip()
+        runtime_rel = str(skill.get("runtime_path", "")).strip()
+        if not source_rel or not runtime_rel:
+            continue
+        source = Path(source_rel)
+        if source in seen:
+            continue
+        seen.add(source)
+        pairs.append((source, Path(runtime_rel)))
+
+    skills_dir = root / SKILLS_REL
+    if skills_dir.is_dir():
+        for source in sorted(skills_dir.glob("*.md")):
+            source_rel = source.relative_to(root)
+            if source_rel in seen:
+                continue
+            seen.add(source_rel)
+            pairs.append(
+                (source_rel, RUNTIME_SKILLS_REL / source.stem / "SKILL.md")
+            )
+
+    return pairs
+
+
+def sync_skills(
+    root: Path | None = None, registry: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Copy every drifted ``skills/<id>.md`` to its runtime ``SKILL.md``.
+
+    The operation is strictly per-file: a runtime copy is written only when its
+    bytes differ from the source.  Unchanged files are never opened for writing,
+    which keeps mtimes stable and avoids noisy churn.
+    """
+    root = (root or HUNTING_ROOT).resolve()
+    registry = registry or load_registry(root)
+    synced: list[str] = []
+    pairs = skill_sync_pairs(registry, root)
+
+    for source_rel, runtime_rel in pairs:
+        source = root / source_rel
+        if not source.is_file():
+            continue
+        runtime = root / runtime_rel
+        source_bytes = source.read_bytes()
+        if runtime.is_file() and runtime.read_bytes() == source_bytes:
+            continue
+        runtime.parent.mkdir(parents=True, exist_ok=True)
+        runtime.write_bytes(source_bytes)
+        synced.append(runtime_rel.as_posix())
+
+    return {"ok": True, "synced": synced, "pairs": len(pairs)}
+
+
+def skill_sync_errors(
+    registry: dict[str, Any], root: Path | None = None
+) -> list[str]:
+    """Return drift errors between skill sources and runtime copies."""
+    root = (root or HUNTING_ROOT).resolve()
+    errors: list[str] = []
+
+    for source_rel, runtime_rel in skill_sync_pairs(registry, root):
+        source = root / source_rel
+        if not source.is_file():
+            # Missing registry sources are reported by validate_registry.
+            continue
+        runtime = root / runtime_rel
+        if not runtime.is_file():
+            errors.append(
+                f"skill {source.stem}: runtime copy missing: {runtime_rel.as_posix()}"
+            )
+            continue
+        if runtime.read_bytes() != source.read_bytes():
+            errors.append(
+                f"skill {source.stem}: runtime copy out of sync with "
+                f"{source_rel.as_posix()}"
+            )
+
+    return errors
 
 
 # ---------------------------------------------------------------------------
@@ -177,6 +282,8 @@ def validate_registry(registry: dict[str, Any], root: Path | None = None) -> lis
         for command in registry.get("commands", []):
             if f"`{command.get('name')}`" not in text:
                 errors.append(f"manifest is missing command {command.get('name')!r}")
+
+    errors.extend(skill_sync_errors(registry, root))
 
     return errors
 
@@ -636,6 +743,27 @@ def _cmd_manifest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sync(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve() if args.root else HUNTING_ROOT
+    try:
+        result = sync_skills(root=root)
+    except Exception as exc:  # noqa: BLE001 - surface a clean CLI error
+        print(f"FAIL: cannot sync skills: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps(result, indent=2))
+        return 0
+
+    for path in result["synced"]:
+        print(f"synced {path}")
+    if result["synced"]:
+        print(f"OK: {len(result['synced'])} skill file(s) synced")
+    else:
+        print(f"OK: all {result['pairs']} skill file(s) already in sync")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="skill_registry.py",
@@ -650,6 +778,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = sub.add_parser("check", help="validate the registry contract")
     check.set_defaults(func=_cmd_check)
+
+    sync = sub.add_parser(
+        "sync", help="sync skills/ sources to .agents/skills/ runtime copies"
+    )
+    sync.add_argument("--json", action="store_true")
+    sync.set_defaults(func=_cmd_sync)
 
     resolve = sub.add_parser("resolve", help="resolve a scenario to ordered skills")
     resolve.add_argument(
