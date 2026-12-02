@@ -38,9 +38,9 @@
       "path": "skills/web-app-mapping.md",
       "runtime_path": ".agents/skills/web-app-mapping/SKILL.md",
       "aliases": ["mapping", "crawl", "content-discovery", "surface"],
-      "triggers": ["crawl", "mapping", "content discovery", "endpoint", "parameter", "route"],
+      "triggers": ["crawl", "mapping", "content discovery", "endpoint", "parameter", "route", "attack surface", "application recon", "JS inventory", "surface mapping"],
       "route": "recon",
-      "summary": "Map routes, parameters, roles and state transitions before testing."
+      "summary": "Map routes, parameters, roles and state transitions from what the app already exposes: portrait, business plane, JS/API inventory, response classification, object graph and same-skin collapse — before any testing."
     },
     {
       "id": "403-bypass",
@@ -418,6 +418,10 @@
     "subdomain enumeration": ["subdomain-enumeration"],
     "url discovery": ["recon-methodology"],
     "js analysis": ["recon-methodology"],
+    "attack surface": ["web-app-mapping"],
+    "application recon": ["web-app-mapping"],
+    "js inventory": ["web-app-mapping"],
+    "surface mapping": ["web-app-mapping"],
     "google dork": ["dorking-osint"],
     "dorking": ["dorking-osint"],
     "403 bypass": ["403-bypass"],

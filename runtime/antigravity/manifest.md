@@ -12,7 +12,7 @@ Foundation: `recon-methodology`
 | `recon-methodology` | `foundation` | `skills/recon-methodology.md` | Scope validation, target modeling, passive and active surface discovery, baseline capture and evidence discipline. |
 | `subdomain-enumeration` | `recon` | `skills/subdomain-enumeration.md` | Passive and active subdomain discovery with scope-safe validation. |
 | `dorking-osint` | `recon` | `skills/dorking-osint.md` | Search-engine and public-source discovery without touching the target. |
-| `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | Map routes, parameters, roles and state transitions before testing. |
+| `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | Map routes, parameters, roles and state transitions from what the app already exposes: portrait, business plane, JS/API inventory, response classification, object graph and same-skin collapse — before any testing. |
 | `403-bypass` | `recon` | `skills/403-bypass.md` | Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded. |
 | `auth-bypass` | `auth` | `skills/auth-bypass.md` | Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, account enumeration, brute-force resistance bypass, token prediction and session bypass. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
