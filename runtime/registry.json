@@ -53,6 +53,16 @@
       "summary": "Login, session, token, MFA and account-recovery weaknesses."
     },
     {
+      "id": "2fa-bypass",
+      "name": "2FA and MFA Bypass",
+      "path": "skills/2fa-bypass.md",
+      "runtime_path": ".agents/skills/2fa-bypass/SKILL.md",
+      "aliases": ["2fa", "mfa", "two-factor", "otp", "totp"],
+      "triggers": ["2fa", "mfa", "two factor", "two-factor", "otp", "totp", "verification code", "second factor", "mfa bypass", "2fa bypass"],
+      "route": "auth",
+      "summary": "Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures."
+    },
+    {
       "id": "idor-access-control",
       "name": "IDOR and Access Control",
       "path": "skills/idor-access-control.md",
@@ -246,7 +256,7 @@
     },
     "auth": {
       "description": "Authentication and session testing.",
-      "skills": ["auth-session-testing", "idor-access-control", "false-positive-analysis"]
+      "skills": ["auth-session-testing", "2fa-bypass", "idor-access-control", "false-positive-analysis"]
     },
     "api": {
       "description": "API and GraphQL testing.",

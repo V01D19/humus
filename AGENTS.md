@@ -321,7 +321,7 @@ Then:
 - No payload before the gate passes.
 - If the resolver returns foundation only, record the missing coverage and proceed with the foundation plus the closest manual mapping; do not invent a skill.
 
-**Skill source of truth.** `skills/<id>.md` is canonical. `.agents/skills/<id>/SKILL.md` is a generated runtime mirror for both the 19 registered skills and the 2 support skills (`master-bugbounty-rules`, `learning-engine-integration`). Never edit a runtime copy directly. After editing a source, run `python3 scripts/skill_registry.py sync`; `check` fails on any source/runtime drift. The repo pre-commit hook and the OpenCode `file.edited` plugin run the same sync automatically.
+**Skill source of truth.** `skills/<id>.md` is canonical. `.agents/skills/<id>/SKILL.md` is a generated runtime mirror for both the 20 registered skills and the 2 support skills (`master-bugbounty-rules`, `learning-engine-integration`). Never edit a runtime copy directly. After editing a source, run `python3 scripts/skill_registry.py sync`; `check` fails on any source/runtime drift. The repo pre-commit hook and the OpenCode `file.edited` plugin run the same sync automatically.
 
 ### 4.2 Vulnerability-class memory
 

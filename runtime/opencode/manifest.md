@@ -399,7 +399,7 @@ This is a compressed compatibility trigger map. The canonical source is
 | **Recon/Discovery** | `recon-methodology`, `subdomain-enumeration`, `dorking-osint`, `web-app-mapping` | Foundation plus passive and active surface discovery. |
 | **APIs** | `api-testing` | REST, GraphQL, schema, and authorization review. |
 | **Parameters** | **None registered** | Record a coverage gap. Use `web-app-mapping` for parameter discovery only; do not invent a parameter skill. |
-| **Auth** | `auth-session-testing` | Login, session, JWT, OAuth, SSO, MFA, and recovery. |
+| **Auth** | `auth-session-testing`, `2fa-bypass` | Login, session, JWT, OAuth, SSO, MFA, recovery, and 2FA/MFA bypass. |
 | **Authz** | `idor-access-control` | IDOR, BOLA, object and tenant boundaries. |
 | **Client** | `client-side-testing`, `cross-site-scripting` | CSRF, CORS, postMessage, clickjacking, and XSS. |
 | **Blind/OOB** | **No dedicated skill registered** | Use `ssrf`, `xxe`, or `cross-site-scripting` where the class is OOB-capable; record the coverage gap. |
@@ -422,7 +422,8 @@ This is a compressed compatibility trigger map. The canonical source is
 | `dorking-osint` | `recon` | `skills/dorking-osint.md` | `.agents/skills/dorking-osint/SKILL.md` | Search-engine and public-source discovery without touching the target. |
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | `.agents/skills/web-app-mapping/SKILL.md` | Map routes, parameters, roles and state transitions before testing. |
 | `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | `.agents/skills/auth-session-testing/SKILL.md` | Login, session, token, MFA and account-recovery weaknesses. |
-| `idor-access-control` | `idor` | `skills/idor-access-control.md` | `.agents/skills/idor-access-control/SKILL.md` | Horizontal and vertical authorization failures across objects and roles. |
+| `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | `.agents/skills/2fa-bypass/SKILL.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
+| `idor-access-control` | `idor` | `skills/idor-access-control.md` | `.agents/skills/idor-access-control/SKILL.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
 | `sql-injection` | `sqli` | `skills/sql-injection.md` | `.agents/skills/sql-injection/SKILL.md` | Error, boolean, time and out-of-band SQL injection validation. |
 | `cross-site-scripting` | `xss` | `skills/cross-site-scripting.md` | `.agents/skills/cross-site-scripting/SKILL.md` | Reflected, stored and DOM XSS with execution-context proof. |
 | `ssrf` | `ssrf` | `skills/ssrf.md` | `.agents/skills/ssrf/SKILL.md` | Internal reachability, redirect bypass and cloud metadata impact. |

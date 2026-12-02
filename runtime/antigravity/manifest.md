@@ -14,7 +14,8 @@ Foundation: `recon-methodology`
 | `dorking-osint` | `recon` | `skills/dorking-osint.md` | Search-engine and public-source discovery without touching the target. |
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | Map routes, parameters, roles and state transitions before testing. |
 | `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | Login, session, token, MFA and account-recovery weaknesses. |
-| `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal and vertical authorization failures across objects and roles. |
+| `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
+| `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
 | `sql-injection` | `sqli` | `skills/sql-injection.md` | Error, boolean, time and out-of-band SQL injection validation. |
 | `cross-site-scripting` | `xss` | `skills/cross-site-scripting.md` | Reflected, stored and DOM XSS with execution-context proof. |
 | `ssrf` | `ssrf` | `skills/ssrf.md` | Internal reachability, redirect bypass and cloud metadata impact. |
@@ -59,7 +60,7 @@ Foundation: `recon-methodology`
 ## Routes
 
 - `api`: `api-testing`, `auth-session-testing`, `idor-access-control`
-- `auth`: `auth-session-testing`, `idor-access-control`, `false-positive-analysis`
+- `auth`: `auth-session-testing`, `2fa-bypass`, `idor-access-control`, `false-positive-analysis`
 - `client`: `client-side-testing`, `cross-site-scripting`
 - `cloud`: `cloud-storage-exposure`, `recon-methodology`
 - `ctf`: `ctf-methodology`, `privilege-escalation`

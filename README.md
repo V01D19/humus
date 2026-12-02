@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Runtime](https://img.shields.io/badge/runtime-OpenCode-111111)](https://opencode.ai)
 [![Tests](https://img.shields.io/badge/tests-83%20passing-2ea043)](scripts/)
-[![Skills](https://img.shields.io/badge/skills-21-6f42c1)](skills/)
+[![Skills](https://img.shields.io/badge/skills-22-6f42c1)](skills/)
 [![Sub-Agents](https://img.shields.io/badge/sub--agents-6-0a7ea4)](.opencode/agents)
 [![Offline-First](https://img.shields.io/badge/offline--first-yes-8250df)](scripts/update.sh)
 
@@ -141,7 +141,7 @@ flowchart TB
 
     subgraph CONTRACT["2 - Contract (machine-enforced)"]
         direction LR
-        B1["runtime/registry.json<br/>19 skills - 12 agents - 9 commands"]
+        B1["runtime/registry.json<br/>20 skills - 12 agents - 9 commands"]
         B2["runtime_preflight.py<br/>scope gate + 11-folder workspace"]
         B3["skill_registry.py<br/>skill router + mirror sync"]
     end
@@ -231,7 +231,7 @@ python3 scripts/skill_registry.py resolve "blind sql injection in login" --paths
 # ...
 ```
 
-All 21 playbooks (19 registered + 2 support skills) exist in two places — `skills/<id>.md` (source of truth) and `.agents/skills/<id>/SKILL.md` (runtime copy). `check` fails if either path is missing, any source/runtime pair drifts, an alias points at an unknown skill, or a route references an unregistered id.
+All 22 playbooks (20 registered + 2 support skills) exist in two places — `skills/<id>.md` (source of truth) and `.agents/skills/<id>/SKILL.md` (runtime copy). `check` fails if either path is missing, any source/runtime pair drifts, an alias points at an unknown skill, or a route references an unregistered id.
 
 ```bash
 # Edit skills/<id>.md, then mirror only the changed files:
@@ -377,7 +377,7 @@ python3 -m pytest scripts -q
 python3 learning_engine/scripts/audit_learning_engine.py --seed
 ```
 
-Expected results: `sync` reports all 21 skill files in sync, the registry check prints `OK: registry contract valid (19 skills, 12 agents, 9 commands)`, the suite reports `83 passed`, and the audit exits 0 with SQLite integrity `ok`.
+Expected results: `sync` reports all 22 skill files in sync, the registry check prints `OK: registry contract valid (20 skills, 12 agents, 9 commands)`, the suite reports `83 passed`, and the audit exits 0 with SQLite integrity `ok`.
 
 ### Start a scoped session
 
@@ -470,7 +470,7 @@ python3 -m pytest scripts -q
 ├── prioritization.md             # P1-P4 impact framework and signal engine
 ├── agent-briefing.md             # regenerated session-start knowledge state
 ├── runtime/
-│   ├── registry.json             # canonical contract: 19 skills, 12 agents, 9 commands
+│   ├── registry.json             # canonical contract: 20 skills, 12 agents, 9 commands
 │   ├── opencode/                 # loader, orchestration, manifest, 6 role contracts
 │   └── antigravity/              # thin alternate loader and manifest
 ├── .opencode/
@@ -486,7 +486,7 @@ python3 -m pytest scripts -q
 │   ├── fetch.py process.py index.py learn.py
 │   └── test_*.py                 # 83 tests across registry, gates, engine, pipeline
 ├── learning_engine/              # SQLite storage, 5 hooks, scoring, retrieval, analytics
-├── skills/                       # source of truth: 19 registered + 2 support skills
+├── skills/                       # source of truth: 20 registered + 2 support skills
 ├── .agents/skills/               # generated SKILL.md mirrors; never edited directly
 ├── memory/                       # lessons, patterns, methodology, FP DB, 12 target checklists
 ├── writeups/                     # raw/, processed/, index.md, sources.json, metadata/
