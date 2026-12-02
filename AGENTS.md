@@ -214,6 +214,14 @@ Startup is complete when preflight, recall, and the bootstrap note are recorded.
 
 Load specialist skills on demand when a surface triggers them. **Never bulk-load skills at boot.** Never load a skill whose path is missing; fail closed and record the gap.
 
+### 2.6 Lab-runtime directives (SHOULD)
+
+These are advisory session-start behaviors. Apply them when the surface and runtime make them relevant, and record a deferral reason in `notes/` when you skip one.
+
+1. **Spawn the collection sub-agents at session start.** Once preflight and recall pass, spawn the five registered collection sub-agents — `recon-agent`, `osint-agent`, `understand-agent`, `js-agent`, `fuzzing-agent` — via the task/sub-agent tool, fire-and-forget. Cap concurrency at **3**: start `recon-agent`, `osint-agent`, and `understand-agent` first, then `js-agent` and `fuzzing-agent` as slots free. `understand-agent` is auth-first and returns the live session; `fuzzing-agent` is WAF-gated on `recon-agent` output. Sub-agents collect only — all exploitation and validation stays with the orchestrator (§9.1).
+2. **Use the available MCP servers when the task fits.** Drive every browser, DOM, DevTools, or live-page interaction through the `chrome-devtools` MCP server, and use the `htb-methodology` MCP server for HTB/CTF targets. Skip a server when the surface does not need it, and record the deferral.
+3. **Show the loaded skills.** Print the foundation skills at boot, and after every `scripts/skill_registry.py resolve` run print the resolved skill list — each skill's id and path, marking loaded vs deferred. Keep the registry persistent (§4.3); never silently drop a returned skill.
+
 ---
 
 ## 3. Scope Lock
