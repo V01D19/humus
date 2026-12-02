@@ -18,13 +18,18 @@ Foundation: `recon-methodology`
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
 | `sql-injection` | `sqli` | `skills/sql-injection.md` | Error, boolean, time, UNION, stacked, second-order and OOB SQL injection across MySQL, MSSQL, Oracle, PostgreSQL, SQLite, DB2, BigQuery and Cassandra. |
-| `cross-site-scripting` | `xss` | `skills/cross-site-scripting.md` | Reflected, stored and DOM XSS with execution-context proof. |
+| `reflected-xss` | `xss` | `skills/reflected-xss.md` | Reflected cross-site scripting with output-context selection, filter/WAF bypass ladder, multi-reflection, parameter-name reflection, CSP applicability and browser execution proof. |
+| `stored-xss` | `xss` | `skills/stored-xss.md` | Stored/persistent XSS with storage→render mapping, victim-view execution proof, second-order paths, blind XSS callbacks, self-XSS escalation and CSP-on-render check. |
+| `dom-xss` | `xss` | `skills/dom-xss.md` | DOM-based cross-site scripting with source→sink tracing, sink-specific payloads, postMessage origin bypass, DOM clobbering, window.name abuse, jQuery selector injection and browser execution proof. |
+| `blind-xss` | `xss` | `skills/blind-xss.md` | Blind cross-site scripting in admin/reviewer backends with controlled OOB callback proof, source-IP/UA/timestamp correlation and privileged-context confirmation. |
 | `ssrf` | `ssrf` | `skills/ssrf.md` | Internal reachability, URL-parser bypass, cloud metadata, gopher/TCP injection, DNS rebinding, blind SSRF and PDF/headless-browser SSRF chains. |
 | `xxe` | `xxe` | `skills/xxe.md` | XML parser entity resolution, file read, OOB exfiltration, SSRF chains, SVG/OOXML/SOAP/SAML contexts and error-based blind XXE. |
 | `file-upload` | `upload` | `skills/file-upload.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
 | `api-testing` | `api` | `skills/api-testing.md` | API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection. |
-| `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | Bucket discovery, permission review and non-destructive exposure proof. |
-| `client-side-testing` | `client` | `skills/client-side-testing.md` | CSRF, CORS, postMessage, clickjacking and browser policy issues. |
+| `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | Bucket/container discovery, permission review, non-destructive exposure proof and provider-specific control mapping (S3, GCS, Azure Blob) with ownership verification. |
+| `csrf` | `client` | `skills/csrf.md` | Cross-site request forgery on state-changing actions: token bypass taxonomy, SameSite edge cases, JSON/multipart CSRF, method override, OAuth state, CORS chains and clickjacking. |
+| `cors` | `client` | `skills/cors.md` | Cross-origin resource sharing misconfiguration: reflected origins, null origin, credentialed reads, lookalike/regex bypasses, Vary: Origin cache poisoning, internal-network CORS, subdomain XSS chains and JSONP comparison. |
+| `clickjacking` | `client` | `skills/clickjacking.md` | Framing of sensitive actions without adequate frame protection: XFO/CSP detection, sandbox and frame-busting bypass, multi-step and drag-and-drop UI redress, high-impact targets. |
 | `business-logic` | `logic` | `skills/business-logic.md` | Workflow abuse, state-machine gaps, price/value manipulation, race windows, coupon/referral abuse, subscription-tier confusion, account/privilege logic and file/upload logic flaws. |
 | `reporting-triage` | `report` | `skills/reporting-triage.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
 | `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | Structured disproof of weak findings before they reach a report. |
@@ -33,9 +38,10 @@ Foundation: `recon-methodology`
 
 ## Aliases
 
-- `cors` -> `client-side-testing`
-- `cross site scripting` -> `cross-site-scripting`
-- `csrf` -> `client-side-testing`
+- `clickjacking` -> `clickjacking`
+- `cors` -> `cors`
+- `cross site scripting` -> `reflected-xss`
+- `csrf` -> `csrf`
 - `ctf` -> `ctf-methodology`
 - `dorking-and-osint-discovery` -> `dorking-osint`
 - `evidence-validation-and-severity-calibration` -> `reporting-triage`
@@ -55,14 +61,14 @@ Foundation: `recon-methodology`
 - `sqli` -> `sql-injection`
 - `ssrf` -> `ssrf`
 - `triage` -> `reporting-triage`
-- `xss` -> `cross-site-scripting`
+- `xss` -> `reflected-xss`
 - `xxe` -> `xxe`
 
 ## Routes
 
 - `api`: `api-testing`, `auth-bypass`, `idor-access-control`
 - `auth`: `auth-bypass`, `2fa-bypass`, `idor-access-control`, `false-positive-analysis`
-- `client`: `client-side-testing`, `cross-site-scripting`
+- `client`: `csrf`, `cors`, `clickjacking`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`
 - `cloud`: `cloud-storage-exposure`, `recon-methodology`
 - `ctf`: `ctf-methodology`, `privilege-escalation`
 - `idor`: `idor-access-control`, `api-testing`, `false-positive-analysis`
@@ -74,7 +80,7 @@ Foundation: `recon-methodology`
 - `ssrf`: `ssrf`, `api-testing`, `false-positive-analysis`
 - `triage`: `reporting-triage`, `false-positive-analysis`
 - `upload`: `file-upload`, `web-app-mapping`, `false-positive-analysis`
-- `xss`: `cross-site-scripting`, `client-side-testing`, `false-positive-analysis`
+- `xss`: `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`, `false-positive-analysis`
 - `xxe`: `xxe`, `api-testing`, `false-positive-analysis`
 
 ## Agents

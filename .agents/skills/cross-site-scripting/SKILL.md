@@ -1,1 +1,0 @@
-../../../skills/cross-site-scripting.md

@@ -75,12 +75,12 @@ python3 scripts/skill_registry.py resolve \
 | Login form | Username/password or email/password POST; session cookie or token issued | `auth-bypass`, `idor-access-control`, `false-positive-analysis` | No login surface; static public content only | Username enumeration, response differential, session fixation, cookie flags, rate-limit gaps, default-credential checks only when authorized. |
 | Magic link / passwordless | Email-delivered login link or token; no password step | `auth-bypass`, `false-positive-analysis` | No email-delivered token or passwordless flow | Token reuse, token binding to user, expiry, cross-account replay, email-change race. |
 | Registration | Self-service account creation; invite or open signup | `auth-bypass`, `idor-access-control` | No self-service account creation | Duplicate-email behavior, role/tenant mass assignment, invite reuse, verification bypass. |
-| OAuth / OIDC | Third-party identity provider; `redirect_uri`, `state`, `code`, `id_token` | `auth-bypass`, `client-side-testing`, `api-testing` | No third-party identity provider or OAuth callback | Redirect allow-list bypass, missing/weak `state`, code reuse, token audience confusion, account-linking takeover. |
+| OAuth / OIDC | Third-party identity provider; `redirect_uri`, `state`, `code`, `id_token` | `auth-bypass`, `csrf`, `api-testing` | No third-party identity provider or OAuth callback | Redirect allow-list bypass, missing/weak `state`, code reuse, token audience confusion, account-linking takeover. |
 | SAML | SAML assertion, metadata, ACS endpoint, XML signature | `auth-bypass`, `xxe`, `api-testing` | No SAML/XML assertion flow | XML signature wrapping, comment truncation, audience/recipient mismatch, XXE in metadata, assertion replay. |
 | 2FA / TOTP | Second-factor prompt; TOTP or authenticator code | `auth-bypass`, `business-logic`, `false-positive-analysis` | No second factor; single-factor only | Response manipulation, code reuse, race windows, backup-path bypass, trusted-device abuse. |
 | SMS / email OTP | One-time code delivered by SMS or email | `auth-bypass`, `business-logic` | No OTP delivery channel | Code reuse, expiry, cross-account binding, rate-limit gaps, race on verification, delivery-channel swap. |
 | Backup codes | Static recovery codes for MFA | `auth-bypass`, `business-logic` | No recovery-code feature | Code reuse, weak generation, lack of invalidation after use, enumeration. |
-| WebAuthn / FIDO2 | Browser credential API; authenticator registration/assertion | `auth-bypass`, `client-side-testing` | No browser credential/authenticator flow | Origin/RP-ID checks, challenge reuse, user-verification downgrade, credential confusion. Coverage gap: no dedicated WebAuthn skill is registered. |
+| WebAuthn / FIDO2 | Browser credential API; authenticator registration/assertion | `auth-bypass`, `cors` | No browser credential/authenticator flow | Origin/RP-ID checks, challenge reuse, user-verification downgrade, credential confusion. Coverage gap: no dedicated WebAuthn skill is registered. |
 | Reset link | Password-reset link with token in URL or body | `auth-bypass`, `idor-access-control`, `false-positive-analysis` | No password-reset or recovery link | Token reuse, token not bound to user, host-header poisoning, expiry, cross-account replay, referrer leakage. |
 | Reset code | Numeric or alphanumeric reset code | `auth-bypass`, `business-logic` | No numeric/alphanumeric reset code | Brute-force resistance, rate limits, code binding, reuse, race on verification. |
 | Security questions | Knowledge-based recovery challenge | `auth-bypass`, `false-positive-analysis` | No knowledge-based recovery | Guessable answers, answer reuse, enumeration, weak reset path after failure. |
@@ -98,7 +98,7 @@ python3 scripts/skill_registry.py resolve \
 | Filter / query params | Search, sort, filter, pagination, export, or report parameters | `idor-access-control`, `api-testing`, `web-app-mapping` | No filters, search, sort, or pagination | Filter bypass, hidden fields, pagination leakage, export scope creep, parameter pollution. |
 | RBAC roles | Role names, role IDs, permissions, or scope claims | `idor-access-control`, `auth-bypass`, `business-logic` | No role model; single privilege level | Vertical escalation, role injection, missing server-side checks, role change without re-auth. |
 | Admin / support actions | Admin panel, support console, moderation, impersonation | `idor-access-control`, `auth-bypass`, `business-logic` | No admin/support surface in scope | Hidden admin routes, support impersonation, privileged action replay, cross-tenant support access. |
-| Feature gates | Plan, entitlement, beta, or feature-flag checks | `idor-access-control`, `client-side-testing`, `api-testing` | No feature flags or plan gates | Client-only gate, header/parameter override, direct API call, downgrade/upgrade abuse. |
+| Feature gates | Plan, entitlement, beta, or feature-flag checks | `idor-access-control`, `api-testing` | No feature flags or plan gates | Client-only gate, header/parameter override, direct API call, downgrade/upgrade abuse. |
 
 ---
 
@@ -122,10 +122,10 @@ python3 scripts/skill_registry.py resolve \
 | --- | --- | --- | --- | --- |
 | JS bundles | Application JavaScript, inline scripts, chunks, service workers | `web-app-mapping`, `auth-bypass`, `api-testing` | No JavaScript or only static HTML | Hidden endpoints, feature flags, role strings, API keys, DOM sinks, source-map paths. Coverage gap: no dedicated JS-analysis skill is registered; use the `js-agent` plus `web-app-mapping` and `api-testing`. |
 | Source maps | `.map` files or source-map references in bundles | `web-app-mapping`, `api-testing` | No bundles or source-map references | Original routes, hidden modules, internal hostnames, comments, auth logic. |
-| Client routes | SPA router paths, hash routes, lazy-loaded modules | `web-app-mapping`, `client-side-testing` | Server-rendered app with no client router | Route guards that are client-only, hidden admin routes, unlinked views. |
-| Forms / reflected content | User input reflected in HTML, attributes, JS, or errors | `cross-site-scripting`, `client-side-testing`, `false-positive-analysis` | No user-controlled output or form reflection | Context-specific XSS, stored XSS, CSP behavior, encoding bypass, execution proof. |
-| Markdown / rich text | Markdown, HTML preview, WYSIWYG, support-ticket rendering | `cross-site-scripting`, `client-side-testing` | No rich-text or markdown rendering | HTML injection, sanitizer bypass, stored XSS in reviewer/admin view, CSP on the exact route. |
-| postMessage | `window.postMessage`, cross-window or iframe messaging | `client-side-testing`, `cross-site-scripting` | No cross-window messaging | Missing origin check, wildcard target origin, dangerous sink, message replay. |
+| Client routes | SPA router paths, hash routes, lazy-loaded modules | `web-app-mapping` | Server-rendered app with no client router | Route guards that are client-only, hidden admin routes, unlinked views. |
+| Forms / reflected content | User input reflected in HTML, attributes, JS, or errors | `reflected-xss`, `stored-xss`, `false-positive-analysis` | No user-controlled output or form reflection | Context-specific XSS, stored XSS, CSP behavior, encoding bypass, execution proof. |
+| Markdown / rich text | Markdown, HTML preview, WYSIWYG, support-ticket rendering | `stored-xss` | No rich-text or markdown rendering | HTML injection, sanitizer bypass, stored XSS in reviewer/admin view, CSP on the exact route. |
+| postMessage | `window.postMessage`, cross-window or iframe messaging | `dom-xss` | No cross-window messaging | Missing origin check, wildcard target origin, dangerous sink, message replay. |
 
 ---
 
@@ -134,8 +134,8 @@ python3 scripts/skill_registry.py resolve \
 | Attack Surface | Trigger Surface | Skills to Load | When NOT to Load | Key Patterns |
 | --- | --- | --- | --- | --- |
 | SQL | Database-backed query, ORM raw fragment, search, filter | `sql-injection`, `web-app-mapping`, `false-positive-analysis` | No database-backed input; static content | Error, boolean, time, UNION, stacked; query/path/header/cookie/JSON/XML contexts; stable baseline. |
-| XSS sinks | HTML, attribute, URL, JS string, CSS, JSONP, DOM sink | `cross-site-scripting`, `client-side-testing`, `false-positive-analysis` | No HTML/JS/DOM sink | Reflected, stored, DOM; context-appropriate canary; victim-view proof; CSP check on the rendering route. |
-| SSTI | Server-side template rendering of user input | `web-app-mapping`, `cross-site-scripting`, `false-positive-analysis` | No server-side template rendering | Engine-specific arithmetic, `config`, `self`, `cycler`, `lipsum`; rendered-output proof. Coverage gap: no dedicated SSTI skill is registered. |
+| XSS sinks | HTML, attribute, URL, JS string, CSS, JSONP, DOM sink | `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`, `false-positive-analysis` | No HTML/JS/DOM sink | Reflected, stored, DOM; context-appropriate canary; victim-view proof; CSP check on the rendering route. |
+| SSTI | Server-side template rendering of user input | `web-app-mapping`, `reflected-xss`, `false-positive-analysis` | No server-side template rendering | Engine-specific arithmetic, `config`, `self`, `cycler`, `lipsum`; rendered-output proof. Coverage gap: no dedicated SSTI skill is registered. |
 | SSRF / URL fetchers | Server fetches a user-supplied URL, image, import, preview, webhook | `ssrf`, `api-testing`, `false-positive-analysis` | No server-side URL fetch | Scheme/IP/redirect/DNS-rebinding bypasses; collaborator callback; metadata reachability; stop before secrets. |
 | XXE / XML | XML, SVG, DOCX/XLSX, PDF, SAML, SOAP parser | `xxe`, `api-testing`, `false-positive-analysis` | No XML parser | Internal entity expansion, local file read, parameter entities, OOB callback, SVG/Office vectors. |
 | File uploads | Multipart upload, avatar, document, import, attachment | `file-upload`, `web-app-mapping`, `false-positive-analysis` | No upload/import feature | Extension/MIME mismatch, polyglot, storage path, inline serving, zip-slip, image-processing SSRF. |
@@ -148,9 +148,9 @@ python3 scripts/skill_registry.py resolve \
 
 | Attack Surface | Trigger Surface | Skills to Load | When NOT to Load | Key Patterns |
 | --- | --- | --- | --- | --- |
-| CORS | `Origin` reflection, credentialed cross-origin API | `client-side-testing`, `api-testing`, `false-positive-analysis` | No cross-origin API or browser credential flow | Reflected origin, wildcard with credentials, null origin, preflight gaps, sensitive cross-origin read. |
-| Cache | CDN or reverse-proxy cache; `Cache-Control`, `Vary`, cache keys | `client-side-testing`, `web-app-mapping` | No shared cache/CDN layer | Cache poisoning, cache deception, unkeyed headers, variant confusion. Coverage gap: no dedicated cache skill is registered. |
-| Host headers | `Host`, `X-Forwarded-Host`, `X-Original-URL`, absolute URLs | `client-side-testing`, `web-app-mapping` | No reverse proxy or host-based routing | Host-header poisoning in reset links, routing bypass, absolute-URL confusion. Coverage gap: no dedicated host-header skill is registered. |
+| CORS | `Origin` reflection, credentialed cross-origin API | `cors`, `api-testing`, `false-positive-analysis` | No cross-origin API or browser credential flow | Reflected origin, wildcard with credentials, null origin, preflight gaps, sensitive cross-origin read. |
+| Cache | CDN or reverse-proxy cache; `Cache-Control`, `Vary`, cache keys | `web-app-mapping` | No shared cache/CDN layer | Cache poisoning, cache deception, unkeyed headers, variant confusion. Coverage gap: no dedicated cache skill is registered. |
+| Host headers | `Host`, `X-Forwarded-Host`, `X-Original-URL`, absolute URLs | `web-app-mapping` | No reverse proxy or host-based routing | Host-header poisoning in reset links, routing bypass, absolute-URL confusion. Coverage gap: no dedicated host-header skill is registered. |
 | CDN | Edge layer, origin shielding, CDN-hosted assets | `recon-methodology`, `subdomain-enumeration`, `cloud-storage-exposure` | No CDN or edge layer | Origin discovery, cache behavior, CDN misconfiguration, shared-infrastructure scope traps. |
 | Subdomains | DNS names, certificate transparency, wildcard scope | `subdomain-enumeration`, `recon-methodology`, `dorking-osint` | Single host; no subdomain scope | Passive-first discovery, CNAME takeover, scope-safe resolution, wildcard boundaries. |
 | VPN / Vcenter / SharePoint appliances | Enterprise appliance login or management surface | `recon-methodology`, `api-testing`, `xxe` | No appliance or enterprise infrastructure in scope | Version fingerprint, default paths, known appliance auth flaws, XML/SOAP parsing. Coverage gap: no dedicated appliance skill is registered. |
@@ -162,7 +162,7 @@ python3 scripts/skill_registry.py resolve \
 
 | Attack Surface | Trigger Surface | Skills to Load | When NOT to Load | Key Patterns |
 | --- | --- | --- | --- | --- |
-| WebSockets | Persistent bidirectional channel; `ws://` or `wss://` | `api-testing`, `business-logic`, `client-side-testing` | No persistent bidirectional channel | Authz on messages, origin checks, cross-tenant channels, message replay, state desync. Coverage gap: no dedicated WebSocket skill is registered. |
+| WebSockets | Persistent bidirectional channel; `ws://` or `wss://` | `api-testing`, `business-logic` | No persistent bidirectional channel | Authz on messages, origin checks, cross-tenant channels, message replay, state desync. Coverage gap: no dedicated WebSocket skill is registered. |
 | Race conditions | Concurrent state change, limited action, coupon, credit | `business-logic`, `api-testing`, `false-positive-analysis` | No concurrent state change or limited action | Parallel requests, invariant measurement, small controlled burst, replay, idempotency gaps. |
 | One-time actions | Invite, approval, reset, delete, or single-use token | `business-logic`, `auth-bypass`, `false-positive-analysis` | No token, invite, or single-use action | Reuse, replay, parallel redeem, state desync, missing invalidation. |
 | Payments | Billing, coupon, refund, credit, subscription, trial | `business-logic`, `api-testing`, `idor-access-control` | No billing/payment/credit workflow | Price/quantity tampering, coupon stacking, refund abuse, currency rounding, cross-tenant billing access. |
@@ -214,12 +214,12 @@ python3 scripts/skill_registry.py resolve \
 
 | Surface class | Closest registered skills | Required action |
 | --- | --- | --- |
-| SSTI | `web-app-mapping`, `cross-site-scripting`, `false-positive-analysis` | Record the coverage gap; prove rendered output. |
+| SSTI | `web-app-mapping`, `reflected-xss`, `false-positive-analysis` | Record the coverage gap; prove rendered output. |
 | Command injection | `web-app-mapping`, `false-positive-analysis` | Record the coverage gap; prove server-side execution safely. |
 | Path traversal | `file-upload`, `web-app-mapping`, `false-positive-analysis` | Record the coverage gap; prove file access with a benign target. |
-| Cache poisoning | `client-side-testing`, `web-app-mapping` | Record the coverage gap; prove cache behavior with a harmless marker. |
-| Host-header injection | `client-side-testing`, `web-app-mapping` | Record the coverage gap; prove the poisoned link or routing effect. |
-| WebSocket abuse | `api-testing`, `business-logic`, `client-side-testing` | Record the coverage gap; prove message-level authz. |
+| Cache poisoning | `web-app-mapping` | Record the coverage gap; prove cache behavior with a harmless marker. |
+| Host-header injection | `web-app-mapping` | Record the coverage gap; prove the poisoned link or routing effect. |
+| WebSocket abuse | `api-testing`, `business-logic` | Record the coverage gap; prove message-level authz. |
 | Cloud IAM | `cloud-storage-exposure`, `auth-bypass`, `idor-access-control` | Record the coverage gap; prove least-privilege impact. |
 | Mobile / APK | `recon-methodology`, `api-testing`, `auth-bypass` | Record the coverage gap; test only in-scope mobile APIs. |
 | LLM / AI | `api-testing`, `web-app-mapping`, `false-positive-analysis` | Record the coverage gap; prove model/tool impact. |

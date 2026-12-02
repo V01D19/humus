@@ -500,12 +500,12 @@ Use this map to start the checkpoint. The resolver output is authoritative.
 | --- | --- |
 | Object IDs, ownership, tenants, roles, admin/support actions | `idor-testing`, `authz-access-control-tester`, `privilege-escalation-testing` |
 | API endpoints, JSON bodies, GraphQL, hidden methods, status/body diffs | `api-security-testing`, `request-response-analyzer`, `request-response-manipulation` |
-| Forms, reflected/stored content, markdown/HTML, admin-reviewed content | `xss-client-side-testing`, `blind-vuln`, `parameter-analysis-and-guessing` |
+| Forms, reflected/stored content, markdown/HTML, admin-reviewed content | `reflected-xss`, `stored-xss`, `blind-xss`, `blind-vuln`, `parameter-analysis-and-guessing` |
 | JS files, source maps, client routes, feature flags | `web-app-mapping`, `api-testing`, `auth-bypass` |
 | Login, registration, reset, MFA, CAPTCHA, magic links, invites | `login-security-testing`, `forgot-password-testing`, `two-factor-bypass-testing`, `captcha-bypass-testing` |
 | OAuth/OIDC, SAML, JWT, Okta, Entra/M365 | `oauth-oidc-testing`, `saml-testing`, `jwt-testing`, `okta-attack`, `m365-entra-attack` |
 | URL inputs, webhooks, imports, redirects, fetchers, callbacks | `ssrf-redirect-url-testing`, `blind-vuln`, `host-header-injection` |
-| Uploads, XML/SVG/Office/PDF parsing | `file-upload-testing`, `xxe-testing`, `xss-client-side-testing`, `ssrf-redirect-url-testing` |
+| Uploads, XML/SVG/Office/PDF parsing | `file-upload-testing`, `xxe-testing`, `stored-xss`, `ssrf-redirect-url-testing` |
 | CORS, cache, host/proxy headers, CDN | `cors-misconfiguration`, `cache-poisoning-testing`, `host-header-injection`, `http-smuggling-testing` |
 | WebSockets, async jobs, one-time actions, payments, coupons, approvals | `websocket-testing`, `race-condition-testing`, `business-logic-testing`, `business-context-analysis` |
 | GraphQL endpoint | `graphql-testing` |
@@ -566,7 +566,7 @@ Before sending any OOB payload, load:
 
 - `blind-vuln`
 - `ssrf-redirect-url-testing`
-- `xss-client-side-testing`
+- `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`
 - `xxe-testing`
 - `file-upload-testing`
 - `request-response-manipulation`

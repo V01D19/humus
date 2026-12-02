@@ -180,8 +180,8 @@ Applies to `subfinder`, `amass`, `ffuf`, `nuclei`, `katana`, `gospider`,
 
 - [ ] Score each hypothesis with `prioritization.md` (P1–P4).
 - [ ] Route to specialist skill: `idor-access-control`, `2fa-bypass`, `403-bypass`,
-      `sql-injection`, `cross-site-scripting`, `ssrf`, `xxe`, `file-upload`, `api-testing`,
-      `cloud-storage-exposure`, `client-side-testing`, `business-logic`.
+      `sql-injection`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`, `ssrf`, `xxe`, `file-upload`, `api-testing`,
+      `cloud-storage-exposure`, `csrf`, `cors`, `clickjacking`, `business-logic`.
 - [ ] Update `notes/MINDMAP.md` and `notes/chain-board.md`.
 
 ## Signals that raise priority
