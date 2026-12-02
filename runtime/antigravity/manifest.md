@@ -19,8 +19,8 @@ Foundation: `recon-methodology`
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
 | `sql-injection` | `sqli` | `skills/sql-injection.md` | Error, boolean, time, UNION, stacked, second-order and OOB SQL injection across MySQL, MSSQL, Oracle, PostgreSQL, SQLite, DB2, BigQuery and Cassandra. |
 | `cross-site-scripting` | `xss` | `skills/cross-site-scripting.md` | Reflected, stored and DOM XSS with execution-context proof. |
-| `ssrf` | `ssrf` | `skills/ssrf.md` | Internal reachability, redirect bypass and cloud metadata impact. |
-| `xxe` | `xxe` | `skills/xxe.md` | XML parser entity resolution, file read and SSRF chains. |
+| `ssrf` | `ssrf` | `skills/ssrf.md` | Internal reachability, URL-parser bypass, cloud metadata, gopher/TCP injection, DNS rebinding, blind SSRF and PDF/headless-browser SSRF chains. |
+| `xxe` | `xxe` | `skills/xxe.md` | XML parser entity resolution, file read, OOB exfiltration, SSRF chains, SVG/OOXML/SOAP/SAML contexts and error-based blind XXE. |
 | `file-upload` | `upload` | `skills/file-upload.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
 | `api-testing` | `api` | `skills/api-testing.md` | REST and GraphQL authorization, schema and input-handling review. |
 | `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | Bucket discovery, permission review and non-destructive exposure proof. |

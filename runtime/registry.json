@@ -108,9 +108,9 @@
       "path": "skills/ssrf.md",
       "runtime_path": ".agents/skills/ssrf/SKILL.md",
       "aliases": ["ssrf", "server-side-request-forgery"],
-      "triggers": ["ssrf", "server side request forgery", "callback", "metadata", "url fetch"],
+      "triggers": ["ssrf", "server side request forgery", "callback", "metadata", "url fetch", "dns rebinding", "gopher", "cloud metadata", "blind ssrf"],
       "route": "ssrf",
-      "summary": "Internal reachability, redirect bypass and cloud metadata impact."
+      "summary": "Internal reachability, URL-parser bypass, cloud metadata, gopher/TCP injection, DNS rebinding, blind SSRF and PDF/headless-browser SSRF chains."
     },
     {
       "id": "xxe",
@@ -118,9 +118,9 @@
       "path": "skills/xxe.md",
       "runtime_path": ".agents/skills/xxe/SKILL.md",
       "aliases": ["xxe", "xml-external-entity"],
-      "triggers": ["xxe", "xml external entity", "xml", "svg", "doctype"],
+      "triggers": ["xxe", "xml external entity", "xml", "svg", "doctype", "ooxml", "saml", "soap", "xinclude", "oob xxe"],
       "route": "xxe",
-      "summary": "XML parser entity resolution, file read and SSRF chains."
+      "summary": "XML parser entity resolution, file read, OOB exfiltration, SSRF chains, SVG/OOXML/SOAP/SAML contexts and error-based blind XXE."
     },
     {
       "id": "file-upload",
@@ -322,8 +322,17 @@
     "dom xss": ["cross-site-scripting"],
     "server side request forgery": ["ssrf"],
     "ssrf": ["ssrf"],
+    "dns rebinding": ["ssrf"],
+    "gopher": ["ssrf"],
+    "cloud metadata": ["ssrf"],
+    "blind ssrf": ["ssrf"],
     "xml external entity": ["xxe"],
     "xxe": ["xxe"],
+    "ooxml": ["xxe"],
+    "saml": ["xxe"],
+    "soap": ["xxe"],
+    "xinclude": ["xxe"],
+    "oob xxe": ["xxe"],
     "insecure direct object reference": ["idor-access-control"],
     "idor": ["idor-access-control"],
     "broken object level authorization": ["idor-access-control"],
