@@ -18,7 +18,7 @@ $ARGUMENTS
 ## Common Contract
 
 1. Read `agent-briefing.md` first.
-2. Verify `python scripts/skill_registry.py check`.
+2. Verify `python3 scripts/skill_registry.py check`.
 3. Run `scripts/runtime_preflight.py` with `--mode scan`; stop on any gate failure.
 4. Resolve the scenario and load every returned skill.
 5. Enforce the artifact path rule; never write to the project root.
@@ -42,20 +42,20 @@ $ARGUMENTS
 
 1. Read `agent-briefing.md`.
 2. Read `memory/report-lessons.md`, `memory/patterns.md`, and `memory/methodology.md`.
-3. Verify `python scripts/skill_registry.py check`.
+3. Verify `python3 scripts/skill_registry.py check`.
 4. Run preflight:
 
 ```bash
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --target "<exact target>" --root-domain "<root>" \
   --scope "<scope-patterns>" \
   --scenario "<scan surface>" --mode scan \
   --workspace "$PWD" --ensure-session
 ```
 
-`$PWD` is the `hunting/` root; preflight creates `testing/<root-domain>/<subdomain>/`.
+`$PWD` is the repository root; preflight creates `testing/<root-domain>/<subdomain>/`.
 
-5. Resolve with `python scripts/skill_registry.py resolve --scenario "<target> <tech>" --mode scan --paths-only` and load every returned skill.
+5. Resolve with `python3 scripts/skill_registry.py resolve --scenario "<target> <tech>" --mode scan --paths-only` and load every returned skill.
 6. After fingerprinting, call `learning_engine.before_recon({"target": "<host>", "technologies": ["<tech>"]})` and record the returned plan in `notes/scan-plan.md`.
 
 ## Workflow

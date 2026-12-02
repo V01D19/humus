@@ -169,6 +169,6 @@ briefing and the runtime loader.
 | Wrong skills load | [runtime/registry.json](../runtime/registry.json) | [scripts/skill_registry.py](../scripts/skill_registry.py), [references/skill-router.md](skill-router.md) |
 | Boot gate fails | [scripts/runtime_preflight.py](../scripts/runtime_preflight.py) | `AGENTS.md` §2.3, `memory/` required files |
 | Phase ownership is unclear | [runtime/opencode/ORCHESTRATION.md](../runtime/opencode/ORCHESTRATION.md) | `AGENTS.md` §9, `prioritization.md` §4 |
-| Manifest is stale | [runtime/opencode/manifest.md](../runtime/opencode/manifest.md) | `python scripts/skill_registry.py manifest` |
+| Manifest is stale | [runtime/opencode/manifest.md](../runtime/opencode/manifest.md) | `python3 scripts/skill_registry.py manifest` |
 | Skill path is missing | [references/VERIFICATION_CHECKLIST.md](VERIFICATION_CHECKLIST.md) | Record the gap in `notes/tested-variants.md` and `memory/CONTEXT_LEDGER.md`; fail closed |
 | Reference is broken | [references/reference-map.md](reference-map.md) | Run the link check and fix the path or record the gap |

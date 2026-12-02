@@ -9,7 +9,7 @@
 | **Compatibility status** | This table is a human-readable compatibility cross-check, not a second registry. |
 
 > **Use the resolver before testing.** Run
-> `python scripts/skill_registry.py resolve --scenario "<surface and technique>" --mode test --paths-only`
+> `python3 scripts/skill_registry.py resolve --scenario "<surface and technique>" --mode test --paths-only`
 > so every matching skill loads automatically. If this table and the resolver
 > disagree, the resolver and `runtime/registry.json` win. Record every deferral
 > with a reason in
@@ -30,7 +30,7 @@ All paths in this file are shown relative to the hunting root. From
 ### Resolver gate
 
 ```bash
-python scripts/skill_registry.py resolve \
+python3 scripts/skill_registry.py resolve \
   --scenario "<surface and technique>" \
   --mode test \
   --paths-only

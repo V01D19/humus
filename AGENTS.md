@@ -1,6 +1,6 @@
 # AGENTS.md — Master Constitution for the Bug-Bounty Hunting Agent
 
-> **Authority.** This file is the supreme directive for every agent, sub-agent, command, script, skill, and runtime under `hunting/`. If any other document, registry entry, skill, command, generated manifest, or briefing conflicts with this file, **this file wins**. Read it in full before acting. Re-read it after context compaction.
+> **Authority.** This file is the supreme directive for every agent, sub-agent, command, script, skill, and runtime under this repository. If any other document, registry entry, skill, command, generated manifest, or briefing conflicts with this file, **this file wins**. Read it in full before acting. Re-read it after context compaction.
 
 ---
 
@@ -148,11 +148,10 @@ Record the intake in `testing/<root-domain>/<subdomain>/notes/session-bootstrap.
 
 ### 2.3 Preflight gate
 
-Run the boot gate from the repository root (the parent of `hunting/`):
+Run the boot gate from the repository root (the folder containing `scripts/`):
 
 ```bash
-cd hunting
-python scripts/runtime_preflight.py \
+python3 scripts/runtime_preflight.py \
   --mode hunt \
   --target <host> \
   --root-domain <root-domain> \
@@ -189,7 +188,7 @@ Never bypass preflight. Never hand-create a testing tree to avoid it. If the tar
 Load recalled lessons, patterns, and priority before testing:
 
 ```bash
-python - <<'PY'
+python3 - <<'PY'
 from learning_engine import before_recon
 print(before_recon({
     "target": "<host>",
@@ -311,7 +310,7 @@ Before **ANY** test, ask: **"What skills does this surface trigger?"**
 Run the deterministic resolver:
 
 ```bash
-python scripts/skill_registry.py resolve --scenario "<surface>" --mode test --paths-only
+python3 scripts/skill_registry.py resolve --scenario "<surface>" --mode test --paths-only
 ```
 
 Then:
@@ -778,7 +777,7 @@ Commands:
 bash scripts/update.sh all
 bash scripts/update.sh fetch --offline
 bash scripts/update.sh fetch --live   # only with configured real sources
-python learning_engine/scripts/audit_learning_engine.py --seed
+python3 learning_engine/scripts/audit_learning_engine.py --seed
 ```
 
 - New writeups found during hunts go to `writeups/raw/` first.
@@ -1015,8 +1014,8 @@ Never improvise scope, disable validation, skip a gate, or continue with partial
 Run these before merging changes to the registry, skills, engine, or pipeline:
 
 ```bash
-python scripts/skill_registry.py check
-python -m pytest scripts -q
+python3 scripts/skill_registry.py check
+python3 -m pytest scripts -q
 bash scripts/update.sh all
 bash scripts/update.sh all   # must be idempotent
 ```
