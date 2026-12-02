@@ -227,7 +227,7 @@ Resolution is token-boundary aware, so `api` does not match `rapid` and `s3` doe
 python3 scripts/skill_registry.py resolve "blind sql injection in login" --paths-only
 # skills/recon-methodology.md
 # skills/sql-injection.md
-# skills/auth-session-testing.md
+# skills/auth-bypass.md
 # ...
 ```
 

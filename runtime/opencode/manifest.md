@@ -400,7 +400,7 @@ This is a compressed compatibility trigger map. The canonical source is
 | **Access-control bypass** | `403-bypass` | 401/403 bypass via path, header, method, encoding and parser differentials. |
 | **APIs** | `api-testing` | REST, GraphQL, schema, and authorization review. |
 | **Parameters** | **None registered** | Record a coverage gap. Use `web-app-mapping` for parameter discovery only; do not invent a parameter skill. |
-| **Auth** | `auth-session-testing`, `2fa-bypass` | Login, session, JWT, OAuth, SSO, MFA, recovery, and 2FA/MFA bypass. |
+| **Auth** | `auth-bypass`, `2fa-bypass` | Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, enumeration, brute-force bypass, token prediction. |
 | **Authz** | `idor-access-control` | IDOR, BOLA, object and tenant boundaries. |
 | **Client** | `client-side-testing`, `cross-site-scripting` | CSRF, CORS, postMessage, clickjacking, and XSS. |
 | **Blind/OOB** | **No dedicated skill registered** | Use `ssrf`, `xxe`, or `cross-site-scripting` where the class is OOB-capable; record the coverage gap. |
@@ -423,7 +423,7 @@ This is a compressed compatibility trigger map. The canonical source is
 | `dorking-osint` | `recon` | `skills/dorking-osint.md` | `.agents/skills/dorking-osint/SKILL.md` | Search-engine and public-source discovery without touching the target. |
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | `.agents/skills/web-app-mapping/SKILL.md` | Map routes, parameters, roles and state transitions before testing. |
 | `403-bypass` | `recon` | `skills/403-bypass.md` | `.agents/skills/403-bypass/SKILL.md` | Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded. |
-| `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | `.agents/skills/auth-session-testing/SKILL.md` | Login, session, token, MFA and account-recovery weaknesses. |
+| `auth-bypass` | `auth` | `skills/auth-bypass.md` | `.agents/skills/auth-bypass/SKILL.md` | Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, account enumeration, brute-force resistance bypass, token prediction and session bypass. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | `.agents/skills/2fa-bypass/SKILL.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | `.agents/skills/idor-access-control/SKILL.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
 | `sql-injection` | `sqli` | `skills/sql-injection.md` | `.agents/skills/sql-injection/SKILL.md` | Error, boolean, time, UNION, stacked, second-order and OOB SQL injection across MySQL, MSSQL, Oracle, PostgreSQL, SQLite, DB2, BigQuery and Cassandra. |
@@ -431,10 +431,10 @@ This is a compressed compatibility trigger map. The canonical source is
 | `ssrf` | `ssrf` | `skills/ssrf.md` | `.agents/skills/ssrf/SKILL.md` | Internal reachability, URL-parser bypass, cloud metadata, gopher/TCP injection, DNS rebinding, blind SSRF and PDF/headless-browser SSRF chains. |
 | `xxe` | `xxe` | `skills/xxe.md` | `.agents/skills/xxe/SKILL.md` | XML parser entity resolution, file read, OOB exfiltration, SSRF chains, SVG/OOXML/SOAP/SAML contexts and error-based blind XXE. |
 | `file-upload` | `upload` | `skills/file-upload.md` | `.agents/skills/file-upload/SKILL.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
-| `api-testing` | `api` | `skills/api-testing.md` | `.agents/skills/api-testing/SKILL.md` | REST and GraphQL authorization, schema and input-handling review. |
+| `api-testing` | `api` | `skills/api-testing.md` | `.agents/skills/api-testing/SKILL.md` | API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection. |
 | `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | `.agents/skills/cloud-storage-exposure/SKILL.md` | Bucket discovery, permission review and non-destructive exposure proof. |
 | `client-side-testing` | `client` | `skills/client-side-testing.md` | `.agents/skills/client-side-testing/SKILL.md` | CSRF, CORS, postMessage, clickjacking and browser policy issues. |
-| `business-logic` | `logic` | `skills/business-logic.md` | `.agents/skills/business-logic/SKILL.md` | Workflow abuse, state-machine gaps, limits and race windows. |
+| `business-logic` | `logic` | `skills/business-logic.md` | `.agents/skills/business-logic/SKILL.md` | Workflow abuse, state-machine gaps, price/value manipulation, race windows, coupon/referral abuse, subscription-tier confusion, account/privilege logic and file/upload logic flaws. |
 | `reporting-triage` | `report` | `skills/reporting-triage.md` | `.agents/skills/reporting-triage/SKILL.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
 | `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | `.agents/skills/false-positive-analysis/SKILL.md` | Structured disproof of weak findings before they reach a report. |
 | `ctf-methodology` | `ctf` | `skills/ctf-methodology.md` | `.agents/skills/ctf-methodology/SKILL.md` | Full-machine and Jeopardy CTF workflow: enumeration, foothold, privilege-escalation handoff and proof. |

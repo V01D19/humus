@@ -14,7 +14,7 @@ Foundation: `recon-methodology`
 | `dorking-osint` | `recon` | `skills/dorking-osint.md` | Search-engine and public-source discovery without touching the target. |
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | Map routes, parameters, roles and state transitions before testing. |
 | `403-bypass` | `recon` | `skills/403-bypass.md` | Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded. |
-| `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | Login, session, token, MFA and account-recovery weaknesses. |
+| `auth-bypass` | `auth` | `skills/auth-bypass.md` | Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, account enumeration, brute-force resistance bypass, token prediction and session bypass. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
 | `sql-injection` | `sqli` | `skills/sql-injection.md` | Error, boolean, time, UNION, stacked, second-order and OOB SQL injection across MySQL, MSSQL, Oracle, PostgreSQL, SQLite, DB2, BigQuery and Cassandra. |
@@ -22,10 +22,10 @@ Foundation: `recon-methodology`
 | `ssrf` | `ssrf` | `skills/ssrf.md` | Internal reachability, URL-parser bypass, cloud metadata, gopher/TCP injection, DNS rebinding, blind SSRF and PDF/headless-browser SSRF chains. |
 | `xxe` | `xxe` | `skills/xxe.md` | XML parser entity resolution, file read, OOB exfiltration, SSRF chains, SVG/OOXML/SOAP/SAML contexts and error-based blind XXE. |
 | `file-upload` | `upload` | `skills/file-upload.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
-| `api-testing` | `api` | `skills/api-testing.md` | REST and GraphQL authorization, schema and input-handling review. |
+| `api-testing` | `api` | `skills/api-testing.md` | API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection. |
 | `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | Bucket discovery, permission review and non-destructive exposure proof. |
 | `client-side-testing` | `client` | `skills/client-side-testing.md` | CSRF, CORS, postMessage, clickjacking and browser policy issues. |
-| `business-logic` | `logic` | `skills/business-logic.md` | Workflow abuse, state-machine gaps, limits and race windows. |
+| `business-logic` | `logic` | `skills/business-logic.md` | Workflow abuse, state-machine gaps, price/value manipulation, race windows, coupon/referral abuse, subscription-tier confusion, account/privilege logic and file/upload logic flaws. |
 | `reporting-triage` | `report` | `skills/reporting-triage.md` | Evidence packaging, severity, reproduction steps and disclosure hygiene. |
 | `false-positive-analysis` | `triage` | `skills/false-positive-analysis.md` | Structured disproof of weak findings before they reach a report. |
 | `ctf-methodology` | `ctf` | `skills/ctf-methodology.md` | Full-machine and Jeopardy CTF workflow: enumeration, foothold, privilege-escalation handoff and proof. |
@@ -43,7 +43,7 @@ Foundation: `recon-methodology`
 - `graphql` -> `api-testing`
 - `htb` -> `ctf-methodology`
 - `idor` -> `idor-access-control`
-- `jwt` -> `auth-session-testing`
+- `jwt` -> `auth-bypass`
 - `offensive-osint` -> `dorking-osint`
 - `osint-methodology` -> `dorking-osint`
 - `privesc` -> `privilege-escalation`
@@ -60,8 +60,8 @@ Foundation: `recon-methodology`
 
 ## Routes
 
-- `api`: `api-testing`, `auth-session-testing`, `idor-access-control`
-- `auth`: `auth-session-testing`, `2fa-bypass`, `idor-access-control`, `false-positive-analysis`
+- `api`: `api-testing`, `auth-bypass`, `idor-access-control`
+- `auth`: `auth-bypass`, `2fa-bypass`, `idor-access-control`, `false-positive-analysis`
 - `client`: `client-side-testing`, `cross-site-scripting`
 - `cloud`: `cloud-storage-exposure`, `recon-methodology`
 - `ctf`: `ctf-methodology`, `privilege-escalation`

@@ -456,4 +456,4 @@ Error handling:
 | Session summary | `testing/<root-domain>/<subdomain>/notes/session-summary.md` |
 | Evidence | `testing/<root-domain>/<subdomain>/evidence/` |
 | Raw requests/responses | `testing/<root-domain>/<subdomain>/requests/`, `responses/` |
-| Login playbook | `login.md` (or registered `auth-session-testing`) |
+| Login playbook | `login.md` (or registered `auth-bypass`) |

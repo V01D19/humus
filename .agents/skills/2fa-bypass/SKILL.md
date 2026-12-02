@@ -10,7 +10,7 @@ route: auth
 # 2FA and MFA Bypass
 
 <!-- Authority: AGENTS.md > prioritization.md > this skill. Do not weaken scope, evidence or FP gates. -->
-<!-- This skill extends auth-session-testing; it does not replace it. -->
+<!-- This skill extends auth-bypass; it does not replace it. -->
 
 ## When to use
 

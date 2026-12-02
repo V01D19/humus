@@ -17,7 +17,7 @@ permissions:
 ## Inputs
 
 - target, owned account, and `login.md`
-- registered skills: `web-app-mapping`, `auth-session-testing`
+- registered skills: `web-app-mapping`, `auth-bypass`
 
 ## Workflow
 

@@ -53,14 +53,14 @@
       "summary": "Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded."
     },
     {
-      "id": "auth-session-testing",
-      "name": "Authentication and Session Testing",
-      "path": "skills/auth-session-testing.md",
-      "runtime_path": ".agents/skills/auth-session-testing/SKILL.md",
-      "aliases": ["auth", "session", "jwt", "oauth", "sso"],
-      "triggers": ["auth", "authentication", "session", "jwt", "oauth", "sso", "login", "mfa"],
+      "id": "auth-bypass",
+      "name": "Authentication Bypass",
+      "path": "skills/auth-bypass.md",
+      "runtime_path": ".agents/skills/auth-bypass/SKILL.md",
+      "aliases": ["auth-bypass", "authbypass", "authentication-bypass", "login-bypass"],
+      "triggers": ["auth bypass", "authentication bypass", "login bypass", "password reset bypass", "2fa bypass", "mfa bypass", "captcha bypass", "otp bypass", "account enumeration", "brute force bypass", "token prediction", "session bypass"],
       "route": "auth",
-      "summary": "Login, session, token, MFA and account-recovery weaknesses."
+      "summary": "Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, account enumeration, brute-force resistance bypass, token prediction and session bypass."
     },
     {
       "id": "2fa-bypass",
@@ -138,9 +138,9 @@
       "path": "skills/api-testing.md",
       "runtime_path": ".agents/skills/api-testing/SKILL.md",
       "aliases": ["api", "graphql", "rest", "openapi"],
-      "triggers": ["api", "graphql", "rest", "openapi", "swagger", "mutation", "introspection"],
+      "triggers": ["api", "graphql", "rest", "openapi", "swagger", "mutation", "introspection", "bola", "bfla", "jwt", "bearer", "mass assignment", "hidden parameters", "json parser differential", "repeated keys", "separator injection"],
       "route": "api",
-      "summary": "REST and GraphQL authorization, schema and input-handling review."
+      "summary": "API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection."
     },
     {
       "id": "cloud-storage-exposure",
@@ -168,9 +168,9 @@
       "path": "skills/business-logic.md",
       "runtime_path": ".agents/skills/business-logic/SKILL.md",
       "aliases": ["logic", "business-logic", "race-condition", "race"],
-      "triggers": ["business logic", "logic flaw", "race condition", "workflow", "coupon", "payment"],
+      "triggers": ["business logic", "logic flaw", "race condition", "workflow", "coupon", "payment", "price manipulation", "state machine", "subscription", "refund", "referral", "tier confusion"],
       "route": "logic",
-      "summary": "Workflow abuse, state-machine gaps, limits and race windows."
+      "summary": "Workflow abuse, state-machine gaps, price/value manipulation, race windows, coupon/referral abuse, subscription-tier confusion, account/privilege logic and file/upload logic flaws."
     },
     {
       "id": "reporting-triage",
@@ -223,7 +223,7 @@
     "xxe": "xxe",
     "csrf": "client-side-testing",
     "cors": "client-side-testing",
-    "jwt": "auth-session-testing",
+    "jwt": "auth-bypass",
     "graphql": "api-testing",
     "s3": "cloud-storage-exposure",
     "recon": "recon-methodology",
@@ -265,12 +265,12 @@
       "skills": ["idor-access-control", "api-testing", "false-positive-analysis"]
     },
     "auth": {
-      "description": "Authentication and session testing.",
-      "skills": ["auth-session-testing", "2fa-bypass", "idor-access-control", "false-positive-analysis"]
+      "description": "Authentication and session bypass testing.",
+      "skills": ["auth-bypass", "2fa-bypass", "idor-access-control", "false-positive-analysis"]
     },
     "api": {
       "description": "API and GraphQL testing.",
-      "skills": ["api-testing", "auth-session-testing", "idor-access-control"]
+      "skills": ["api-testing", "auth-bypass", "idor-access-control"]
     },
     "upload": {
       "description": "File upload testing.",
@@ -357,13 +357,43 @@
     "access control bypass": ["403-bypass"],
     "path normalization": ["403-bypass"],
     "waf bypass": ["403-bypass"],
-    "jwt": ["auth-session-testing"],
-    "oauth": ["auth-session-testing"],
+    "jwt": ["auth-bypass"],
+    "oauth": ["auth-bypass"],
+    "password reset": ["auth-bypass"],
+    "brute force": ["auth-bypass"],
+    "account enumeration": ["auth-bypass"],
+    "token prediction": ["auth-bypass"],
+    "auth bypass": ["auth-bypass"],
+    "authentication bypass": ["auth-bypass"],
+    "login bypass": ["auth-bypass"],
+    "password reset bypass": ["auth-bypass"],
+    "2fa bypass": ["auth-bypass", "2fa-bypass"],
+    "mfa bypass": ["auth-bypass", "2fa-bypass"],
+    "captcha bypass": ["auth-bypass"],
+    "otp bypass": ["auth-bypass"],
+    "brute force bypass": ["auth-bypass"],
+    "session bypass": ["auth-bypass"],
     "graphql": ["api-testing"],
+    "bola": ["api-testing"],
+    "bfla": ["api-testing"],
+    "mass assignment": ["api-testing"],
+    "hidden parameters": ["api-testing"],
+    "json parser differential": ["api-testing"],
+    "repeated keys": ["api-testing"],
+    "separator injection": ["api-testing"],
     "s3 bucket": ["cloud-storage-exposure"],
     "public bucket": ["cloud-storage-exposure"],
     "business logic": ["business-logic"],
     "race condition": ["business-logic"],
+    "workflow bypass": ["business-logic"],
+    "coupon": ["business-logic"],
+    "payment": ["business-logic"],
+    "price manipulation": ["business-logic"],
+    "state machine": ["business-logic"],
+    "subscription": ["business-logic"],
+    "refund": ["business-logic"],
+    "referral": ["business-logic"],
+    "tier confusion": ["business-logic"],
     "csrf": ["client-side-testing"],
     "cors": ["client-side-testing"],
     "postmessage": ["client-side-testing"],
@@ -431,7 +461,7 @@
       "name": "JS Agent",
       "path": ".opencode/agents/js-agent.md",
       "role": "Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware.",
-      "skills": ["recon-methodology", "web-app-mapping", "auth-session-testing"]
+      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass"]
     },
     {
       "id": "fuzzing-agent",
@@ -445,7 +475,7 @@
       "name": "Understand Agent",
       "path": ".opencode/agents/understand-agent.md",
       "role": "Maps the authenticated application, roles, workflows, and live session without testing.",
-      "skills": ["recon-methodology", "web-app-mapping", "auth-session-testing"]
+      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass"]
     },
     {
       "id": "ctf-agent",

@@ -351,7 +351,7 @@ Puppeteer (same as HeadlessChrome).
 | Observation | Pivot |
 | --- | --- |
 | Metadata reachable | cloud credential escalation (read-only proof) |
-| Internal HTTP admin reachable | `403-bypass`, `auth-session-testing` |
+| Internal HTTP admin reachable | `403-bypass`, `auth-bypass` |
 | Docker API reachable | container escape (non-prod only) |
 | Redis reachable | gopher write (non-prod only) |
 | File scheme works | `path-traversal-lfi` |
