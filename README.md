@@ -359,6 +359,7 @@ python3 scripts/skill_registry.py resolve --scenario "linux privilege escalation
 | Python 3.12+ | CI targets 3.12; the scripts are stdlib-only except `pytest` |
 | OpenCode | Provides the orchestrator, sub-agents, slash commands, and MCP |
 | Chrome DevTools MCP | Configured in `opencode.json` via `chrome-devtools-mcp`; required for browser work |
+| `htb-methodology` MCP | **Optional**; used only for `/ctf` workflows, not required for bug-bounty modes, and not configured in `opencode.json` by default |
 | `pytest` | `python3 -m pip install pytest` |
 
 ### Install and verify
