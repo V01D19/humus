@@ -74,7 +74,7 @@ Load the boot foundation files first, then the registered skills in order:
 | Layer | Registered skills |
 | --- | --- |
 | Workflow | `recon-methodology`, `web-app-mapping` |
-| Discovery | `subdomain-enumeration`, `dorking-osint`, `web-app-mapping` |
+| Discovery | `osint-discovery`, `subdomain-takeover`, `web-app-mapping` |
 | JavaScript | `web-app-mapping`, `api-testing` |
 | Reasoning | `business-logic`, `false-positive-analysis` |
 | Output | `reporting-triage` |

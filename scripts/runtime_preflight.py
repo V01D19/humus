@@ -31,7 +31,7 @@ VALID_MODES = {
     "recon",
     "hunt",
     "scan",
-    "dorking",
+    "osint",
     "understand",
     "report",
     "update",

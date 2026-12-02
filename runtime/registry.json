@@ -13,24 +13,24 @@
       "summary": "Scope validation, target modeling, passive and active surface discovery, baseline capture and evidence discipline."
     },
     {
-      "id": "subdomain-enumeration",
-      "name": "Subdomain Enumeration",
-      "path": "skills/subdomain-enumeration.md",
-      "runtime_path": ".agents/skills/subdomain-enumeration/SKILL.md",
-      "aliases": ["subdomains", "subdomain", "enum", "enumeration"],
-      "triggers": ["subdomain", "subdomains", "enumeration", "dns", "certificate transparency"],
+      "id": "subdomain-takeover",
+      "name": "Subdomain Takeover",
+      "path": "skills/subdomain-takeover.md",
+      "runtime_path": ".agents/skills/subdomain-takeover/SKILL.md",
+      "aliases": ["subdomain-takeover", "subtakeover", "dangling-dns", "cname-takeover"],
+      "triggers": ["subdomain takeover", "dangling cname", "dangling dns", "unclaimed bucket", "cname takeover", "ns takeover", "mx takeover", "subjack", "subzy"],
       "route": "recon",
-      "summary": "Passive and active subdomain discovery with scope-safe validation."
+      "summary": "Dangling DNS (CNAME/NS/MX) detection, provider fingerprint matching, NXDOMAIN vs HTTP-body classification, claim procedures, and post-takeover impact assessment (cookies, CORS, CSP, OAuth, TLS)."
     },
     {
-      "id": "dorking-osint",
-      "name": "Dorking and OSINT",
-      "path": "skills/dorking-osint.md",
-      "runtime_path": ".agents/skills/dorking-osint/SKILL.md",
-      "aliases": ["dorking", "osint", "google-dork", "dorks"],
-      "triggers": ["dork", "dorking", "osint", "search engine", "github", "leak"],
+      "id": "osint-discovery",
+      "name": "OSINT Discovery",
+      "path": "skills/osint-discovery.md",
+      "runtime_path": ".agents/skills/osint-discovery/SKILL.md",
+      "aliases": ["osint", "open-source-intelligence", "osint-discovery"],
+      "triggers": ["osint", "open source intelligence", "passive recon", "public source", "keyless osint", "people search", "email lookup", "username lookup"],
       "route": "recon",
-      "summary": "Search-engine and public-source discovery without touching the target."
+      "summary": "Passive open-source intelligence using free, keyless tools and public sources: preparation, collection, correlation, analysis and reporting — no dorking, no API-key services."
     },
     {
       "id": "web-app-mapping",
@@ -71,6 +71,16 @@
       "triggers": ["2fa", "mfa", "two factor", "two-factor", "otp", "totp", "verification code", "second factor", "mfa bypass", "2fa bypass"],
       "route": "auth",
       "summary": "Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures."
+    },
+    {
+      "id": "reset-password",
+      "name": "Password Reset",
+      "path": "skills/reset-password.md",
+      "runtime_path": ".agents/skills/reset-password/SKILL.md",
+      "aliases": ["reset-password", "password-reset", "forgot-password", "account-recovery", "reset-poisoning"],
+      "triggers": ["password reset", "forgot password", "reset token", "reset poisoning", "host header poisoning", "account recovery", "reset link", "reset email"],
+      "route": "auth",
+      "summary": "Password reset and account-recovery abuse: host-header poisoning, token manipulation taxonomy, email parameter injection, token prediction/brute-force, enumeration, response manipulation and post-reset session persistence."
     },
     {
       "id": "idor-access-control",
@@ -161,6 +171,16 @@
       "triggers": ["upload", "file upload", "multipart", "content type", "extension", "polyglot", "parser differential", "zip slip", "imagetragick", "presigned url"],
       "route": "upload",
       "summary": "Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage."
+    },
+    {
+      "id": "path-traversal-lfi",
+      "name": "Path Traversal / LFI",
+      "path": "skills/path-traversal-lfi.md",
+      "runtime_path": ".agents/skills/path-traversal-lfi/SKILL.md",
+      "aliases": ["path-traversal-lfi", "path-traversal", "lfi", "local-file-inclusion", "directory-traversal"],
+      "triggers": ["path traversal", "directory traversal", "lfi", "local file inclusion", "file read", "dot dot slash", "php wrapper", "filter chain", "log poisoning"],
+      "route": "lfi",
+      "summary": "File-path control: traversal encoding ladder (single/double/overlong/null-byte), non-recursive strip bypass, OS-specific targets, PHP wrapper exploitation (filter chain RCE, data://, php://input), and LFI-to-RCE escalation via log/session poisoning."
     },
     {
       "id": "api-testing",
@@ -276,15 +296,29 @@
     "clickjacking": "clickjacking",
     "jwt": "auth-bypass",
     "graphql": "api-testing",
+    "reset-password": "reset-password",
+    "password-reset": "reset-password",
+    "forgot-password": "reset-password",
+    "account-recovery": "reset-password",
+    "reset-poisoning": "reset-password",
     "s3": "cloud-storage-exposure",
+    "path-traversal-lfi": "path-traversal-lfi",
+    "path-traversal": "path-traversal-lfi",
+    "lfi": "path-traversal-lfi",
+    "local-file-inclusion": "path-traversal-lfi",
+    "directory-traversal": "path-traversal-lfi",
+    "subdomain-takeover": "subdomain-takeover",
+    "subtakeover": "subdomain-takeover",
+    "dangling-dns": "subdomain-takeover",
+    "cname-takeover": "subdomain-takeover",
     "recon": "recon-methodology",
     "triage": "reporting-triage",
     "race": "business-logic",
     "false-positive-filter": "false-positive-analysis",
     "evidence-validation-and-severity-calibration": "reporting-triage",
-    "dorking-and-osint-discovery": "dorking-osint",
-    "offensive-osint": "dorking-osint",
-    "osint-methodology": "dorking-osint",
+    "osint": "osint-discovery",
+    "open-source-intelligence": "osint-discovery",
+    "passive-osint": "osint-discovery",
     "ctf": "ctf-methodology",
     "htb": "ctf-methodology",
     "privesc": "privilege-escalation",
@@ -293,7 +327,7 @@
   "routes": {
     "recon": {
       "description": "Target discovery and surface mapping.",
-      "skills": ["subdomain-enumeration", "dorking-osint", "web-app-mapping", "403-bypass"]
+      "skills": ["subdomain-takeover", "osint-discovery", "web-app-mapping", "403-bypass"]
     },
     "sqli": {
       "description": "SQL injection validation.",
@@ -317,7 +351,7 @@
     },
     "auth": {
       "description": "Authentication and session bypass testing.",
-      "skills": ["auth-bypass", "2fa-bypass", "idor-access-control", "false-positive-analysis"]
+      "skills": ["auth-bypass", "2fa-bypass", "reset-password", "idor-access-control", "false-positive-analysis"]
     },
     "api": {
       "description": "API and GraphQL testing.",
@@ -326,6 +360,10 @@
     "upload": {
       "description": "File upload testing.",
       "skills": ["file-upload", "web-app-mapping", "false-positive-analysis"]
+    },
+    "lfi": {
+      "description": "Path traversal and local file inclusion testing.",
+      "skills": ["path-traversal-lfi", "web-app-mapping", "false-positive-analysis"]
     },
     "cloud": {
       "description": "Cloud storage exposure testing.",
@@ -413,17 +451,47 @@
     "zip slip": ["file-upload"],
     "imagetragick": ["file-upload"],
     "presigned url": ["file-upload"],
-    "subdomain": ["subdomain-enumeration"],
-    "subdomain takeover": ["subdomain-enumeration"],
-    "subdomain enumeration": ["subdomain-enumeration"],
+    "path traversal": ["path-traversal-lfi"],
+    "directory traversal": ["path-traversal-lfi"],
+    "lfi": ["path-traversal-lfi"],
+    "local file inclusion": ["path-traversal-lfi"],
+    "file read": ["path-traversal-lfi"],
+    "dot dot slash": ["path-traversal-lfi"],
+    "php wrapper": ["path-traversal-lfi"],
+    "filter chain": ["path-traversal-lfi"],
+    "log poisoning": ["path-traversal-lfi"],
+    "subdomain": ["recon-methodology"],
+    "subdomains": ["recon-methodology"],
+    "enum": ["recon-methodology"],
+    "enumeration": ["recon-methodology"],
+    "subdomain takeover": ["subdomain-takeover"],
+    "dangling cname": ["subdomain-takeover"],
+    "dangling dns": ["subdomain-takeover"],
+    "unclaimed bucket": ["subdomain-takeover"],
+    "cname takeover": ["subdomain-takeover"],
+    "ns takeover": ["subdomain-takeover"],
+    "mx takeover": ["subdomain-takeover"],
+    "subjack": ["subdomain-takeover"],
+    "subzy": ["subdomain-takeover"],
+    "subdomain enumeration": ["recon-methodology"],
     "url discovery": ["recon-methodology"],
     "js analysis": ["recon-methodology"],
     "attack surface": ["web-app-mapping"],
     "application recon": ["web-app-mapping"],
     "js inventory": ["web-app-mapping"],
     "surface mapping": ["web-app-mapping"],
-    "google dork": ["dorking-osint"],
-    "dorking": ["dorking-osint"],
+    "osint": ["osint-discovery"],
+    "open source intelligence": ["osint-discovery"],
+    "passive recon": ["osint-discovery"],
+    "public source": ["osint-discovery"],
+    "keyless osint": ["osint-discovery"],
+    "people search": ["osint-discovery"],
+    "email lookup": ["osint-discovery"],
+    "username lookup": ["osint-discovery"],
+    "crt.sh": ["osint-discovery"],
+    "wayback": ["osint-discovery"],
+    "rdap": ["osint-discovery"],
+    "whois": ["osint-discovery"],
     "403 bypass": ["403-bypass"],
     "401 bypass": ["403-bypass"],
     "forbidden bypass": ["403-bypass"],
@@ -432,7 +500,14 @@
     "waf bypass": ["403-bypass"],
     "jwt": ["auth-bypass"],
     "oauth": ["auth-bypass"],
-    "password reset": ["auth-bypass"],
+    "password reset": ["reset-password"],
+    "forgot password": ["reset-password"],
+    "reset token": ["reset-password"],
+    "reset poisoning": ["reset-password"],
+    "host header poisoning": ["reset-password"],
+    "account recovery": ["reset-password"],
+    "reset link": ["reset-password"],
+    "reset email": ["reset-password"],
     "brute force": ["auth-bypass"],
     "account enumeration": ["auth-bypass"],
     "token prediction": ["auth-bypass"],
@@ -546,14 +621,14 @@
       "name": "Recon Agent",
       "path": ".opencode/agents/recon-agent.md",
       "role": "Maps the authorized surface and fingerprints tech/WAF/CDN without testing exploitability.",
-      "skills": ["recon-methodology", "subdomain-enumeration", "web-app-mapping"]
+      "skills": ["recon-methodology", "subdomain-takeover", "web-app-mapping"]
     },
     {
-      "id": "dorking-agent",
-      "name": "Dorking Agent",
-      "path": ".opencode/agents/dorking-agent.md",
-      "role": "Collects public-source and search-engine intelligence without touching the target.",
-      "skills": ["recon-methodology", "dorking-osint"]
+      "id": "osint-agent",
+      "name": "OSINT Agent",
+      "path": ".opencode/agents/osint-agent.md",
+      "role": "Passive OSINT: API-only public-source discovery without search-engine dorking or target contact.",
+      "skills": ["recon-methodology", "osint-discovery"]
     },
     {
       "id": "js-agent",
@@ -601,9 +676,9 @@
       "description": "Discover and map the target surface."
     },
     {
-      "name": "dorking",
-      "path": ".opencode/commands/dorking.md",
-      "description": "Generate and execute safe OSINT/dork queries."
+      "name": "osint",
+      "path": ".opencode/commands/osint.md",
+      "description": "Passive OSINT collection via osint-agent and osint-discovery; no search-engine dorking."
     },
     {
       "name": "understand",

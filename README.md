@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Runtime](https://img.shields.io/badge/runtime-OpenCode-111111)](https://opencode.ai)
 [![Tests](https://img.shields.io/badge/tests-83%20passing-2ea043)](scripts/)
-[![Skills](https://img.shields.io/badge/skills-28-6f42c1)](skills/)
+[![Skills](https://img.shields.io/badge/skills-30-6f42c1)](skills/)
 [![Sub-Agents](https://img.shields.io/badge/sub--agents-6-0a7ea4)](.opencode/agents)
 [![Offline-First](https://img.shields.io/badge/offline--first-yes-8250df)](scripts/update.sh)
 
@@ -141,7 +141,7 @@ flowchart TB
 
     subgraph CONTRACT["2 - Contract (machine-enforced)"]
         direction LR
-        B1["runtime/registry.json<br/>26 skills - 12 agents - 9 commands"]
+        B1["runtime/registry.json<br/>28 skills - 12 agents - 9 commands"]
         B2["runtime_preflight.py<br/>scope gate + 11-folder workspace"]
         B3["skill_registry.py<br/>skill router + mirror sync"]
     end
@@ -152,12 +152,12 @@ flowchart TB
         subgraph COLLECT["Read-only collection - edit and subagent denied"]
             direction LR
             R1["recon-agent"]
-            R2["dorking-agent"]
+            R2["osint-agent<br/>passive OSINT"]
             R3["js-agent"]
             R4["fuzzing-agent"]
             R5["understand-agent"]
         end
-        CMD["/hunt - /scan - /recon - /dorking<br/>/understand - /update - /report - /mindmap - /ctf"]
+        CMD["/hunt - /scan - /recon - /osint<br/>/understand - /update - /report - /mindmap - /ctf"]
         CTF["ctf-agent<br/>read-only artifact/PCAP analyzer"]
         ORC -->|"spawns, max 3 concurrent"| COLLECT
         ORC -->|"/ctf only"| CTF
@@ -239,10 +239,11 @@ python3 scripts/skill_registry.py resolve "login bypass" --paths-only
 # skills/recon-methodology.md
 # skills/auth-bypass.md
 # skills/2fa-bypass.md
+# skills/reset-password.md
 # ...
 ```
 
-All 28 playbooks (26 registered + 2 support skills) exist in two places — `skills/<id>.md` (source of truth) and `.agents/skills/<id>/SKILL.md` (runtime copy). `check` fails if either path is missing, any source/runtime pair drifts, an alias points at an unknown skill, or a route references an unregistered id.
+All 30 playbooks (28 registered + 2 support skills) exist in two places — `skills/<id>.md` (source of truth) and `.agents/skills/<id>/SKILL.md` (runtime copy). `check` fails if either path is missing, any source/runtime pair drifts, an alias points at an unknown skill, or a route references an unregistered id.
 
 ```bash
 # Edit skills/<id>.md, then mirror only the changed files:
@@ -255,7 +256,7 @@ The `.githooks/pre-commit` hook runs `sync`, stages updated runtime copies, and 
 ### Multi-agent orchestration
 
 - **One orchestrator** performs every exploit, validation, and severity call. Sub-agents never send exploit payloads.
-- **Five read-only collection sub-agents** in `.opencode/agents/` — `recon-agent`, `dorking-agent`, `js-agent`, `fuzzing-agent`, `understand-agent` — each with `mode: subagent` and `edit` / `subagent` permissions denied in frontmatter.
+- **Five read-only collection sub-agents** in `.opencode/agents/` — `recon-agent`, `osint-agent`, `js-agent`, `fuzzing-agent`, `understand-agent` — each with `mode: subagent` and `edit` / `subagent` permissions denied in frontmatter. `osint-agent` is passive, API-only OSINT (`osint-discovery`): no search-engine dorking, no API-key services, no target contact.
 - **One optional CTF analyzer** — `ctf-agent` — is read-only (`edit` and `subagent` denied) and inspects downloaded artifacts, binaries, metadata, `strings`, and PCAPs. It is not part of the five-agent `/hunt` collection contract; `/ctf` may spawn it to return indicators while the orchestrator performs all exploitation.
 - **Bounded fan-out:** at most 3 concurrent agents, one agent per endpoint, and `fuzzing-agent` is WAF-gated on `recon-agent` output.
 - **Collection is never completion.** Every endpoint a sub-agent returns is re-resolved, re-tested, and recorded by the orchestrator in `notes/tested-variants.md`.
@@ -388,7 +389,7 @@ python3 -m pytest scripts -q
 python3 learning_engine/scripts/audit_learning_engine.py --seed
 ```
 
-Expected results: `sync` reports all 28 skill files in sync, the registry check prints `OK: registry contract valid (26 skills, 12 agents, 9 commands)`, the suite reports `83 passed`, and the audit exits 0 with SQLite integrity `ok`.
+Expected results: `sync` reports all 30 skill files in sync, the registry check prints `OK: registry contract valid (28 skills, 12 agents, 9 commands)`, the suite reports `83 passed`, and the audit exits 0 with SQLite integrity `ok`.
 
 ### Start a scoped session
 
@@ -412,7 +413,7 @@ Expected results: `sync` reports all 28 skill files in sync, the registry check 
    /hunt app.example.com
    ```
 
-The command resolves skills, captures a baseline, and starts the exploit loop. `--mode` accepts `hunt`, `scan`, `recon`, `dorking`, `understand`, `report`, `update`, `mindmap`, and `ctf`; offline modes and local CTF challenges use `--workspace-only` and create no target tree. In `ctf` mode, targets may be bare IPs or `host:port`.
+The command resolves skills, captures a baseline, and starts the exploit loop. `--mode` accepts `hunt`, `scan`, `recon`, `osint`, `understand`, `report`, `update`, `mindmap`, and `ctf`; offline modes and local CTF challenges use `--workspace-only` and create no target tree. In `ctf` mode, targets may be bare IPs or `host:port`.
 
 ---
 
@@ -423,7 +424,7 @@ The command resolves skills, captures a baseline, and starts the exploit loop. `
 | `/hunt` | `hunt` | Full scoped hunt: preflight, skill resolution, five collection sub-agents, orchestrator-driven exploitation with Chrome DevTools |
 | `/scan` | `scan` | Low-impact scan triage; scanner output is treated as a lead generator, never as the deliverable |
 | `/recon` | `recon` | Exploit-first, scope-safe surface discovery and attack-surface prioritization |
-| `/dorking` | `dorking` | Public-source and search-engine queries with no traffic to the target |
+| `/osint` | `osint` | Passive, API-only OSINT (crt.sh, Wayback CDX, DNS/WHOIS/RDAP, TLS SANs); no search-engine dorking |
 | `/understand` | `understand` | Explain the current target, findings, trust boundaries, and open questions |
 | `/update` | `update` | Offline `fetch → process → index → learn` pipeline; makes no target requests |
 | `/report` | `report` | Turn a confirmed finding into a submission-ready report after the FP gate passes |
@@ -481,7 +482,7 @@ python3 -m pytest scripts -q
 ├── prioritization.md             # P1-P4 impact framework and signal engine
 ├── agent-briefing.md             # regenerated session-start knowledge state
 ├── runtime/
-│   ├── registry.json             # canonical contract: 26 skills, 12 agents, 9 commands
+│   ├── registry.json             # canonical contract: 28 skills, 12 agents, 9 commands
 │   ├── opencode/                 # loader, orchestration, manifest, 6 role contracts
 │   └── antigravity/              # thin alternate loader and manifest
 ├── .opencode/
@@ -497,7 +498,7 @@ python3 -m pytest scripts -q
 │   ├── fetch.py process.py index.py learn.py
 │   └── test_*.py                 # 83 tests across registry, gates, engine, pipeline
 ├── learning_engine/              # SQLite storage, 5 hooks, scoring, retrieval, analytics
-├── skills/                       # source of truth: 26 registered + 2 support skills
+├── skills/                       # source of truth: 28 registered + 2 support skills
 ├── .agents/skills/               # generated SKILL.md mirrors; never edited directly
 ├── memory/                       # lessons, patterns, methodology, FP DB, 12 target checklists
 ├── writeups/                     # raw/, processed/, index.md, sources.json, metadata/

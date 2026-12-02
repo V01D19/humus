@@ -13,7 +13,7 @@ The foundation playbook. Every session starts here, even when a specialist skill
 is already obvious.
 
 <!-- Authority: AGENTS.md > prioritization.md > this skill. Do not weaken scope, evidence or FP gates. -->
-<!-- Passive steps are safe in /dorking. Active steps require /hunt or /recon scope confirmation. -->
+<!-- Passive steps are safe in /osint. Active steps require /hunt or /recon scope confirmation. -->
 <!-- Tool watchdog rule applies: any tool running > 5 minutes triggers the check below. -->
 
 ## When to use
@@ -56,10 +56,12 @@ Applies to `subfinder`, `amass`, `ffuf`, `nuclei`, `katana`, `gospider`,
 - [ ] Choose the smallest safe test that raises or lowers each hypothesis.
 - [ ] Save raw requests/responses and screenshots before interpreting them.
 
-## Phase 1 — Passive subdomain enumeration (safe in /dorking)
+## Phase 1 — Passive subdomain enumeration (safe in /osint)
 
 <!-- No traffic to the target. All sources are third-party or cached. -->
 
+- [ ] Confirm wildcard scope rules and excluded hosts before merging results.
+- [ ] Prefer passive sources first; active resolution must stay inside scope.
 - [ ] `subfinder -d <root> -all -recursive -o subs_subfinder.txt`
 - [ ] `assetfinder --subs-only <root> | sort -u > subs_assetfinder.txt`
 - [ ] `amass enum -passive -d <root> -o subs_amass.txt`
@@ -84,6 +86,20 @@ Applies to `subfinder`, `amass`, `ffuf`, `nuclei`, `katana`, `gospider`,
 - [ ] Tag each live host: `200 / 301 / 302 / 401 / 403 / 404 / 500`
 - [ ] **404 → wayback + fuzz** (specialist skill: `403-bypass`, `web-app-mapping`)
 - [ ] **403 → 403-bypass skill**
+- [ ] Store raw output under `subdomains/` and a deduplicated list under `urls/`.
+- [ ] Compare discovered hosts with the program's declared scope; add a scope
+      citation for every host that will be tested further.
+
+### False positives (subdomain discovery)
+
+- Wildcard DNS answering for random labels — verify with
+  `dig A random1234567.<root>`; a wildcard answer is not a host.
+- CDN edge names that resolve to the same application.
+- Historical certificate-transparency names that no longer resolve.
+- A dangling CNAME or unclaimed bucket is a **lead for `subdomain-takeover`**,
+  not a takeover until claimability and a benign canary are proven.
+- Scope alone is not a vulnerability: report a discovered host only when it
+  creates a concrete security impact.
 
 ## Phase 3 — Subdomain & vhost fuzzing (bounded)
 
@@ -163,18 +179,15 @@ Applies to `subfinder`, `amass`, `ffuf`, `nuclei`, `katana`, `gospider`,
 - [ ] `nuclei -l live.txt -t exposures/ -o nuclei_exposures.txt` (templates only, bounded)
 - [ ] Every tool: log wordlist, threads, rate, duration; watchdog applies.
 
-## Phase 10 — Passive dorking (safe in /dorking)
+## Phase 10 — Passive OSINT (safe in /osint)
 
-- [ ] `site:<root> ext:env|config|log|sql|bak|old`
-- [ ] `site:<root> "DB_PASSWORD"|"api_key"|"token"|"password="`
-- [ ] `site:<root> intitle:"index of" .git|.vscode|backup`
-- [ ] `site:<root> inurl:admin|login|dashboard|phpinfo.php`
-- [ ] `site:docs.google.com/spreadsheets "<root>"`
-- [ ] GitHub dorks (org-scoped): `org:<org> "eyJ"`, `org:<org> path:. "DATABASE_URL"`,
-      `org:<org> filename:.env`, `org:<org> extension:pem private`, plus the full
-      GitHub dork table in `references/` — **read-only**
-- [ ] `GitDorker.py -tf tokens -q <root> -d dorks/medium_dorks.txt`
-- [ ] Exploit-DB GHDB as a reference: `references/GHDB.md`
+- [ ] Load `osint-discovery` and follow its preparation, people, organization,
+      geospatial and technical phases.
+- [ ] Query only keyless passive APIs: `crt.sh` JSON, Wayback CDX,
+      DNS/CNAME/WHOIS/RDAP, TLS SANs.
+- [ ] Correlate with two independent sources before trusting a hit.
+- [ ] No search-engine dorking, no API-key services, no target traffic.
+- [ ] 60-second timeout per source; on 403/429/CAPTCHA/consent, record and stop.
 
 ## Phase 11 — Prioritization and routing
 
@@ -191,6 +204,9 @@ Applies to `subfinder`, `amass`, `ffuf`, `nuclei`, `katana`, `gospider`,
 - Multi-tenant object identifiers or privileged workflows.
 - Publicly exposed admin, debug or storage surfaces.
 - Test/staging subdomain running older code.
+- Host serving a different application or admin panel.
+- Dangling cloud CNAME or unclaimed bucket reference (route to `subdomain-takeover`).
+- Certificate names that reveal internal-only services.
 - API version drift (v1 vs v3).
 - Verified secret reachable from a public artifact.
 
@@ -199,6 +215,9 @@ Applies to `subfinder`, `amass`, `ffuf`, `nuclei`, `katana`, `gospider`,
 - One directory per hypothesis under `evidence/`.
 - Redact secrets and third-party data; keep raw locally.
 - Keep request/response pairs reproducible with the same account state.
+- For subdomain discovery: record the command, timestamp, source and full output,
+  plus a screenshot of the landing page and response headers for each host that
+  will be tested further.
 - Never modify or delete target data to prove impact.
 - Stop at the first sensitive record; do not enumerate further.
 

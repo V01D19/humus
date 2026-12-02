@@ -192,7 +192,7 @@ Spawn at `hunt_start`, fire-and-forget, maximum **3 concurrent**:
 | Sub-agent | Mission | Output | Hard boundary |
 | --- | --- | --- | --- |
 | `recon-agent` | Map surface, fingerprint tech/WAF/CDN, inventory routes | Hosts, routes, params, tech, WAF/CDN status, evidence paths | No exploit payloads, no aggressive fuzzing |
-| `dorking-agent` | Public-source, dork, certificate, code-host discovery | Candidate hosts, docs, leaks, redacted credential references | Never touch the target with attack traffic |
+| `osint-agent` | Passive, API-only OSINT discovery (crt.sh, Wayback CDX, DNS/WHOIS/RDAP, TLS SANs, referenced docs) | Candidate hosts, docs, leaks, redacted credential references | Search-engine UIs, API-key services, any target traffic |
 | `js-agent` | Deep JavaScript analysis | Endpoints, params, roles, DOM sinks, source maps, auth hints | No payloads, no validation |
 | `fuzzing-agent` | Tech-aware path/content discovery | Paths, status/length clusters, WAF behavior | WAF-gated; no DoS volume |
 | `understand-agent` | Auth-first app understanding | Live session handoff, role matrix, state machine, trust boundaries | **NO testing**; no payloads |

@@ -215,7 +215,7 @@ def test_preflight_accepts_testing_subdir_and_ensure_session(tmp_path: Path) -> 
 def test_preflight_in_process_unit_contract(tmp_path: Path) -> None:
     workspace = make_workspace(tmp_path)
     result = rp.preflight(
-        "dorking",
+        "osint",
         "app.example.com",
         root_domain="example.com",
         scope="example.com,*.example.com",

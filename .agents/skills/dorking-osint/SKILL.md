@@ -1,1 +1,0 @@
-../../../skills/dorking-osint.md

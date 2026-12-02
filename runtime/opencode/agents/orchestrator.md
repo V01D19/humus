@@ -4,7 +4,7 @@
 
 ## Inputs
 
-- `mode` (`recon`, `hunt`, `scan`, `dorking`, `understand`, `report`, `update`, `mindmap`)
+- `mode` (`recon`, `hunt`, `scan`, `osint`, `understand`, `report`, `update`, `mindmap`)
 - `target` and `root_domain`
 - explicit `scope` patterns
 - workspace root

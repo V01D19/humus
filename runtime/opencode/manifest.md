@@ -6,7 +6,7 @@
 | --- | --- |
 | **Version** | `1.0` (registry version `1`) |
 | **Runtime** | OpenCode — Practical 4-Phase Interleaved Flow |
-| **Last Updated** | `2026-11-29` |
+| **Last Updated** | `2026-12-02` |
 | **Purpose** | Define what OpenCode provides, requires, and governs. The canonical source is `../registry.json` (`runtime/registry.json`); this file is a hand-maintained compatibility view. |
 
 > **Do not regenerate.** This is a hand-maintained compatibility document, not a
@@ -30,18 +30,18 @@ inventory and contract summary.
 
 | Dimension | OpenCode runtime |
 | --- | --- |
-| **Architecture** | Multi-Agent: one `orchestrator` plus five collection sub-agents (`dorking-agent`, `recon-agent`, `js-agent`, `fuzzing-agent`, `understand-agent`). The orchestrator does **ALL** exploitation and validation. |
-| **Workflow** | Exploit-first orchestrator: BOOT → resolve skills → immediate exploit loop with bounded dorking, recon, JS, fuzzing, and understanding → validate → REPORT. |
+| **Architecture** | Multi-Agent: one `orchestrator` plus five collection sub-agents (`osint-agent`, `recon-agent`, `js-agent`, `fuzzing-agent`, `understand-agent`). The orchestrator does **ALL** exploitation and validation. |
+| **Workflow** | Exploit-first orchestrator: BOOT → resolve skills → immediate exploit loop with bounded OSINT, recon, JS, fuzzing, and understanding → validate → REPORT. |
 | **Context strategy** | The orchestrator loads foundations plus `runtime/opencode/ORCHESTRATION.md` (the latter at the first phase gate per `AGENTS.md` §2.1). Sub-agents get fresh isolated context per spawn. |
 | **Skill activation** | Every agent resolves the scenario via `scripts/skill_registry.py` and loads every returned active skill path. |
-| **Sub-agent types** | `dorking-agent`, `recon-agent`, `js-agent`, `fuzzing-agent`, `understand-agent`. |
+| **Sub-agent types** | `osint-agent`, `recon-agent`, `js-agent`, `fuzzing-agent`, `understand-agent`. |
 | **Phase coverage** | BOOT (<5 min) → DISPATCH (parallel sub-agents) → SYNTHESIS → EXPLOIT (orchestrator direct) → REPORT (gated). |
 | **Parameter testing** | Orchestrator only; comprehensive coverage of all applicable vectors. |
 | **Memory model** | The orchestrator maintains `memory/CONTEXT_LEDGER.md`, sub-agent summaries, and the tested-variant ledger. Sub-agents are stateless across spawns. |
 | **Scope model** | Scope is locked at start. The scope-expansion protocol in `AGENTS.md` §3.6 is applied before any expansion. Sub-agents inherit scope constraints. |
 | **Learning** | The orchestrator calls the learning engine. Sub-agents do not persist learning. |
 | **Reporting** | Gated — no auto-reports. A REPORTABLE finding is eligible, not submitted. |
-| **Parallelism** | Maximum 3 concurrent sub-agents: recon → dorking → understand → js → fuzzing waves. |
+| **Parallelism** | Maximum 3 concurrent sub-agents: recon → OSINT → understand → js → fuzzing waves. |
 
 ### 2.1 Registered commands (compatibility view)
 
@@ -50,7 +50,7 @@ inventory and contract summary.
 | `hunt` | `.opencode/commands/hunt.md` | Run a scoped hunting session against an authorized target. |
 | `scan` | `.opencode/commands/scan.md` | Run a low-impact automated scan and triage the output. |
 | `recon` | `.opencode/commands/recon.md` | Discover and map the target surface. |
-| `dorking` | `.opencode/commands/dorking.md` | Generate and execute safe OSINT and dork queries. |
+| `osint` | `.opencode/commands/osint.md` | Passive OSINT collection via osint-agent and osint-discovery; no search-engine dorking. |
 | `understand` | `.opencode/commands/understand.md` | Explain the current target, findings, and open questions. |
 | `update` | `.opencode/commands/update.md` | Run the offline writeup ingestion and learning pipeline. |
 | `report` | `.opencode/commands/report.md` | Turn a confirmed finding into a submission-ready report. |
@@ -176,17 +176,18 @@ orchestrator exploits.
 
 | Agent ID | Role | Tool whitelist | Max spawns/session | Context |
 | --- | --- | --- | ---: | --- |
-| `dorking-agent` | Passive OSINT: public-source and search-engine discovery without touching the target. | `read`, `glob`, `grep`, `web_search`, `bash` (public sources only) | 2 | fresh child |
-| `recon-agent` | Passive and active recon: subdomains, URLs, tech fingerprint, DNS brute-force, port probes, HTTP probes, WAF/CDN detection. | `read`, `glob`, `grep`, `web_search`, `bash` (`subfinder`, `amass`, `httpx`, `katana`, `waybackurls`, `gau`, `curl`, `Test-NetConnection`) | 2 | fresh child |
+| `osint-agent` | Passive OSINT: API-only public-source discovery without search-engine dorking or target contact. | `read`, `glob`, `grep`, `webfetch` (keyless public APIs only), `bash` (passive API calls only; no `web_search`) | 2 | fresh child |
+| `recon-agent` | Passive and active recon: subdomains, dangling-DNS takeover candidates, URLs, tech fingerprint, DNS brute-force, port probes, HTTP probes, WAF/CDN detection. | `read`, `glob`, `grep`, `web_search`, `bash` (`subfinder`, `amass`, `httpx`, `katana`, `waybackurls`, `gau`, `curl`, `Test-NetConnection`) | 2 | fresh child |
 | `js-agent` | JavaScript bundle and source-map analysis; AUTH-AWARE. | `read`, `glob`, `grep`, `web_search`, `bash` (`curl`, `python`), Chrome MCP | 4 | fresh child |
 | `fuzzing-agent` | Tech-aware endpoint and parameter fuzzing; WAF-GATED. | `read`, `write`, `glob`, `bash` (`ffuf`, `curl`, `httpx`) | 6 | fresh child |
 | `understand-agent` | AUTH-FIRST browse and click; maps the app and delivers the live session to `notes/auth_session.md`; **NO testing**. | `read`, `glob`, `grep`, `web_search`, `bash` (safe GET only), Chrome MCP | 2 | fresh child |
 
 Agent-specific boundaries:
 
-- `dorking-agent` is **purely passive**. It never sends a request to the target.
+- `osint-agent` is **purely passive**. It never sends a request to the target.
 - `recon-agent` performs discovery and fingerprinting only. No exploit payloads,
-  no aggressive fuzzing, no auth bypass.
+  no aggressive fuzzing, no auth bypass. It reports dangling CNAME/NS/MX
+  candidates from `subdomain-takeover` but never claims a resource.
 - `js-agent` is **auth-aware**. It may log in with the owned account to collect
   gated bundles. It extracts and inventories only; no payloads, no validation.
 - `fuzzing-agent` is **WAF-gated**. It waits for `recon-agent` WAF/CDN status
@@ -225,7 +226,7 @@ procedure, output format, and quality rules. The longer prose briefing remains a
 
 | Executable agent file | Agent |
 | --- | --- |
-| `.opencode/agents/dorking-agent.md` | `dorking-agent` |
+| `.opencode/agents/osint-agent.md` | `osint-agent` |
 | `.opencode/agents/recon-agent.md` | `recon-agent` |
 | `.opencode/agents/js-agent.md` | `js-agent` |
 | `.opencode/agents/fuzzing-agent.md` | `fuzzing-agent` |
@@ -289,10 +290,10 @@ Every hunt follows this orchestrated dispatch sequence.
    `evidence/`) → session bootstrap → record `READY TO DISPATCH`.
 
 2. **DISPATCH ALL COLLECTION AGENTS at `hunt_start`:** maximum 3 concurrent.
-   Start `recon-agent` + `dorking-agent` + `understand-agent` first, then
+   Start `recon-agent` + `osint-agent` + `understand-agent` first, then
    `js-agent` + `fuzzing-agent` as slots free.
    - `recon-agent`: passive + active recon plus WAF/CDN detection.
-   - `dorking-agent`: passive OSINT.
+   - `osint-agent`: passive OSINT.
    - `understand-agent`: auth-first, delivers the live session — no re-login.
    - `js-agent`: auth-aware bundle and source-map analysis.
    - `fuzzing-agent`: WAF-gated path and parameter discovery.
@@ -330,7 +331,7 @@ Every hunt follows this orchestrated dispatch sequence.
 
 | Wave | Agents | Trigger |
 | --- | --- | --- |
-| **Wave 1** | `recon-agent`, `dorking-agent`, `understand-agent` | `hunt_start` |
+| **Wave 1** | `recon-agent`, `osint-agent`, `understand-agent` | `hunt_start` |
 | **Wave 2** | `js-agent`, `fuzzing-agent` | As Wave 1 slots free; `fuzzing-agent` also waits for the WAF gate |
 
 ### 6.4 Key discipline requirements
@@ -396,17 +397,17 @@ This is a compressed compatibility trigger map. The canonical source is
 
 | Category | Registered skills | Notes |
 | --- | --- | --- |
-| **Recon/Discovery** | `recon-methodology`, `subdomain-enumeration`, `dorking-osint`, `web-app-mapping` | Foundation plus passive and active surface discovery. |
+| **Recon/Discovery** | `recon-methodology`, `subdomain-takeover`, `osint-discovery`, `web-app-mapping` | Foundation plus passive OSINT, dangling-DNS takeover detection, and active surface discovery. |
 | **Access-control bypass** | `403-bypass` | 401/403 bypass via path, header, method, encoding and parser differentials. |
 | **APIs** | `api-testing` | REST, GraphQL, schema, and authorization review. |
 | **Parameters** | **None registered** | Record a coverage gap. Use `web-app-mapping` for parameter discovery only; do not invent a parameter skill. |
-| **Auth** | `auth-bypass`, `2fa-bypass` | Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, enumeration, brute-force bypass, token prediction. |
+| **Auth** | `auth-bypass`, `2fa-bypass`, `reset-password` | Login bypass, password-reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, enumeration, brute-force bypass, token prediction. |
 | **Authz** | `idor-access-control` | IDOR, BOLA, object and tenant boundaries. |
 | **Client** | `csrf`, `cors`, `clickjacking`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss` | CSRF, CORS, clickjacking, and XSS (reflected, stored, DOM, blind). |
 | **Blind/OOB** | `blind-xss` | Blind XSS with controlled callback proof; use `ssrf`/`xxe` for other OOB classes and record any coverage gap. |
 | **Realtime** | **No dedicated skill registered** | Use `api-testing` and `business-logic` for WebSocket, race, and state-desync work; record the coverage gap. |
 | **Infrastructure** | **No dedicated skill registered** | Use `recon-methodology` and `cloud-storage-exposure`; record the coverage gap. |
-| **Injection/Parsing** | `sql-injection`, `xxe`, `file-upload` | SQLi, XML parsing, and upload/parser trust boundaries. |
+| **Injection/Parsing** | `sql-injection`, `xxe`, `file-upload`, `path-traversal-lfi` | SQLi, XML parsing, upload/parser trust boundaries, and path traversal/LFI. |
 | **Cloud/Mobile/AI** | `cloud-storage-exposure` | Cloud storage only. No mobile or AI skill is registered; record the coverage gap. |
 | **Web3** | **None registered** | Record a coverage gap; do not invent a Web3 skill. |
 | **Workflow/Chain** | `business-logic` | Workflow abuse, state machines, limits, and races. |
@@ -419,12 +420,13 @@ This is a compressed compatibility trigger map. The canonical source is
 | Skill ID | Route | Source | Runtime | Summary |
 | --- | --- | --- | --- | --- |
 | `recon-methodology` | `foundation` | `skills/recon-methodology.md` | `.agents/skills/recon-methodology/SKILL.md` | Scope validation, target modeling, passive and active surface discovery, baseline capture and evidence discipline. |
-| `subdomain-enumeration` | `recon` | `skills/subdomain-enumeration.md` | `.agents/skills/subdomain-enumeration/SKILL.md` | Passive and active subdomain discovery with scope-safe validation. |
-| `dorking-osint` | `recon` | `skills/dorking-osint.md` | `.agents/skills/dorking-osint/SKILL.md` | Search-engine and public-source discovery without touching the target. |
+| `subdomain-takeover` | `recon` | `skills/subdomain-takeover.md` | `.agents/skills/subdomain-takeover/SKILL.md` | Dangling DNS (CNAME/NS/MX) detection, provider fingerprint matching, NXDOMAIN vs HTTP-body classification, claim procedures, and post-takeover impact assessment (cookies, CORS, CSP, OAuth, TLS). |
+| `osint-discovery` | `recon` | `skills/osint-discovery.md` | `.agents/skills/osint-discovery/SKILL.md` | Passive open-source intelligence using free, keyless tools and public sources: preparation, collection, correlation, analysis and reporting — no dorking, no API-key services. |
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | `.agents/skills/web-app-mapping/SKILL.md` | Map routes, parameters, roles and state transitions from what the app already exposes: portrait, business plane, JS/API inventory, response classification, object graph and same-skin collapse — before any testing. |
 | `403-bypass` | `recon` | `skills/403-bypass.md` | `.agents/skills/403-bypass/SKILL.md` | Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded. |
 | `auth-bypass` | `auth` | `skills/auth-bypass.md` | `.agents/skills/auth-bypass/SKILL.md` | Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, account enumeration, brute-force resistance bypass, token prediction and session bypass. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | `.agents/skills/2fa-bypass/SKILL.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
+| `reset-password` | `auth` | `skills/reset-password.md` | `.agents/skills/reset-password/SKILL.md` | Password reset and account-recovery abuse: host-header poisoning, token manipulation taxonomy, email parameter injection, token prediction/brute-force, enumeration, response manipulation and post-reset session persistence. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | `.agents/skills/idor-access-control/SKILL.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
 | `sql-injection` | `sqli` | `skills/sql-injection.md` | `.agents/skills/sql-injection/SKILL.md` | Error, boolean, time, UNION, stacked, second-order and OOB SQL injection across MySQL, MSSQL, Oracle, PostgreSQL, SQLite, DB2, BigQuery and Cassandra. |
 | `reflected-xss` | `xss` | `skills/reflected-xss.md` | `.agents/skills/reflected-xss/SKILL.md` | Reflected cross-site scripting with output-context selection, filter/WAF bypass ladder, multi-reflection, parameter-name reflection, CSP applicability and browser execution proof. |
@@ -434,6 +436,7 @@ This is a compressed compatibility trigger map. The canonical source is
 | `ssrf` | `ssrf` | `skills/ssrf.md` | `.agents/skills/ssrf/SKILL.md` | Internal reachability, URL-parser bypass, cloud metadata, gopher/TCP injection, DNS rebinding, blind SSRF and PDF/headless-browser SSRF chains. |
 | `xxe` | `xxe` | `skills/xxe.md` | `.agents/skills/xxe/SKILL.md` | XML parser entity resolution, file read, OOB exfiltration, SSRF chains, SVG/OOXML/SOAP/SAML contexts and error-based blind XXE. |
 | `file-upload` | `upload` | `skills/file-upload.md` | `.agents/skills/file-upload/SKILL.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
+| `path-traversal-lfi` | `lfi` | `skills/path-traversal-lfi.md` | `.agents/skills/path-traversal-lfi/SKILL.md` | File-path control: traversal encoding ladder (single/double/overlong/null-byte), non-recursive strip bypass, OS-specific targets, PHP wrapper exploitation (filter chain RCE, data://, php://input), and LFI-to-RCE escalation via log/session poisoning. |
 | `api-testing` | `api` | `skills/api-testing.md` | `.agents/skills/api-testing/SKILL.md` | API recon, OpenAPI/schema mining, BOLA/BFLA, mass assignment, hidden parameters, GraphQL introspection/batching, JWT claim trust, header spoofing, JSON parser differentials and separator-based BOLA injection. |
 | `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | `.agents/skills/cloud-storage-exposure/SKILL.md` | Bucket/container discovery, permission review, non-destructive exposure proof and provider-specific control mapping (S3, GCS, Azure Blob) with ownership verification. |
 | `csrf` | `client` | `skills/csrf.md` | `.agents/skills/csrf/SKILL.md` | Cross-site request forgery on state-changing actions: token bypass taxonomy, SameSite edge cases, JSON/multipart CSRF, method override, OAuth state, CORS chains and clickjacking. |

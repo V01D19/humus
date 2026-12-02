@@ -96,7 +96,7 @@ testing/<root-domain>/<subdomain>/
 | Generated manifest | [runtime/opencode/manifest.md](../runtime/opencode/manifest.md) | Inventory; generated, never the source of truth |
 | Agent contracts | `runtime/opencode/agents/*.md` | Orchestrator, five collection agents, compatibility roles |
 | Boot gate | [scripts/runtime_preflight.py](../scripts/runtime_preflight.py) | Scope validation, tree creation, bootstrap |
-| Commands | `.opencode/commands/*.md` | Slash commands: `hunt`, `recon`, `scan`, `dorking`, `understand`, `report`, `update`, `mindmap` |
+| Commands | `.opencode/commands/*.md` | Slash commands: `hunt`, `recon`, `scan`, `osint`, `understand`, `report`, `update`, `mindmap` |
 | Browser config | [opencode.json](../opencode.json) | Chrome DevTools MCP configuration |
 
 ---
@@ -118,7 +118,7 @@ testing/<root-domain>/<subdomain>/
 ### 2.2 Phase 2 — DISCOVERY ↔ EXPLOIT (interleaved)
 
 - Start hunting immediately. Discovery is minimum-viable input, not the mission.
-- Spawn all five collection agents at `hunt_start`, fire-and-forget, at most 3 concurrently: `recon-agent`, `dorking-agent`, `understand-agent`, then `js-agent`, `fuzzing-agent`.
+- Spawn all five collection agents at `hunt_start`, fire-and-forget, at most 3 concurrently: `recon-agent`, `osint-agent`, `understand-agent`, then `js-agent`, `fuzzing-agent`.
 - Reuse the `understand-agent` live session; never re-login or re-register.
 - Respect the WAF gate: `fuzzing-agent` waits for `recon-agent` WAF/CDN status.
 - For every discovered endpoint: resolve skills → build the attack model → test directly → record the result.

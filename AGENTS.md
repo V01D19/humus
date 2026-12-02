@@ -179,7 +179,7 @@ Hard stop on any of these error codes:
 - `invalid_root_domain`
 - `invalid_mode`
 
-Use the matching `--mode` for non-hunt sessions: `recon`, `dorking`, `understand`, `report`, `scan`, `update`, or `mindmap`. The same gates and scope rules apply.
+Use the matching `--mode` for non-hunt sessions: `recon`, `osint`, `understand`, `report`, `scan`, `update`, or `mindmap`. The same gates and scope rules apply.
 
 Never bypass preflight. Never hand-create a testing tree to avoid it. If the target equals the root domain, preflight uses `_root` as the subdomain folder; respect that path.
 
@@ -584,7 +584,7 @@ Spawn five collection agents at `hunt_start`. Fire-and-forget; queue all five, r
 | Agent | Mission | Allowed | Forbidden | Output |
 | --- | --- | --- | --- | --- |
 | `recon-agent` | Map the surface and fingerprint tech/WAF/CDN | Passive and gentle active discovery; HTTP fingerprints; route inventory | Exploit payloads; aggressive fuzzing; auth bypass | Hosts, routes, params, tech, WAF/CDN status, evidence paths |
-| `dorking-agent` | Public-source and search-engine discovery | Dorks, code hosts, certificates, public docs | Touching the target with attack traffic | Candidate hosts, leaks, docs, credentials references (redacted) |
+| `osint-agent` | Passive, API-only OSINT discovery | crt.sh JSON, Wayback CDX, DNS/WHOIS/RDAP, TLS SANs, referenced public docs | Search-engine UIs, API-key services, target traffic | Candidate hosts, leaks, docs, credentials references (redacted) |
 | `js-agent` | Deep JavaScript analysis | Download and parse bundles; extract endpoints, params, roles, secrets references, DOM sinks | Exploit payloads; validating findings | Endpoint/param inventory, auth hints, DOM sinks, source-map paths |
 | `fuzzing-agent` | Tech-aware path and content discovery | Low-impact path fuzzing after the WAF gate | Starting before recon-agent reports WAF/CDN status; DoS volume | Discovered paths, status/length clusters, WAF behavior |
 | `understand-agent` | Auth-first application understanding | Log in with user-provided test accounts; map roles, states, workflows, live session | **NO testing**; no payloads; no validation | Live session handoff, role matrix, state machine, trust boundaries |

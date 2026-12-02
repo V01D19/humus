@@ -28,7 +28,7 @@ Before optional URL history, broad fuzzing, or other collection expands, the orc
 The hunt must cover every registered sub-agent in staged waves. Never wait for collection before exploiting, and never run two agents against the same endpoint. The runtime cap is three concurrent agents. **All exploitation and validation is done by the orchestrator directly — the five sub-agents collect only.**
 
 - `recon-agent`: dispatch at hunt start for minimum-viable host, route, technology, and WAF/CDN detection.
-- `dorking-agent`: dispatch at hunt start for scope-safe public-source discovery.
+- `osint-agent`: dispatch at hunt start for scope-safe public-source discovery.
 - `understand-agent`: dispatch at hunt start — AUTH-FIRST: logs in/registers with the owned account, clicks through the whole app, maps features/roles/auth/data flows, and delivers the live session credentials (notes/auth_session.md) so you never re-login (NO testing).
 - `js-agent`: dispatch at hunt start for JS bundle and source map analysis. AUTH-AWARE: it logs in with the owned account when JS only appears after login (best-effort — proceeds with public JS if login is impossible) and hands the session to you.
 - `fuzzing-agent`: dispatch at hunt start for tech-aware endpoint/parameter discovery (WAF-gated by recon-agent output).
@@ -98,7 +98,7 @@ python3 scripts/runtime_preflight.py \
 - Lock scope, fingerprint tech stack, check prior history, load foundations
 - Load `runtime/opencode/loader.md` and `runtime/opencode/ORCHESTRATION.md`
 - Create session bootstrap note
-- **READY TO HUNT** — spawn all 5 collection agents at hunt_start (recon, dorking, understand, js, fuzzing — fire-and-forget), start hunting immediately
+- **READY TO HUNT** — spawn all 5 collection agents at hunt_start (recon, osint, understand, js, fuzzing — fire-and-forget), start hunting immediately
 
 ### Phase 2: HUNT + Parallel Sub-Agents (continuous, never stops)
 
@@ -106,7 +106,7 @@ python3 scripts/runtime_preflight.py \
 YOU (hunt immediately):                     SUB-AGENTS (background):
 ─────────────────────                       ────────────────────────
 • Initial surface grab (wayback, gau)       • recon-agent runs
-• Test obvious endpoints (login, api,       • dorking-agent runs
+• Test obvious endpoints (login, api,       • osint-agent runs
   admin, graphql) right now                 • understand-agent maps the app
 • As you find things → test them            • js-agent runs
 • Sub-agent results arrive mid-hunt → read  • fuzzing-agent runs (WAF-gated)

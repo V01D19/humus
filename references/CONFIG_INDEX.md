@@ -48,9 +48,9 @@ path with `../` to open it.
 
 | Entry point | Path | Purpose |
 | --- | --- | --- |
-| Slash commands | `.opencode/commands/*.md` | `hunt`, `recon`, `scan`, `dorking`, `understand`, `report`, `update`, `mindmap` |
+| Slash commands | `.opencode/commands/*.md` | `hunt`, `recon`, `scan`, `osint`, `understand`, `report`, `update`, `mindmap` |
 | Orchestrator contract | [runtime/opencode/agents/orchestrator.md](../runtime/opencode/agents/orchestrator.md) | Session ownership and hard stops |
-| Collection agents | `runtime/opencode/agents/*-agent.md` | `recon-agent`, `dorking-agent`, `js-agent`, `fuzzing-agent`, `understand-agent` |
+| Collection agents | `runtime/opencode/agents/*-agent.md` | `recon-agent`, `osint-agent`, `js-agent`, `fuzzing-agent`, `understand-agent` |
 | Update pipeline | `bash scripts/update.sh all` | Fetch → process → index → learn → rebuild briefing |
 | Browser config | [opencode.json](../opencode.json) | Chrome DevTools MCP for actions and visibility |
 | Boot gate | [scripts/runtime_preflight.py](../scripts/runtime_preflight.py) | Scope validation, tree creation, bootstrap |

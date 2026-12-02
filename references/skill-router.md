@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | **Version** | `1.0` (registry version `1`) |
-| **Last Updated** | `2026-11-28` |
+| **Last Updated** | `2026-12-02` |
 | **Purpose** | Route hunters to the correct skills based on the discovered attack surface. |
 | **Authoritative sources** | `runtime/registry.json` and `scripts/skill_registry.py` are AUTHORITATIVE. |
 | **Compatibility status** | This table is a human-readable compatibility cross-check, not a second registry. |
@@ -81,8 +81,8 @@ python3 scripts/skill_registry.py resolve \
 | SMS / email OTP | One-time code delivered by SMS or email | `auth-bypass`, `business-logic` | No OTP delivery channel | Code reuse, expiry, cross-account binding, rate-limit gaps, race on verification, delivery-channel swap. |
 | Backup codes | Static recovery codes for MFA | `auth-bypass`, `business-logic` | No recovery-code feature | Code reuse, weak generation, lack of invalidation after use, enumeration. |
 | WebAuthn / FIDO2 | Browser credential API; authenticator registration/assertion | `auth-bypass`, `cors` | No browser credential/authenticator flow | Origin/RP-ID checks, challenge reuse, user-verification downgrade, credential confusion. Coverage gap: no dedicated WebAuthn skill is registered. |
-| Reset link | Password-reset link with token in URL or body | `auth-bypass`, `idor-access-control`, `false-positive-analysis` | No password-reset or recovery link | Token reuse, token not bound to user, host-header poisoning, expiry, cross-account replay, referrer leakage. |
-| Reset code | Numeric or alphanumeric reset code | `auth-bypass`, `business-logic` | No numeric/alphanumeric reset code | Brute-force resistance, rate limits, code binding, reuse, race on verification. |
+| Reset link | Password-reset link with token in URL or body | `reset-password`, `auth-bypass`, `idor-access-control`, `false-positive-analysis` | No password-reset or recovery link | Token reuse, token not bound to user, host-header poisoning, expiry, cross-account replay, referrer leakage. |
+| Reset code | Numeric or alphanumeric reset code | `reset-password`, `auth-bypass`, `business-logic` | No numeric/alphanumeric reset code | Brute-force resistance, rate limits, code binding, reuse, race on verification. |
 | Security questions | Knowledge-based recovery challenge | `auth-bypass`, `false-positive-analysis` | No knowledge-based recovery | Guessable answers, answer reuse, enumeration, weak reset path after failure. |
 | Verification via old password | Re-authentication or old-password check before a sensitive action | `auth-bypass`, `idor-access-control` | No re-authentication or old-password check | Missing re-auth, password-confusion, session swap, bypass via alternate endpoint. |
 
@@ -139,7 +139,7 @@ python3 scripts/skill_registry.py resolve \
 | SSRF / URL fetchers | Server fetches a user-supplied URL, image, import, preview, webhook | `ssrf`, `api-testing`, `false-positive-analysis` | No server-side URL fetch | Scheme/IP/redirect/DNS-rebinding bypasses; collaborator callback; metadata reachability; stop before secrets. |
 | XXE / XML | XML, SVG, DOCX/XLSX, PDF, SAML, SOAP parser | `xxe`, `api-testing`, `false-positive-analysis` | No XML parser | Internal entity expansion, local file read, parameter entities, OOB callback, SVG/Office vectors. |
 | File uploads | Multipart upload, avatar, document, import, attachment | `file-upload`, `web-app-mapping`, `false-positive-analysis` | No upload/import feature | Extension/MIME mismatch, polyglot, storage path, inline serving, zip-slip, image-processing SSRF. |
-| Path traversal | File path, download name, template path, archive entry | `file-upload`, `web-app-mapping`, `false-positive-analysis` | No file path or download parameter | `../`, encoded/double-encoded, Unicode, absolute path, Windows separators, null byte. Coverage gap: no dedicated traversal skill is registered. |
+| Path traversal / LFI | File path, download name, template path, archive entry, `include()`/`require()` | `path-traversal-lfi`, `file-upload`, `false-positive-analysis` | No file path, download, template, or include parameter | `../`, encoded/double-encoded, Unicode, absolute path, Windows separators, null byte, PHP wrappers, filter-chain RCE, log/session poisoning. |
 | Command injection | Shell, subprocess, argument, or environment-variable input | `web-app-mapping`, `false-positive-analysis` | No shell/command execution surface | Separators, subshells, newline, argument injection, blind/time-based, environment-variable injection. Coverage gap: no dedicated command-injection skill is registered. |
 
 ---
@@ -151,8 +151,9 @@ python3 scripts/skill_registry.py resolve \
 | CORS | `Origin` reflection, credentialed cross-origin API | `cors`, `api-testing`, `false-positive-analysis` | No cross-origin API or browser credential flow | Reflected origin, wildcard with credentials, null origin, preflight gaps, sensitive cross-origin read. |
 | Cache | CDN or reverse-proxy cache; `Cache-Control`, `Vary`, cache keys | `web-app-mapping` | No shared cache/CDN layer | Cache poisoning, cache deception, unkeyed headers, variant confusion. Coverage gap: no dedicated cache skill is registered. |
 | Host headers | `Host`, `X-Forwarded-Host`, `X-Original-URL`, absolute URLs | `web-app-mapping` | No reverse proxy or host-based routing | Host-header poisoning in reset links, routing bypass, absolute-URL confusion. Coverage gap: no dedicated host-header skill is registered. |
-| CDN | Edge layer, origin shielding, CDN-hosted assets | `recon-methodology`, `subdomain-enumeration`, `cloud-storage-exposure` | No CDN or edge layer | Origin discovery, cache behavior, CDN misconfiguration, shared-infrastructure scope traps. |
-| Subdomains | DNS names, certificate transparency, wildcard scope | `subdomain-enumeration`, `recon-methodology`, `dorking-osint` | Single host; no subdomain scope | Passive-first discovery, CNAME takeover, scope-safe resolution, wildcard boundaries. |
+| CDN | Edge layer, origin shielding, CDN-hosted assets | `recon-methodology`, `cloud-storage-exposure` | No CDN or edge layer | Origin discovery, cache behavior, CDN misconfiguration, shared-infrastructure scope traps. |
+| Subdomains | DNS names, certificate transparency, wildcard scope | `recon-methodology`, `subdomain-takeover`, `osint-discovery` | Single host; no subdomain scope | Passive-first discovery, CNAME takeover, scope-safe resolution, wildcard boundaries. |
+| Subdomain takeover | Dangling CNAME/NS/MX, provider fingerprint, NXDOMAIN | `subdomain-takeover`, `false-positive-analysis` | No external DNS delegation or third-party CNAME | NXDOMAIN vs fingerprint match, claimability, GitHub domain verification, NS/MX severity, benign canary proof, cleanup. |
 | VPN / Vcenter / SharePoint appliances | Enterprise appliance login or management surface | `recon-methodology`, `api-testing`, `xxe` | No appliance or enterprise infrastructure in scope | Version fingerprint, default paths, known appliance auth flaws, XML/SOAP parsing. Coverage gap: no dedicated appliance skill is registered. |
 | NTLM | Windows/AD authentication, `WWW-Authenticate: NTLM` | `recon-methodology`, `auth-bypass` | No Windows/AD authentication surface | NTLM relay/coercion indicators, credential leakage, auth downgrade. Coverage gap: no dedicated NTLM skill is registered. |
 
@@ -216,9 +217,8 @@ python3 scripts/skill_registry.py resolve \
 | --- | --- | --- |
 | SSTI | `web-app-mapping`, `reflected-xss`, `false-positive-analysis` | Record the coverage gap; prove rendered output. |
 | Command injection | `web-app-mapping`, `false-positive-analysis` | Record the coverage gap; prove server-side execution safely. |
-| Path traversal | `file-upload`, `web-app-mapping`, `false-positive-analysis` | Record the coverage gap; prove file access with a benign target. |
 | Cache poisoning | `web-app-mapping` | Record the coverage gap; prove cache behavior with a harmless marker. |
-| Host-header injection | `web-app-mapping` | Record the coverage gap; prove the poisoned link or routing effect. |
+| Host-header injection | `reset-password` (reset links), `web-app-mapping` | Record the coverage gap; prove the poisoned link or routing effect. |
 | WebSocket abuse | `api-testing`, `business-logic` | Record the coverage gap; prove message-level authz. |
 | Cloud IAM | `cloud-storage-exposure`, `auth-bypass`, `idor-access-control` | Record the coverage gap; prove least-privilege impact. |
 | Mobile / APK | `recon-methodology`, `api-testing`, `auth-bypass` | Record the coverage gap; test only in-scope mobile APIs. |

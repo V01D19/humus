@@ -202,7 +202,7 @@ hand-create a testing tree to avoid the gate.
 
 5. Verify local tools are available (HTTP client, browser, proxy, callback
    listener). Missing tool -> record the gap; do not improvise.
-6. Spawn ALL 5 collection agents at `hunt_start` -- `recon-agent`, `dorking-agent`,
+6. Spawn ALL 5 collection agents at `hunt_start` -- `recon-agent`, `osint-agent`,
    `understand-agent`, `js-agent`, `fuzzing-agent` -- fire-and-forget, at most 3
    concurrently, one agent per endpoint. Then go EXPLOIT-FIRST: test the first
    value-bearing surface immediately; never wait for a complete inventory or a
@@ -373,7 +373,7 @@ never skip or delete tests to make them pass.
 - `/report` -- formal report from validated findings.
 - `/mindmap <target>` -- consolidate target intelligence.
 - `/recon <root-domain>` -- discovery and surface mapping.
-- `/dorking <root-domain> [topic]` -- safe OSINT/dork queries.
+- `/osint <root-domain> [topic]` -- passive OSINT discovery.
 
 ## 15. BROWSER AUTOMATION STANDARD (OpenCode)
 

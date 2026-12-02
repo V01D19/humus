@@ -47,7 +47,7 @@
      |              |           |           |              |
      v              v           v           v              v
 +------------+ +------------+ +------------+ +----------+ +--------------+
-| recon-     | | dorking-   | | understand-| | js-      | | fuzzing-     |
+| recon-     | | osint-     | | understand-| | js-      | | fuzzing-     |
 | agent      | | agent      | | agent      | | agent    | | agent        |
 | surface,   | | passive    | | auth-first | | bundles, | | WAF-gated    |
 | tech, WAF  | | OSINT only | | live       | | endpoints| | path/param   |
@@ -64,10 +64,10 @@
 ```
 
 1. Every `/hunt` MUST cover all five registered collection stages:
-   `recon-agent`, `dorking-agent`, `js-agent`, `fuzzing-agent`,
+   `recon-agent`, `osint-agent`, `js-agent`, `fuzzing-agent`,
    `understand-agent`. These five are the complete `/hunt` collection contract.
 2. Dispatch all five at `hunt_start`, fire-and-forget.
-3. Cap concurrency at **3**. Start `recon-agent`, `dorking-agent`, and
+3. Cap concurrency at **3**. Start `recon-agent`, `osint-agent`, and
    `understand-agent` first; start `js-agent` and `fuzzing-agent` as slots free.
 4. Never run two agents on one endpoint. Record the endpoint lock in
    `memory/CONTEXT_LEDGER.md`.
@@ -117,16 +117,19 @@ Spawn all five at `hunt_start` per §2. Use the templates below as the `task`
 payload. Replace `{target}` with the exact authorized target, keep each task under
 500 tokens, and add scope, exclusions, and the return contract.
 
-### 4.1 `dorking-agent` — PURELY PASSIVE
+### 4.1 `osint-agent` — PURELY PASSIVE OSINT
 
 - **Trigger:** `hunt_start`.
-- **Boundary:** NO target contact. Public sources only.
+- **Boundary:** NO target contact. Public sources only. NO search-engine dorking.
 - **Template:**
   ```text
-  Purely passive OSINT on {target}. Do NOT send any request to the target.
-  Search Google, GitHub, Shodan, urlscan.io, crt.sh, Wayback, and Postman with
-  tech-stack-targeted dorks. Load the OSINT skill set (`dorking-osint`; aliases
-  `dorking-and-osint-discovery`, `offensive-osint`, `osint-methodology`).
+  Purely passive, API-only OSINT on {target}. Do NOT send any request to the target.
+  Do NOT use Google, Bing, GitHub, Shodan, or any search-engine UI. Do NOT use
+  API-key services. Use only keyless passive APIs: crt.sh JSON, Wayback CDX,
+  DNS/CNAME/WHOIS/RDAP, TLS SANs, and public docs the app already references.
+  Load the OSINT skill (`osint-discovery`; aliases `osint`,
+  `open-source-intelligence`). 60s timeout per source, no retries. On 403/429/
+  CAPTCHA/consent, record the block and stop that source immediately.
   Correlate, dedupe, and classify every result by confidence.
   Return: high-confidence finds (secrets, endpoints, cloud buckets, shadow APIs),
   medium leads, and the next surfaces to test.
@@ -236,7 +239,7 @@ payload. Replace `{target}` with the exact authorized target, keep each task und
 
 1. Start hunting IMMEDIATELY. Do not wait for a plan or a full inventory.
 2. Spawn all five agents at `hunt_start`, fire-and-forget, max 3 concurrent:
-   `recon-agent` + `dorking-agent` + `understand-agent` first, then `js-agent` +
+   `recon-agent` + `osint-agent` + `understand-agent` first, then `js-agent` +
    `fuzzing-agent`.
 3. While they run, query wayback/gau/katana for a quick initial surface.
 4. Test obvious endpoints immediately. Identify and attack the tech stack.
@@ -248,7 +251,7 @@ payload. Replace `{target}` with the exact authorized target, keep each task und
    ```
    Load every returned path from `skills/<skill>.md` or
    `.agents/skills/<skill>/SKILL.md`.
-7. Recon, JS, dorking, fuzzing, and understanding results are inputs to that
+7. Recon, JS, OSINT, fuzzing, and understanding results are inputs to that
    handoff, never substitutes for it.
 8. Update the chain board after every test:
    `testing/<root-domain>/<subdomain>/notes/chain-board.md`.
@@ -327,7 +330,7 @@ never widen the agent's configured tools in the prompt.
 
 ```text
 subagent({
-  agent: "<recon-agent|dorking-agent|js-agent|fuzzing-agent|understand-agent>",
+  agent: "<recon-agent|osint-agent|js-agent|fuzzing-agent|understand-agent>",
   description: "<3-5 word label>",
   prompt: "<clear, specific task under 500 tokens: target, scope, trigger,
             files to read, and the exact return contract>",
@@ -354,7 +357,7 @@ Per-agent call targets:
 | Agent | `agent` | Example prompt focus |
 | --- | --- | --- |
 | Recon | `recon-agent` | DNS, HTTP probe, port probe, TLS fingerprint |
-| Dorking | `dorking-agent` | Search engines, GitHub, Shodan, urlscan, crt.sh, Wayback, Postman |
+| OSINT | `osint-agent` | Passive keyless APIs: crt.sh JSON, Wayback CDX, DNS/WHOIS/RDAP, TLS SANs, referenced docs; no search-engine dorking |
 | JS | `js-agent` | Browser, HTTP fetch, JS parser, source-map fetch |
 | Fuzzing | `fuzzing-agent` | ffuf, HTTP client, wordlists |
 | Understand | `understand-agent` | Browser + DevTools MCP, HTTP client |
@@ -408,7 +411,7 @@ Error handling:
 | --- | ---: | --- |
 | System + foundations | 5% | Briefing, this file, active flow |
 | Sub-agent task queue | 5% | Pending tasks and endpoint locks |
-| Sub-agent summaries | 25% | Compact summaries, including dorking + understand finds |
+| Sub-agent summaries | 25% | Compact summaries, including OSINT + understand finds |
 | Variant ledger | 10% | Tested variants and results |
 | History (last turns) | 15% | Recent conversation |
 | Tool outputs | 10% | Orchestrator's own only |
