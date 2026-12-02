@@ -17,11 +17,11 @@ Foundation: `recon-methodology`
 | `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | Login, session, token, MFA and account-recovery weaknesses. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
-| `sql-injection` | `sqli` | `skills/sql-injection.md` | Error, boolean, time and out-of-band SQL injection validation. |
+| `sql-injection` | `sqli` | `skills/sql-injection.md` | Error, boolean, time, UNION, stacked, second-order and OOB SQL injection across MySQL, MSSQL, Oracle, PostgreSQL, SQLite, DB2, BigQuery and Cassandra. |
 | `cross-site-scripting` | `xss` | `skills/cross-site-scripting.md` | Reflected, stored and DOM XSS with execution-context proof. |
 | `ssrf` | `ssrf` | `skills/ssrf.md` | Internal reachability, redirect bypass and cloud metadata impact. |
 | `xxe` | `xxe` | `skills/xxe.md` | XML parser entity resolution, file read and SSRF chains. |
-| `file-upload` | `upload` | `skills/file-upload.md` | Extension, MIME, polyglot and storage-path upload weaknesses. |
+| `file-upload` | `upload` | `skills/file-upload.md` | Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage. |
 | `api-testing` | `api` | `skills/api-testing.md` | REST and GraphQL authorization, schema and input-handling review. |
 | `cloud-storage-exposure` | `cloud` | `skills/cloud-storage-exposure.md` | Bucket discovery, permission review and non-destructive exposure proof. |
 | `client-side-testing` | `client` | `skills/client-side-testing.md` | CSRF, CORS, postMessage, clickjacking and browser policy issues. |

@@ -88,9 +88,9 @@
       "path": "skills/sql-injection.md",
       "runtime_path": ".agents/skills/sql-injection/SKILL.md",
       "aliases": ["sqli", "sql", "sql-injection"],
-      "triggers": ["sql", "sqli", "sql injection", "database", "blind", "union"],
+      "triggers": ["sql", "sqli", "sql injection", "database", "blind", "union", "boolean blind", "time blind", "error based", "out of band", "oob", "second order", "stacked queries", "waf bypass", "sqli waf"],
       "route": "sqli",
-      "summary": "Error, boolean, time and out-of-band SQL injection validation."
+      "summary": "Error, boolean, time, UNION, stacked, second-order and OOB SQL injection across MySQL, MSSQL, Oracle, PostgreSQL, SQLite, DB2, BigQuery and Cassandra."
     },
     {
       "id": "cross-site-scripting",
@@ -128,9 +128,9 @@
       "path": "skills/file-upload.md",
       "runtime_path": ".agents/skills/file-upload/SKILL.md",
       "aliases": ["upload", "file-upload", "unrestricted-upload"],
-      "triggers": ["upload", "file upload", "multipart", "content type", "extension"],
+      "triggers": ["upload", "file upload", "multipart", "content type", "extension", "polyglot", "parser differential", "zip slip", "imagetragick", "presigned url"],
       "route": "upload",
-      "summary": "Extension, MIME, polyglot and storage-path upload weaknesses."
+      "summary": "Validation bypass, storage-path abuse, parser differentials, processing-chain exploitation and upload-to-RCE chains across PHP, ASP, JSP, IIS, Nginx, Apache, ImageMagick, FFmpeg and cloud storage."
     },
     {
       "id": "api-testing",
@@ -310,6 +310,13 @@
     "sqli": ["sql-injection"],
     "blind sql": ["sql-injection"],
     "union select": ["sql-injection"],
+    "boolean blind": ["sql-injection"],
+    "time blind": ["sql-injection"],
+    "error based": ["sql-injection"],
+    "out of band": ["sql-injection"],
+    "second order": ["sql-injection"],
+    "stacked queries": ["sql-injection"],
+    "sqli waf": ["sql-injection"],
     "cross site scripting": ["cross-site-scripting"],
     "xss": ["cross-site-scripting"],
     "dom xss": ["cross-site-scripting"],
@@ -323,6 +330,11 @@
     "bola": ["idor-access-control"],
     "file upload": ["file-upload"],
     "unrestricted upload": ["file-upload"],
+    "polyglot": ["file-upload"],
+    "parser differential": ["file-upload"],
+    "zip slip": ["file-upload"],
+    "imagetragick": ["file-upload"],
+    "presigned url": ["file-upload"],
     "subdomain": ["subdomain-enumeration"],
     "subdomain takeover": ["subdomain-enumeration"],
     "subdomain enumeration": ["subdomain-enumeration"],
