@@ -17,7 +17,7 @@ permissions:
 ## Inputs
 
 - target, owned account, and `login.md`
-- registered skills: `web-app-mapping`, `auth-bypass`, `jwt`, `oauth`, `open-redirect`
+- registered skills: `web-app-mapping`, `auth-bypass`, `jwt`, `oauth`, `open-redirect`, `access-admin-panel`
 
 ## Workflow
 

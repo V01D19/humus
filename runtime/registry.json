@@ -63,6 +63,16 @@
       "summary": "Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, account enumeration, brute-force resistance bypass, token prediction and session bypass."
     },
     {
+      "id": "access-admin-panel",
+      "name": "Access Admin Panel",
+      "path": "skills/access-admin-panel.md",
+      "runtime_path": ".agents/skills/access-admin-panel/SKILL.md",
+      "aliases": ["access-admin-panel", "admin-panel", "admin-access", "admin-bypass"],
+      "triggers": ["admin panel", "admin login", "admin bypass", "default credentials", "admin access", "x-original-url", "admin authorization bypass"],
+      "route": "auth",
+      "summary": "Admin panel access: discovery, default credentials, authentication bypass (SQLi/NoSQL/XPath/LDAP/array-params/response-manip), and authorization bypass (header/path/method/IDOR) — non-destructive proof only."
+    },
+    {
       "id": "2fa-bypass",
       "name": "2FA and MFA Bypass",
       "path": "skills/2fa-bypass.md",
@@ -335,6 +345,10 @@
     "open-redirect": "open-redirect",
     "url-redirect": "open-redirect",
     "redirect": "open-redirect",
+    "access-admin-panel": "access-admin-panel",
+    "admin-panel": "access-admin-panel",
+    "admin-access": "access-admin-panel",
+    "admin-bypass": "access-admin-panel",
     "graphql": "api-testing",
     "reset-password": "reset-password",
     "password-reset": "reset-password",
@@ -391,7 +405,7 @@
     },
     "auth": {
       "description": "Authentication and session bypass testing.",
-      "skills": ["auth-bypass", "2fa-bypass", "reset-password", "idor-access-control", "false-positive-analysis"]
+      "skills": ["access-admin-panel", "auth-bypass", "2fa-bypass", "reset-password", "idor-access-control", "false-positive-analysis"]
     },
     "api": {
       "description": "API and GraphQL testing.",
@@ -466,6 +480,15 @@
     "bxss": ["blind-xss"],
     "blind cross site scripting": ["blind-xss"],
     "admin panel xss": ["stored-xss", "blind-xss"],
+    "admin panel": ["access-admin-panel"],
+    "admin login": ["access-admin-panel"],
+    "admin bypass": ["access-admin-panel"],
+    "default credentials": ["access-admin-panel"],
+    "admin access": ["access-admin-panel"],
+    "x-original-url": ["access-admin-panel"],
+    "admin authorization bypass": ["access-admin-panel"],
+    "forced browsing": ["access-admin-panel"],
+    "role tampering": ["access-admin-panel"],
     "callback xss": ["blind-xss"],
     "server side request forgery": ["ssrf"],
     "ssrf": ["ssrf"],
@@ -700,7 +723,7 @@
       "name": "JS Agent",
       "path": ".opencode/agents/js-agent.md",
       "role": "Extracts endpoints, secrets, and hidden routes from JavaScript bundles, auth-aware.",
-      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass", "jwt", "oauth", "open-redirect"]
+      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass", "jwt", "oauth", "open-redirect", "access-admin-panel"]
     },
     {
       "id": "fuzzing-agent",
@@ -714,7 +737,7 @@
       "name": "Understand Agent",
       "path": ".opencode/agents/understand-agent.md",
       "role": "Maps the authenticated application, roles, workflows, and live session without testing.",
-      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass", "jwt", "oauth", "open-redirect"]
+      "skills": ["recon-methodology", "web-app-mapping", "auth-bypass", "jwt", "oauth", "open-redirect", "access-admin-panel"]
     },
     {
       "id": "ctf-agent",

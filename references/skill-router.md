@@ -98,7 +98,7 @@ python3 scripts/skill_registry.py resolve \
 | Resource paths | Path-addressable resources such as `/users/123`, `/files/abc` | `idor-access-control`, `web-app-mapping` | No path-addressable resources | Path normalization, trailing slash, encoded separators, sibling-path traversal, case confusion. |
 | Filter / query params | Search, sort, filter, pagination, export, or report parameters | `idor-access-control`, `api-testing`, `web-app-mapping` | No filters, search, sort, or pagination | Filter bypass, hidden fields, pagination leakage, export scope creep, parameter pollution. |
 | RBAC roles | Role names, role IDs, permissions, or scope claims | `idor-access-control`, `auth-bypass`, `business-logic` | No role model; single privilege level | Vertical escalation, role injection, missing server-side checks, role change without re-auth. |
-| Admin / support actions | Admin panel, support console, moderation, impersonation | `idor-access-control`, `auth-bypass`, `business-logic` | No admin/support surface in scope | Hidden admin routes, support impersonation, privileged action replay, cross-tenant support access. |
+| Admin / support actions | Admin panel, support console, moderation, impersonation | `access-admin-panel`, `idor-access-control`, `auth-bypass`, `business-logic` | No admin/support surface in scope | Hidden admin routes, default credentials, forced browsing, header/path authorization bypass, support impersonation, privileged action replay, cross-tenant support access. |
 | Feature gates | Plan, entitlement, beta, or feature-flag checks | `idor-access-control`, `api-testing` | No feature flags or plan gates | Client-only gate, header/parameter override, direct API call, downgrade/upgrade abuse. |
 
 ---

@@ -77,6 +77,7 @@ Load the boot foundation files first, then the registered skills in order:
 | Discovery | `osint-discovery`, `subdomain-takeover`, `web-app-mapping` |
 | JavaScript | `web-app-mapping`, `api-testing` |
 | Redirects | `open-redirect`, `web-app-mapping` |
+| Admin panels | `access-admin-panel`, `web-app-mapping` |
 | Reasoning | `business-logic`, `false-positive-analysis` |
 | Output | `reporting-triage` |
 

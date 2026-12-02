@@ -15,6 +15,7 @@ Foundation: `recon-methodology`
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | Map routes, parameters, roles and state transitions from what the app already exposes: portrait, business plane, JS/API inventory, response classification, object graph and same-skin collapse — before any testing. |
 | `403-bypass` | `recon` | `skills/403-bypass.md` | Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded. |
 | `auth-bypass` | `auth` | `skills/auth-bypass.md` | Login bypass, password reset abuse, MFA/2FA skip, CAPTCHA/OTP bypass, account enumeration, brute-force resistance bypass, token prediction and session bypass. |
+| `access-admin-panel` | `auth` | `skills/access-admin-panel.md` | Admin panel access: discovery, default credentials, authentication bypass (SQLi/NoSQL/XPath/LDAP/array-params/response-manip), and authorization bypass (header/path/method/IDOR) — non-destructive proof only. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
 | `reset-password` | `auth` | `skills/reset-password.md` | Password reset and account-recovery abuse: host-header poisoning, token manipulation taxonomy, email parameter injection, token prediction/brute-force, enumeration, response manipulation and post-reset session persistence. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
@@ -43,7 +44,11 @@ Foundation: `recon-methodology`
 
 ## Aliases
 
+- `access-admin-panel` -> `access-admin-panel`
 - `account-recovery` -> `reset-password`
+- `admin-access` -> `access-admin-panel`
+- `admin-bypass` -> `access-admin-panel`
+- `admin-panel` -> `access-admin-panel`
 - `clickjacking` -> `clickjacking`
 - `cname-takeover` -> `subdomain-takeover`
 - `cors` -> `cors`
@@ -96,7 +101,7 @@ Foundation: `recon-methodology`
 ## Routes
 
 - `api`: `api-testing`, `jwt`, `oauth`, `auth-bypass`, `idor-access-control`
-- `auth`: `auth-bypass`, `2fa-bypass`, `reset-password`, `idor-access-control`, `false-positive-analysis`
+- `auth`: `access-admin-panel`, `auth-bypass`, `2fa-bypass`, `reset-password`, `idor-access-control`, `false-positive-analysis`
 - `client`: `open-redirect`, `csrf`, `cors`, `clickjacking`, `reflected-xss`, `stored-xss`, `dom-xss`, `blind-xss`
 - `cloud`: `cloud-storage-exposure`, `recon-methodology`
 - `ctf`: `ctf-methodology`, `privilege-escalation`
