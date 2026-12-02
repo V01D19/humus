@@ -8,9 +8,9 @@
       "path": "skills/recon-methodology.md",
       "runtime_path": ".agents/skills/recon-methodology/SKILL.md",
       "aliases": ["recon", "methodology", "foundation", "scope"],
-      "triggers": ["recon", "methodology", "scope", "mapping", "osint", "baseline"],
+      "triggers": ["recon", "methodology", "scope", "mapping", "osint", "baseline", "subdomain enumeration", "url discovery", "js analysis"],
       "route": "foundation",
-      "summary": "Scope validation, target modeling, baseline capture and evidence discipline."
+      "summary": "Scope validation, target modeling, passive and active surface discovery, baseline capture and evidence discipline."
     },
     {
       "id": "subdomain-enumeration",
@@ -41,6 +41,16 @@
       "triggers": ["crawl", "mapping", "content discovery", "endpoint", "parameter", "route"],
       "route": "recon",
       "summary": "Map routes, parameters, roles and state transitions before testing."
+    },
+    {
+      "id": "403-bypass",
+      "name": "403 and Access-Control Bypass",
+      "path": "skills/403-bypass.md",
+      "runtime_path": ".agents/skills/403-bypass/SKILL.md",
+      "aliases": ["403", "403-bypass", "401-bypass", "forbidden-bypass", "access-control-bypass"],
+      "triggers": ["403", "401", "forbidden", "access control bypass", "path normalization", "x-forwarded-for", "x-original-url", "waf bypass"],
+      "route": "recon",
+      "summary": "Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded."
     },
     {
       "id": "auth-session-testing",
@@ -232,7 +242,7 @@
   "routes": {
     "recon": {
       "description": "Target discovery and surface mapping.",
-      "skills": ["subdomain-enumeration", "dorking-osint", "web-app-mapping"]
+      "skills": ["subdomain-enumeration", "dorking-osint", "web-app-mapping", "403-bypass"]
     },
     "sqli": {
       "description": "SQL injection validation.",
@@ -315,8 +325,17 @@
     "unrestricted upload": ["file-upload"],
     "subdomain": ["subdomain-enumeration"],
     "subdomain takeover": ["subdomain-enumeration"],
+    "subdomain enumeration": ["subdomain-enumeration"],
+    "url discovery": ["recon-methodology"],
+    "js analysis": ["recon-methodology"],
     "google dork": ["dorking-osint"],
     "dorking": ["dorking-osint"],
+    "403 bypass": ["403-bypass"],
+    "401 bypass": ["403-bypass"],
+    "forbidden bypass": ["403-bypass"],
+    "access control bypass": ["403-bypass"],
+    "path normalization": ["403-bypass"],
+    "waf bypass": ["403-bypass"],
     "jwt": ["auth-session-testing"],
     "oauth": ["auth-session-testing"],
     "graphql": ["api-testing"],

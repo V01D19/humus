@@ -233,7 +233,7 @@ def test_generate_then_check_passes(tmp_path: Path) -> None:
 def test_sync_pairs_cover_registered_and_support_skills() -> None:
     registry = sr.load_registry()
     sources = {source.as_posix() for source, _ in sr.skill_sync_pairs(registry)}
-    assert len(sources) == 22
+    assert len(sources) == 23
     assert "skills/recon-methodology.md" in sources
     assert "skills/master-bugbounty-rules.md" in sources
     assert "skills/learning-engine-integration.md" in sources

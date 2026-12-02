@@ -9,10 +9,11 @@ Foundation: `recon-methodology`
 
 | id | route | path | summary |
 | --- | --- | --- | --- |
-| `recon-methodology` | `foundation` | `skills/recon-methodology.md` | Scope validation, target modeling, baseline capture and evidence discipline. |
+| `recon-methodology` | `foundation` | `skills/recon-methodology.md` | Scope validation, target modeling, passive and active surface discovery, baseline capture and evidence discipline. |
 | `subdomain-enumeration` | `recon` | `skills/subdomain-enumeration.md` | Passive and active subdomain discovery with scope-safe validation. |
 | `dorking-osint` | `recon` | `skills/dorking-osint.md` | Search-engine and public-source discovery without touching the target. |
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | Map routes, parameters, roles and state transitions before testing. |
+| `403-bypass` | `recon` | `skills/403-bypass.md` | Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded. |
 | `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | Login, session, token, MFA and account-recovery weaknesses. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
@@ -67,7 +68,7 @@ Foundation: `recon-methodology`
 - `idor`: `idor-access-control`, `api-testing`, `false-positive-analysis`
 - `logic`: `business-logic`, `api-testing`
 - `privesc`: `privilege-escalation`
-- `recon`: `subdomain-enumeration`, `dorking-osint`, `web-app-mapping`
+- `recon`: `subdomain-enumeration`, `dorking-osint`, `web-app-mapping`, `403-bypass`
 - `report`: `reporting-triage`, `false-positive-analysis`
 - `sqli`: `sql-injection`, `web-app-mapping`, `false-positive-analysis`
 - `ssrf`: `ssrf`, `api-testing`, `false-positive-analysis`

@@ -34,7 +34,7 @@ runtime_preflight.py  ->  skill_registry.py resolve  ->  load skill playbooks
 - Load the foundation skill and every resolved specialist skill in order.
 - Do not load a skill whose path is missing; fail closed.
 - Treat `manifest.md` as generated output, never as the source of truth.
-- Treat `skills/<id>.md` as the only editable skill source. `.agents/skills/<id>/SKILL.md` is a generated runtime mirror covering the 20 registered skills and the 2 support skills. Run `python3 scripts/skill_registry.py sync` after editing a source; `check` fails on drift. The pre-commit hook and the `.opencode/plugins/skills-sync.ts` `file.edited` plugin automate it.
+- Treat `skills/<id>.md` as the only editable skill source. `.agents/skills/<id>/SKILL.md` is a generated runtime mirror covering the 21 registered skills and the 2 support skills. Run `python3 scripts/skill_registry.py sync` after editing a source; `check` fails on drift. The pre-commit hook and the `.opencode/plugins/skills-sync.ts` `file.edited` plugin automate it.
 - Re-run resolution whenever the scenario or target changes.
 
 ## Failure behaviour

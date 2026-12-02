@@ -397,6 +397,7 @@ This is a compressed compatibility trigger map. The canonical source is
 | Category | Registered skills | Notes |
 | --- | --- | --- |
 | **Recon/Discovery** | `recon-methodology`, `subdomain-enumeration`, `dorking-osint`, `web-app-mapping` | Foundation plus passive and active surface discovery. |
+| **Access-control bypass** | `403-bypass` | 401/403 bypass via path, header, method, encoding and parser differentials. |
 | **APIs** | `api-testing` | REST, GraphQL, schema, and authorization review. |
 | **Parameters** | **None registered** | Record a coverage gap. Use `web-app-mapping` for parameter discovery only; do not invent a parameter skill. |
 | **Auth** | `auth-session-testing`, `2fa-bypass` | Login, session, JWT, OAuth, SSO, MFA, recovery, and 2FA/MFA bypass. |
@@ -417,10 +418,11 @@ This is a compressed compatibility trigger map. The canonical source is
 
 | Skill ID | Route | Source | Runtime | Summary |
 | --- | --- | --- | --- | --- |
-| `recon-methodology` | `foundation` | `skills/recon-methodology.md` | `.agents/skills/recon-methodology/SKILL.md` | Scope validation, target modeling, baseline capture and evidence discipline. |
+| `recon-methodology` | `foundation` | `skills/recon-methodology.md` | `.agents/skills/recon-methodology/SKILL.md` | Scope validation, target modeling, passive and active surface discovery, baseline capture and evidence discipline. |
 | `subdomain-enumeration` | `recon` | `skills/subdomain-enumeration.md` | `.agents/skills/subdomain-enumeration/SKILL.md` | Passive and active subdomain discovery with scope-safe validation. |
 | `dorking-osint` | `recon` | `skills/dorking-osint.md` | `.agents/skills/dorking-osint/SKILL.md` | Search-engine and public-source discovery without touching the target. |
 | `web-app-mapping` | `recon` | `skills/web-app-mapping.md` | `.agents/skills/web-app-mapping/SKILL.md` | Map routes, parameters, roles and state transitions before testing. |
+| `403-bypass` | `recon` | `skills/403-bypass.md` | `.agents/skills/403-bypass/SKILL.md` | Bypass 401/403 restrictions via path, header, method, encoding and parsing differentials — scoped and rate-bounded. |
 | `auth-session-testing` | `auth` | `skills/auth-session-testing.md` | `.agents/skills/auth-session-testing/SKILL.md` | Login, session, token, MFA and account-recovery weaknesses. |
 | `2fa-bypass` | `auth` | `skills/2fa-bypass.md` | `.agents/skills/2fa-bypass/SKILL.md` | Two-factor and multi-factor authentication bypass: logic, flow, token, rate-limit and trust-boundary failures. |
 | `idor-access-control` | `idor` | `skills/idor-access-control.md` | `.agents/skills/idor-access-control/SKILL.md` | Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes. |
