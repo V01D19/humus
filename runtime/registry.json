@@ -58,9 +58,9 @@
       "path": "skills/idor-access-control.md",
       "runtime_path": ".agents/skills/idor-access-control/SKILL.md",
       "aliases": ["idor", "bola", "access-control", "authorization"],
-      "triggers": ["idor", "bola", "access control", "authorization", "object reference", "tenant"],
+      "triggers": ["idor", "bola", "access control", "authorization", "object reference", "tenant", "tenant isolation", "horizontal privilege", "vertical privilege"],
       "route": "idor",
-      "summary": "Horizontal and vertical authorization failures across objects and roles."
+      "summary": "Horizontal, vertical and tenant-boundary authorization failures across objects, roles and routes."
     },
     {
       "id": "sql-injection",
