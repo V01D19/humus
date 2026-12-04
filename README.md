@@ -55,10 +55,10 @@ It also ships a **separate, lab-only CTF mode** for Hack The Box / TryHackMe mac
 
 | Capability | What it gives you |
 | --- | --- |
-| 🐛 **Hunt mode** | A destructive-testing agent that forms hypotheses, reproduces bugs with proof-of-concept scripts and tests, and records every finding with a severity and a `file:line` location. |
+| 🐛 **Hunt mode** | A non-destructive testing agent that forms hypotheses, reproduces bugs with proof-of-concept scripts, and records every finding with a severity and an evidence path. |
 | 🗂️ **Persistent findings** | Findings are stored server-side per project, not in chat history, so they survive compaction, new sessions, and restarts. |
-| ✅ **Verified findings** | A confirmed finding is backed by evidence and re-checked by an independent `hunt-verifier` agent that only sees the finding id. |
-| 🤖 **Multiple agents** | `build`, `plan`, `hunt`, plus the `general`, `explore`, and `hunt-verifier` subagents. Switch primaries with `Tab`. |
+| ✅ **Verified findings** | A confirmed finding is backed by raw evidence and re-checked through the FP gate (FP-DB signature, independent replay, response diff) before it can be reported. |
+| 🤖 **Multiple agents** | This runtime registers one orchestrator, five read-only `/hunt` collection sub-agents (`recon-agent`, `osint-agent`, `js-agent`, `fuzzing-agent`, `understand-agent`), and one optional `/ctf` analyzer (`ctf-agent`). The harness also provides the `general` and `explore` sub-agents. Switch primaries with `Tab`. |
 | 🧰 **A full tool set** | Read, grep, glob, edit, write, patch, shell, todo, web search/fetch, images, video, MCP resources, subagents, and the Hunt findings tools. |
 | 🧠 **Any model** | Anthropic, OpenAI, Google, OpenRouter, and any OpenAI-compatible provider, configured per project or globally. |
 | 🖥️ **Terminal, desktop, web** | A rich TUI, an Electron desktop app, and a browser app share the same server, sessions, and settings. |
@@ -141,7 +141,7 @@ flowchart TB
 
     subgraph CONTRACT["2 - Contract (machine-enforced)"]
         direction LR
-        B1["runtime/registry.json<br/>32 skills - 12 agents - 9 commands"]
+        B1["runtime/registry.json<br/>32 skills - 12 agent entries - 9 commands"]
         B2["runtime_preflight.py<br/>scope gate + 11-folder workspace"]
         B3["skill_registry.py<br/>skill router + mirror sync"]
     end
@@ -260,6 +260,8 @@ The `.githooks/pre-commit` hook runs `sync`, stages updated runtime copies, and 
 - **One optional CTF analyzer** — `ctf-agent` — is read-only (`edit` and `subagent` denied) and inspects downloaded artifacts, binaries, metadata, `strings`, and PCAPs. It is not part of the five-agent `/hunt` collection contract; `/ctf` may spawn it to return indicators while the orchestrator performs all exploitation.
 - **Bounded fan-out:** at most 3 concurrent agents, one agent per endpoint, and `fuzzing-agent` is WAF-gated on `recon-agent` output.
 - **Collection is never completion.** Every endpoint a sub-agent returns is re-resolved, re-tested, and recorded by the orchestrator in `notes/tested-variants.md`.
+
+> **Agent count clarification.** `runtime/registry.json` lists **12 agent entries**, and `python3 scripts/skill_registry.py check` reports that number. Only **6** are executable OpenCode sub-agents (`mode: subagent` in `.opencode/agents/`). The other **6** — `orchestrator`, `recon`, `hunter`, `triager`, `reporter`, `learner` — are role contracts in `runtime/opencode/agents/`; `orchestrator` is the main session, and the remaining five are documented pipeline roles, not spawnable agents.
 
 ### SQLite learning engine — `learning_engine/`
 
@@ -389,7 +391,7 @@ python3 -m pytest scripts -q
 python3 learning_engine/scripts/audit_learning_engine.py --seed
 ```
 
-Expected results: `sync` reports all 34 skill files in sync, the registry check prints `OK: registry contract valid (32 skills, 12 agents, 9 commands)`, the suite reports `83 passed`, and the audit exits 0 with SQLite integrity `ok`.
+Expected results: `sync` reports all 34 skill files in sync, the registry check prints `OK: registry contract valid (32 skills, 12 agents, 9 commands)` (12 registry entries = 6 executable sub-agents + 6 role contracts), the suite reports `83 passed`, and the audit exits 0 with SQLite integrity `ok`.
 
 ### Start a scoped session
 
@@ -482,7 +484,7 @@ python3 -m pytest scripts -q
 ├── prioritization.md             # P1-P4 impact framework and signal engine
 ├── agent-briefing.md             # regenerated session-start knowledge state
 ├── runtime/
-│   ├── registry.json             # canonical contract: 32 skills, 12 agents, 9 commands
+│   ├── registry.json             # canonical contract: 32 skills, 12 agent entries, 9 commands
 │   ├── opencode/                 # loader, orchestration, manifest, 6 role contracts
 │   └── antigravity/              # thin alternate loader and manifest
 ├── .opencode/
