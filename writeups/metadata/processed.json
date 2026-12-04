@@ -2,6 +2,32 @@
   "duplicates": 0,
   "entries": [
     {
+      "author": "Md Tanjimul Islam Sifat",
+      "bypass": "Downgrading API version from v2 to v1 bypassed response encryption and changing HTTP method from POST to GET exposed unauthenticated/unauthorized user profile data",
+      "chain_opportunity": "Mass enumeration of sequential user IDs to harvest non-public profile attributes or chain with account/privilege workflows",
+      "date": "2026-06-16",
+      "entry_point": "GET /api/v1/users/{id} (downgraded from POST /api/v2/users/{id})",
+      "fp_trap": "Assuming v2 response encryption means v1 is also encrypted, assuming POST 403/401 means GET is equally protected, or reporting an out-of-scope API subdomain without checking the program scope table",
+      "id": "first-idor-via-api-downgrade",
+      "precondition": "Knowledge of a target user's numeric ID (observable from public media/CDN asset URLs) and reachability to the legacy /api/v1/ endpoint",
+      "processed": "true",
+      "proof_method": "Replayed/adapted user profile request from /api/v2/users/{id} to GET /api/v1/users/{victim_id} and verified plaintext JSON response containing non-public user attributes",
+      "published": "2026-06-16",
+      "raw_file": "first-idor-via-api-downgrade.md",
+      "slug": "first-idor-via-api-downgrade",
+      "source": "https://medium.com/@tanjimul_islam/how-i-discovered-my-first-idor-via-api-downgrade-aabf7e300772",
+      "tags": [
+        "idor",
+        "api",
+        "api-versioning",
+        "http-method",
+        "broken-access-control"
+      ],
+      "title": "How I Discovered My First IDOR via API Downgrade",
+      "trust_boundary": "Object-level authorization and authentication boundary on user profile read endpoint",
+      "vuln_class": "idor"
+    },
+    {
       "author": "Sample Author",
       "bypass": "Use a redirect chain, alternate IP encodings, or a URL parser differential to reach the metadata endpoint.",
       "chain_opportunity": "Reach cloud metadata, obtain temporary credentials, then access storage or control-plane APIs.",
@@ -103,7 +129,7 @@
     }
   ],
   "ok": true,
-  "processed": 4,
+  "processed": 5,
   "rejected": 0,
   "rejects": [],
   "skipped": [],

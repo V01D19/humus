@@ -34,6 +34,7 @@ raise priority.
 
 | Pattern | Class | Signal | Why it matters |
 | --- | --- | --- | --- |
+| GET /api/v1/users/{id} (downgraded from POST /api/v2/users/{id}) | idor | Downgrading API version from v2 to v1 bypassed response encryption and changing HTTP method from POST to GET exposed unauthenticated/unauthorized user profile data | Mass enumeration of sequential user IDs to harvest non-public profile attributes or chain with account/privilege workflows |
 | Image importer URL field that the backend fetches | ssrf | Use a redirect chain, alternate IP encodings, or a URL parser differential to reach the metadata endpoint. | Reach cloud metadata, obtain temporary credentials, then access storage or control-plane APIs. |
 | /account/reset/confirm token parameter | auth | Use the attacker's reset token with the victim's email or user id in the confirmation request. | Account takeover, then session and data access across the victim account. |
 | Support ticket body rendered in the agent HTML preview | xss | Use a benign canary that survives sanitization and check the exact preview route for missing CSP. | Agent session compromise, then privileged support or admin actions against other tenants. |

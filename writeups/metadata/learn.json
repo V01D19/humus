@@ -2,12 +2,12 @@
   "briefing": "/home/v01d/bug-bounty-agent/hunting/agent-briefing.md",
   "lessons_added": 0,
   "lessons_file": "/home/v01d/bug-bounty-agent/hunting/memory/report-lessons.md",
-  "lessons_total": 15,
+  "lessons_total": 19,
   "methodology_file": "/home/v01d/bug-bounty-agent/hunting/memory/methodology.md",
   "methodology_updated": false,
   "ok": true,
   "patterns_file": "/home/v01d/bug-bounty-agent/hunting/memory/patterns.md",
   "patterns_updated": false,
-  "processed_entries": 4,
-  "writeups": 4
+  "processed_entries": 5,
+  "writeups": 5
 }

@@ -24,6 +24,7 @@
 - [Installation](#installation)
 - [Architecture](#architecture)
 - [Key Capabilities](#key-capabilities)
+  - [Add a writeup and teach the agent](#add-a-writeup-and-teach-the-agent)
 - [CTF and Lab Workflow](#ctf-and-lab-workflow)
 - [Quick Start](#quick-start)
 - [Slash Commands & CLI Reference](#slash-commands--cli-reference)
@@ -305,6 +306,155 @@ bash scripts/update.sh fetch --live # only after configuring real sources
 ```
 
 `process` applies triple deduplication — exact source URL, normalized title, and a SHA-256 of the first 300 body characters — recording skipped duplicates instead of overwriting conflicting raw entries. `learn` distills sourced lessons into `memory/report-lessons.md`, refreshes the generated sections of `memory/patterns.md` and `memory/methodology.md`, and regenerates `agent-briefing.md`. Running `all` twice produces identical output.
+
+For the complete authoring-to-learning workflow, see [Add a writeup and teach the agent](#add-a-writeup-and-teach-the-agent).
+
+### Add a writeup and teach the agent
+
+One public writeup becomes reusable agent knowledge through a simple loop:
+
+**normalize a raw entry → run the four stages → verify what the agent learned.**
+
+The agent recalls this material at boot (`agent-briefing.md`) and during `before_recon` (lessons + patterns), so a correctly ingested writeup influences the next hunt automatically.
+
+#### 1. Create the raw entry
+
+Put one Markdown file per writeup in `writeups/raw/` (subdirectories are allowed; the slug is derived from the relative path). The processor requires exactly three fields; the rest are what turn a summary into a reusable pattern.
+
+| Field | Required | Purpose |
+| --- | --- | --- |
+| `title` | ✅ | Human title; also used for deduplication |
+| `source` | ✅ | Canonical URL; becomes the lesson's provenance |
+| `vuln_class` | ✅ | Class label; lowercased and used as the lesson/pattern class |
+| `date` / `published` | recommended | One is used as the entry date |
+| `entry_point` | recommended | Endpoint, parameter, or workflow |
+| `precondition` | recommended | What the attacker needs first |
+| `trust_boundary` | recommended | The boundary that is crossed |
+| `bypass` | recommended | The core trick |
+| `proof_method` | recommended | How the bug was proven |
+| `fp_trap` | recommended | What would make this a false positive |
+| `chain_opportunity` | recommended | What it unlocks next |
+| `tags` | recommended | Comma-separated; slugified |
+
+```markdown
+---
+title: <exact article title>
+source: https://medium.com/@author/<article-slug>-<id>
+vuln_class: idor            # auth | idor | ssrf | xss | api | logic | ...
+author: <author>
+published: 2026-11-20
+date: 2026-11-20
+entry_point: <endpoint / parameter / workflow>
+precondition: <what the attacker needs>
+trust_boundary: <which boundary is crossed>
+bypass: <the core trick>
+proof_method: <how it was proven>
+fp_trap: <what would make this a false positive>
+chain_opportunity: <what it unlocks next>
+tags: idor, api, tenant
+---
+
+# Summary
+<what the bug is>
+
+# Validation
+<how it was tested, including the control/baseline and each variant>
+
+# Impact
+<what an attacker actually gains>
+
+Lesson: <one-line reusable lesson>
+Lesson: <another reusable lesson>
+```
+
+**Lessons are the learning payload.** `learn` extracts every line that starts with `Lesson:`, `Takeaway:`, or `Key lesson:` (case-insensitive) and writes it to `memory/report-lessons.md`, tagged with `vuln_class` and the `source` URL. A writeup with no such lines is indexed as a reference but contributes no lessons.
+
+Keep the validation section honest: record what was actually tested, mark untested cells as "not recorded", and do not present two simultaneous changes as a single proven cause. Change one variable at a time.
+
+#### 2. Run the pipeline
+
+```bash
+bash scripts/update.sh all
+```
+
+| Stage | What it does | Output |
+| --- | --- | --- |
+| `fetch` | Copies configured local/URL sources into `writeups/raw/`; never overwrites a conflict | `writeups/raw/`, `writeups/metadata/fetch.json` |
+| `process` | Validates frontmatter, deduplicates, and emits the structured entry | `writeups/processed/<slug>.md` + `.json`, `rejects.json` |
+| `index` | Rebuilds the searchable catalog | `writeups/index.md` |
+| `learn` | Distils lessons, refreshes generated memory blocks, rebuilds the briefing | `memory/report-lessons.md`, `memory/patterns.md`, `memory/methodology.md`, `agent-briefing.md` |
+
+You can run the stages individually:
+
+```bash
+bash scripts/update.sh fetch --offline   # local corpus only; no network
+bash scripts/update.sh process
+bash scripts/update.sh index
+bash scripts/update.sh learn
+```
+
+In OpenCode, `/update` drives the same pipeline.
+
+#### 3. Verify what the agent learned
+
+```bash
+cat writeups/processed/<slug>.json
+grep -n "<slug or title>" writeups/index.md
+grep -n "<lesson text>" memory/report-lessons.md memory/patterns.md agent-briefing.md
+cat writeups/metadata/rejects.json
+```
+
+A healthy ingest shows: a processed `.md` and `.json`, a row in `writeups/index.md`, the lessons in `memory/report-lessons.md`, a pattern row in `memory/patterns.md`, and the entry in `agent-briefing.md`. Re-running `bash scripts/update.sh all` must produce identical output.
+
+#### 4. Fetch from a URL instead (optional)
+
+For a public, server-rendered page, declare the source in `writeups/sources.json`:
+
+```json
+{
+  "id": "medium-<slug>",
+  "type": "url",
+  "url": "https://medium.com/@author/<article-slug>-<id>",
+  "title": "<article title>",
+  "vuln_class": "idor",
+  "tags": "medium,idor",
+  "enabled": true
+}
+```
+
+Then fetch live, once, and run the remaining stages:
+
+```bash
+bash scripts/update.sh fetch --live
+bash scripts/update.sh process
+bash scripts/update.sh index
+bash scripts/update.sh learn
+```
+
+Live mode is the only path that touches the network. The fetcher uses a plain HTTP client, so JavaScript-heavy or paywalled pages (including many Medium articles) usually arrive as a shell or a consent page. If the body is noisy, delete the generated raw file and use the manual route in step 1 instead. Do not bypass a paywall — use content you can legitimately access and keep the `source:` URL for attribution.
+
+#### 5. Rules and guardrails
+
+- **Never hand-edit generated files:** `writeups/index.md` and `agent-briefing.md` are rebuilt by the pipeline.
+- **Do not put the template itself in `writeups/raw/`** — it would be parsed as a writeup. Keep templates elsewhere (for example `writeups/TEMPLATE.md`).
+- **Deduplication is triple-layered:** identical `source` URL, normalized `title`, or a SHA-256 of the first 300 body characters causes the file to be skipped, not overwritten. Conflicting raw files go to `writeups/raw/conflicts/`.
+- **No secrets or PII** in the body or frontmatter.
+- **One idea per file.** If a writeup covers several bug classes, split it into separate raw entries with the correct `vuln_class` so lessons are classified correctly.
+- **`vuln_class` should match a checklist class** where possible (`api`, `auth`, `idor`, `ssrf`, `xss`, `xxe`, `logic`, `cloud`, `upload`, `sqli`, `client-side`, `recon`) so the pattern lines up with `memory/targets/<class>.md`.
+- **A writeup is a pattern, not evidence.** It teaches the agent what to test; it never proves a finding on a live target. The agent must still reproduce impact with its own raw request/response pairs.
+- **Checklist-level knowledge is manual.** The pipeline updates lessons, patterns, methodology, and the briefing; it does not edit `memory/targets/<class>.md`. Add technique-specific checklist items there yourself.
+- **Isolated runs:** pass `--root <dir>` to `update.sh` (or set `HUNTING_ROOT`) to test the pipeline without touching the main workspace.
+
+#### 6. Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| File appears in `rejects.json` | Missing `title`/`source`/`vuln_class`, or empty body | Add the required frontmatter and a non-empty body |
+| File is skipped as a duplicate | Same source URL, normalized title, or 300-char body hash | Change the source/title, or edit the existing entry |
+| Entry is indexed but no lessons appear | No `Lesson:` / `Takeaway:` / `Key lesson:` lines | Add one-line lessons to the body |
+| Lessons are tagged with the wrong class | `vuln_class` is wrong | Correct it and re-run `process` → `index` → `learn` |
+| `fetch --live` returns HTML noise | Page is JS-rendered or paywalled | Use the manual route in step 1 |
+| Conflicting raw copy | A different file already exists at the same path | Inspect `writeups/raw/conflicts/`; resolve manually |
 
 ### False-positive discipline
 
